@@ -8,11 +8,18 @@ import { type SubjectId, getSubjectMeta } from '@/features/curriculum/domain/sub
 
 export const WHYLY_SITE_URL = 'https://whyly.dev';
 const DEFAULT_SHARE_TITLE = 'ワイリー（Whyly）｜中学5教科の「なぜ？」をほどく学習ノート';
+const SAFE_SAMPLE_ID_REGEX = /^[a-zA-Z0-9_-]{1,80}$/;
 
 export interface ShareContent {
   readonly title: string;
   readonly text: string;
   readonly url: string;
+}
+
+export type ProblemShareMode = 'challenge' | 'explained' | 'twin_solved';
+
+export function isValidSampleProblemId(id: string): boolean {
+  return SAFE_SAMPLE_ID_REGEX.test(id);
 }
 
 /**
@@ -83,12 +90,57 @@ export function buildLibraryShareContent(
   };
 }
 
+export function buildProblemShareContent(params: {
+  readonly id: string;
+  readonly subjectId: SubjectId;
+  readonly gradeLevel: number | null;
+  readonly title: string;
+  readonly mode?: ProblemShareMode;
+}): ShareContent {
+  const safeUrl = isValidSampleProblemId(params.id)
+    ? toSafePublicUrl(`/p/${encodeURIComponent(params.id)}`)
+    : `${WHYLY_SITE_URL}/`;
+  const subjectName = getSubjectMeta(params.subjectId).name;
+  const gradeLabel = params.gradeLevel !== null ? formatGradeLabel(params.gradeLevel) : null;
+  const label = `${subjectName}${gradeLabel ? `（${gradeLabel}）` : ''}「${params.title}」`;
+  const mode = params.mode ?? 'challenge';
+
+  const body =
+    mode === 'twin_solved'
+      ? `${label}の『なぜ？』を腹落ちさせて、類題も答えを見ずに自力クリア！ #ワイリー #Whyly`
+      : mode === 'explained'
+        ? `${label}の『なぜ？』を自分の言葉で説明できた！答えを見ずに1分で試せます。 #ワイリー #Whyly`
+        : `${label}｜答えを見ずに「なぜ？」から解きほぐす1分カード。 #ワイリー #Whyly`;
+
+  return {
+    title: `${params.title}｜${subjectName}${gradeLabel ? `・${gradeLabel}` : ''}｜ワイリー`,
+    text: body,
+    url: safeUrl,
+  };
+}
+
 export function buildSessionShareContent(params: {
   readonly subjectId: SubjectId;
   readonly gradeLevel: number | null;
   readonly unitTitle: string | null;
+  readonly sampleProblemId?: string | null;
+  readonly sampleTitle?: string | null;
   readonly twinSolved: boolean;
 }): ShareContent {
+  if (
+    params.sampleProblemId &&
+    params.sampleTitle &&
+    isValidSampleProblemId(params.sampleProblemId)
+  ) {
+    return buildProblemShareContent({
+      id: params.sampleProblemId,
+      subjectId: params.subjectId,
+      gradeLevel: params.gradeLevel,
+      title: params.sampleTitle,
+      mode: params.twinSolved ? 'twin_solved' : 'explained',
+    });
+  }
+
   const subjectName = getSubjectMeta(params.subjectId).name;
   const search = new URLSearchParams({ subject: params.subjectId });
   if (params.gradeLevel === 7 || params.gradeLevel === 8 || params.gradeLevel === 9) {

@@ -107,4 +107,65 @@ test.describe('Whyly mobile (375px) SNS share flows', () => {
     expect(xParsed.searchParams.get('text')).not.toContain(sessionId);
     expect(xParsed.searchParams.get('url')).toBe('https://whyly.dev/');
   });
+
+  test('問題個別シェア：カード・/p/[id]・セッション内シェアが公開URL /p/[id] を共有し即起動できる', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const shareCardBtn = page.getByRole('button', { name: '傾きと切片、どっちがどっち？をシェア' });
+    const shareDialog = page.getByRole('dialog');
+    await expect(async () => {
+      if (!(await shareDialog.isVisible())) {
+        await shareCardBtn.click();
+      }
+      await expect(shareDialog).toBeVisible({ timeout: 500 });
+    }).toPass();
+
+    await expect(shareDialog).toContainText('https://whyly.dev/p/sample_j2_linear_func');
+    const cardXHref = await shareDialog
+      .getByRole('link', { name: 'Xでシェア（新しいタブ）' })
+      .getAttribute('href');
+    expect(new URL(cardXHref ?? '').searchParams.get('url')).toBe(
+      'https://whyly.dev/p/sample_j2_linear_func',
+    );
+    await page.keyboard.press('Escape');
+    await expect(shareDialog).toBeHidden();
+
+    // Direct open of public problem page /p/[id]
+    const problemRes = await page.goto('/p/sample_j2_linear_func');
+    expect(problemRes?.status()).toBe(200);
+    await expect(page).toHaveTitle(/傾きと切片、どっちがどっち？/);
+    await expect(page.getByRole('heading', { name: '傾きと切片、どっちがどっち？' })).toBeVisible();
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+      'content',
+      /傾きと切片、どっちがどっち？/,
+    );
+
+    const overflow = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+    }));
+    expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.clientWidth);
+
+    // Launch fresh guest session directly from /p/[id]
+    const launchBtn = page.getByRole('button', { name: 'この問題の『なぜ』カードを開く' });
+    await expect(async () => {
+      if (new URL(page.url()).pathname.startsWith('/p/')) {
+        await launchBtn.click();
+      }
+      await expect(page).toHaveURL(/\/sessions\/[^/?]+$/, { timeout: 2000 });
+    }).toPass();
+
+    // Session header share button shares public /p/[id], never private /sessions/:id
+    const sessionShareBtn = page.getByRole('button', { name: 'この問題をシェア' });
+    await expect(sessionShareBtn).toBeVisible();
+    await sessionShareBtn.click();
+    await expect(shareDialog).toBeVisible();
+    await expect(shareDialog).toContainText('https://whyly.dev/p/sample_j2_linear_func');
+    await expect(shareDialog).not.toContainText('/sessions/');
+
+    // Nonexistent public problem returns 404
+    const missingRes = await page.goto('/p/nonexistent_sample_id_xyz');
+    expect(missingRes?.status()).toBe(404);
+  });
 });

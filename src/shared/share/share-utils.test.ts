@@ -5,6 +5,7 @@ import {
   buildLibraryShareContent,
   buildLibraryShareUrl,
   buildLineShareUrl,
+  buildProblemShareContent,
   buildSessionShareContent,
   buildSummaryShareContent,
   buildXIntentUrl,
@@ -127,6 +128,49 @@ describe('share-utils', () => {
     expect(lib.text).toContain('中学理科');
     expect(lib.text).toContain('中1');
     expect(lib.text).toContain('33問');
+  });
+
+  it('builds per-problem public share URLs /p/[id] and rejects invalid IDs', () => {
+    const challenge = buildProblemShareContent({
+      id: 'sample_j2_linear_func',
+      subjectId: 'math',
+      gradeLevel: 8,
+      title: '傾きと切片、どっちがどっち？',
+      mode: 'challenge',
+    });
+    expect(challenge.url).toBe(`${WHYLY_SITE_URL}/p/sample_j2_linear_func`);
+    expect(challenge.text).toContain('傾きと切片、どっちがどっち？');
+    expect(challenge.text).toContain('中学数学');
+    expect(challenge.text).toContain('中2');
+
+    const solved = buildProblemShareContent({
+      id: 'sample_j2_linear_func',
+      subjectId: 'math',
+      gradeLevel: 8,
+      title: '傾きと切片、どっちがどっち？',
+      mode: 'twin_solved',
+    });
+    expect(solved.text).toContain('類題も答えを見ずに自力クリア');
+
+    const unsafe = buildProblemShareContent({
+      id: '../admin?x=1',
+      subjectId: 'math',
+      gradeLevel: 8,
+      title: '危険テスト',
+      mode: 'challenge',
+    });
+    expect(unsafe.url).toBe(`${WHYLY_SITE_URL}/`);
+
+    const fromSampleSession = buildSessionShareContent({
+      subjectId: 'math',
+      gradeLevel: 8,
+      unitTitle: '一次関数とグラフ（傾き・切片）',
+      sampleProblemId: 'sample_j2_linear_func',
+      sampleTitle: '傾きと切片、どっちがどっち？',
+      twinSolved: false,
+    });
+    expect(fromSampleSession.url).toBe(`${WHYLY_SITE_URL}/p/sample_j2_linear_func`);
+    expect(fromSampleSession.text).toContain('傾きと切片、どっちがどっち？');
   });
 
   it('encodes official X and LINE share intent URLs properly', () => {

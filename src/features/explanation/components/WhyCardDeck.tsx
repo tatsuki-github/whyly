@@ -1,5 +1,9 @@
 'use client';
 
+import {
+  ProblemShareModal,
+  type ProblemShareTarget,
+} from '@/features/curriculum/components/ProblemShareModal';
 import { QuickReviewModal } from '@/features/curriculum/components/QuickReviewModal';
 import type { PrerequisiteTraceItem } from '@/features/curriculum/domain/dag';
 import { formatGradeLabel } from '@/features/curriculum/domain/dag';
@@ -33,6 +37,7 @@ import {
   Loader2,
   Lock,
   MessageSquareHeart,
+  Share2,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useRef, useState } from 'react';
@@ -45,6 +50,9 @@ type AsyncState<T> =
 
 export interface SessionClientData {
   readonly id: string;
+  readonly subjectId?: string;
+  readonly sampleProblemId?: string | null;
+  readonly sampleProblemTitle?: string | null;
   readonly problemText: string;
   readonly stuckType: StuckType;
   readonly learnerAttemptText: string | null;
@@ -105,6 +113,7 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
   const [activeStyle, setActiveStyle] = useState<WhyStyle>(initial.preferredStyle ?? 'analogy');
   const [openPrereqId, setOpenPrereqId] = useState<string | null>(null);
   const [showProblemDetail, setShowProblemDetail] = useState(false);
+  const [showShareModal, setShowShareModal] = useState(false);
   const cardRefs = useRef<Record<number, HTMLElement | null>>({});
   const styleTabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
@@ -131,6 +140,23 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
   const progressPercent = Math.round((Math.min(revealedStep, 5) / 5) * 100);
   const activePrereq = initial.prerequisites.find((p) => p.id === openPrereqId) ?? null;
   const { explanation } = initial;
+  const sessionSubject = getSubjectMeta(initial.unit?.subjectId ?? initial.subjectId);
+  const hasPublicProblemPage = Boolean(initial.sampleProblemId && initial.sampleProblemTitle);
+  const shareTarget: ProblemShareTarget = {
+    subLabel: hasPublicProblemPage ? 'この問題をシェア' : '同じ単元をシェア',
+    heading: initial.sampleProblemTitle ?? initial.unit?.title ?? sessionSubject.name,
+    content: buildSessionShareContent({
+      subjectId: sessionSubject.id,
+      gradeLevel: initial.unit?.gradeLevel ?? null,
+      unitTitle: initial.unit?.title ?? null,
+      sampleProblemId: initial.sampleProblemId ?? null,
+      sampleTitle: initial.sampleProblemTitle ?? null,
+      twinSolved,
+    }),
+    note: hasPublicProblemPage
+      ? 'ログイン不要で、相手も同じ問題から『なぜ』カードを試せます。自分の回答文は含まれません。'
+      : '自由入力の問題文は非公開のため、同じ単元の公開ライブラリリンクをシェアします。',
+  };
 
   function persistProgress(patch: { maxRevealedStep?: number; preferredStyle?: WhyStyle }): void {
     void fetch(`/api/sessions/${initial.id}`, {
@@ -253,15 +279,26 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
     <div className="space-y-4">
       {/* Non-sticky session metadata & collapsible problem prompt */}
       <div className="border-b border-border-subtle pb-4">
-        <div className="flex flex-wrap items-center gap-2">
-          {initial.unit ? (
-            <span className="shrink-0 whitespace-nowrap rounded bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700">
-              {formatGradeLabel(initial.unit.gradeLevel)}・{initial.unit.title}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {initial.unit ? (
+              <span className="shrink-0 whitespace-nowrap rounded bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700">
+                {formatGradeLabel(initial.unit.gradeLevel)}・{initial.unit.title}
+              </span>
+            ) : null}
+            <span className="shrink-0 whitespace-nowrap text-[11px] font-medium text-ink-muted">
+              {STUCK_TYPE_LABELS[initial.stuckType].label}
             </span>
-          ) : null}
-          <span className="shrink-0 whitespace-nowrap text-[11px] font-medium text-ink-muted">
-            {STUCK_TYPE_LABELS[initial.stuckType].label}
-          </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowShareModal(true)}
+            aria-label="この問題をシェア"
+            className="inline-flex min-h-[30px] shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-border-subtle bg-surface px-2.5 text-[11px] font-semibold text-ink-secondary transition-colors hover:border-border-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+          >
+            <Share2 className="h-3 w-3 shrink-0" aria-hidden="true" />
+            シェア
+          </button>
         </div>
 
         <button
@@ -748,13 +785,19 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
               <div className="border-t border-border-subtle pt-3">
                 <ShareBar
                   content={buildSessionShareContent({
-                    subjectId: getSubjectMeta(initial.unit?.subjectId).id,
+                    subjectId: sessionSubject.id,
                     gradeLevel: initial.unit?.gradeLevel ?? null,
                     unitTitle: initial.unit?.title ?? null,
+                    sampleProblemId: initial.sampleProblemId ?? null,
+                    sampleTitle: initial.sampleProblemTitle ?? null,
                     twinSolved,
                   })}
                   label="今日の「わかった！」をシェア"
-                  note="あなたの回答文や問題文・セッションURLは含まれません。"
+                  note={
+                    hasPublicProblemPage
+                      ? '相手も同じ問題から『なぜ』カードを試せます。自分の回答文は含まれません。'
+                      : '自由入力の問題文や回答文は含まれず、単元ライブラリURLのみ共有されます。'
+                  }
                 />
               </div>
 
@@ -786,6 +829,10 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
       </p>
 
       <QuickReviewModal unit={activePrereq} onClose={() => setOpenPrereqId(null)} />
+      <ProblemShareModal
+        target={showShareModal ? shareTarget : null}
+        onClose={() => setShowShareModal(false)}
+      />
     </div>
   );
 }

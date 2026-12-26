@@ -1,5 +1,9 @@
 'use client';
 
+import {
+  ProblemShareModal,
+  type ProblemShareTarget,
+} from '@/features/curriculum/components/ProblemShareModal';
 import { formatGradeLabel } from '@/features/curriculum/domain/dag';
 import {
   ASPECT_LABELS,
@@ -9,8 +13,9 @@ import {
 import { getSubjectMeta } from '@/features/curriculum/domain/subjects';
 import type { SampleProblemRecord } from '@/features/curriculum/repositories/unit-repository';
 import { STUCK_TYPE_LABELS } from '@/features/explanation/domain/schema';
+import { buildProblemShareContent } from '@/shared/share/share-utils';
 import { MathInlineText } from '@/shared/ui/MathMarkdown';
-import { ArrowRight, CheckCircle2, Loader2, RotateCcw } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Loader2, RotateCcw, Share2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
@@ -527,6 +532,22 @@ export function SampleProblemGrid({
   const router = useRouter();
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [shareSampleId, setShareSampleId] = useState<string | null>(null);
+  const shareSample = samples.find((s) => s.id === shareSampleId) ?? null;
+  const shareTarget: ProblemShareTarget | null = shareSample
+    ? {
+        subLabel: `${getSubjectMeta(shareSample.subjectId).shortName}・${formatGradeLabel(shareSample.gradeLevel)}`,
+        heading: shareSample.title,
+        content: buildProblemShareContent({
+          id: shareSample.id,
+          subjectId: getSubjectMeta(shareSample.subjectId).id,
+          gradeLevel: shareSample.gradeLevel,
+          title: shareSample.title,
+          mode: 'challenge',
+        }),
+        note: 'ログイン不要で、相手もそのまま同じ問題から1分カードを試せます。',
+      }
+    : null;
 
   async function handleStartSample(sample: SampleProblemRecord): Promise<void> {
     if (loadingId) return;
@@ -629,39 +650,51 @@ export function SampleProblemGrid({
                     {STUCK_TYPE_LABELS[sample.defaultStuckType].label}
                   </span>
                 </div>
-                <button
-                  type="button"
-                  disabled={loadingId !== null}
-                  onClick={() => void handleStartSample(sample)}
-                  className={`inline-flex min-h-[38px] shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-3.5 text-xs font-semibold transition-colors disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-1 ${
-                    progressStatus === 'needs_review'
-                      ? 'bg-vermilion-600 text-white hover:bg-vermilion-700'
-                      : progressStatus === 'completed'
-                        ? 'border border-border-strong bg-surface text-ink hover:bg-surface-muted'
-                        : 'bg-ink text-white hover:bg-brand-700'
-                  }`}
-                >
-                  {isLoading ? (
-                    <>
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                      準備中
-                    </>
-                  ) : (
-                    <>
-                      {progressStatus === 'needs_review'
-                        ? '解き直す'
-                        : progressStatus
-                          ? 'もう一度'
-                          : '1分で学ぶ'}
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </>
-                  )}
-                </button>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <button
+                    type="button"
+                    aria-label={`${sample.title}をシェア`}
+                    onClick={() => setShareSampleId(sample.id)}
+                    className="inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-lg border border-border-subtle bg-surface text-ink-secondary transition-colors hover:border-border-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-1"
+                  >
+                    <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={loadingId !== null}
+                    onClick={() => void handleStartSample(sample)}
+                    className={`inline-flex min-h-[38px] shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-3.5 text-xs font-semibold transition-colors disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-1 ${
+                      progressStatus === 'needs_review'
+                        ? 'bg-vermilion-600 text-white hover:bg-vermilion-700'
+                        : progressStatus === 'completed'
+                          ? 'border border-border-strong bg-surface text-ink hover:bg-surface-muted'
+                          : 'bg-ink text-white hover:bg-brand-700'
+                    }`}
+                  >
+                    {isLoading ? (
+                      <>
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                        準備中
+                      </>
+                    ) : (
+                      <>
+                        {progressStatus === 'needs_review'
+                          ? '解き直す'
+                          : progressStatus
+                            ? 'もう一度'
+                            : '1分で学ぶ'}
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </>
+                    )}
+                  </button>
+                </div>
               </div>
             </article>
           );
         })}
       </div>
+
+      <ProblemShareModal target={shareTarget} onClose={() => setShareSampleId(null)} />
     </div>
   );
 }

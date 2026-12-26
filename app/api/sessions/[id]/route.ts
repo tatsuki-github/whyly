@@ -1,5 +1,6 @@
 import { env } from 'cloudflare:workers';
 import {
+  getActiveSampleProblemById,
   getPrerequisiteTrace,
   getUnitById,
 } from '@/features/curriculum/repositories/unit-repository';
@@ -41,8 +42,11 @@ export async function GET(
       });
     }
 
-    const [unit, prerequisites, latestAttempt, twinChallenge] = await Promise.all([
+    const [unit, sampleProblem, prerequisites, latestAttempt, twinChallenge] = await Promise.all([
       getUnitById(db, session.identifiedUnitId),
+      session.sampleProblemId
+        ? getActiveSampleProblemById(db, session.sampleProblemId)
+        : Promise.resolve(null),
       getPrerequisiteTrace(env.DB, session.identifiedUnitId, 3),
       db
         .select()
@@ -74,6 +78,9 @@ export async function GET(
     const response = Response.json(
       {
         id: session.id,
+        subjectId: session.subjectId,
+        sampleProblemId: sampleProblem?.id ?? null,
+        sampleProblemTitle: sampleProblem?.title ?? null,
         problemText: session.problemText,
         stuckType: session.stuckType,
         learnerAttemptText: session.learnerAttemptText,

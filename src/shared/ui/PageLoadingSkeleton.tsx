@@ -1,4 +1,4 @@
-export default function Loading() {
+export function PageLoadingSkeleton() {
   return (
     <div aria-live="polite" aria-busy="true" className="space-y-6 motion-safe:animate-pulse">
       <span className="sr-only">読み込み中です…</span>
