@@ -13,6 +13,8 @@ import type {
 } from '@/features/explanation/domain/schema';
 import { STUCK_TYPE_LABELS } from '@/features/explanation/domain/schema';
 import type { MiniTeacherFeedback } from '@/features/mini-teacher/domain/schema';
+import { TwinChallengeCard } from '@/features/twin-challenge/components/TwinChallengeCard';
+import type { TwinChallengePublic } from '@/features/twin-challenge/domain/schema';
 import { MathBlock, MathInlineText, MathMarkdown } from '@/shared/ui/MathMarkdown';
 import {
   Award,
@@ -54,6 +56,7 @@ export interface SessionClientData {
     readonly feedback: MiniTeacherFeedback;
     readonly createdAt: string;
   } | null;
+  readonly twinChallenge?: TwinChallengePublic | null;
   readonly cacheHit: boolean;
   readonly modelName: string;
   readonly latencyMs: number;
@@ -620,6 +623,11 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
                 <strong className="text-ink">今日のまとめ：</strong>
                 <MathInlineText text={miniTeacherState.data.summaryNote} />
               </p>
+
+              <TwinChallengeCard
+                sessionId={initial.id}
+                initialTwin={initial.twinChallenge ?? null}
+              />
 
               <div className="flex flex-wrap gap-2 pt-1">
                 <Link

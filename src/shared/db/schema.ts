@@ -156,3 +156,26 @@ export const rateLimitBuckets = sqliteTable('rate_limit_buckets', {
   requestCount: integer('request_count').notNull().default(0),
   windowEnd: text('window_end').notNull(),
 });
+
+export const twinChallenges = sqliteTable('twin_challenges', {
+  id: text('id').primaryKey(),
+  sessionId: text('session_id')
+    .notNull()
+    .unique()
+    .references(() => learningSessions.id, { onDelete: 'cascade' }),
+  learnerId: text('learner_id')
+    .notNull()
+    .references(() => learners.id, { onDelete: 'cascade' }),
+  unitId: text('unit_id')
+    .notNull()
+    .references(() => units.id),
+  problemText: text('problem_text').notNull(),
+  hintText: text('hint_text').notNull(),
+  answerPayload: text('answer_payload').notNull(),
+  revealed: integer('revealed').notNull().default(0),
+  selfCheck: text('self_check', { enum: ['solved', 'retry'] }),
+  source: text('source', { enum: ['curated', 'llm'] }).notNull(),
+  modelName: text('model_name').notNull(),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+});

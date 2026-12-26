@@ -157,6 +157,42 @@ test.describe('Whyly mobile (375px) critical user journeys', () => {
     await expect(card5.locator('.katex').first()).toBeVisible();
     const card5Text = await card5.innerText();
     expect(card5Text).not.toMatch(/\$[^$]+\$/);
+
+    // Post-mini-teacher Twin Challenge loop (answer physically hidden until reveal)
+    const twinPostPromise = page.waitForResponse(
+      (res) =>
+        res.request().method() === 'POST' &&
+        new URL(res.url()).pathname === `/api/sessions/${initialSession.id}/twin-challenge`,
+    );
+    await page.getByRole('button', { name: '類題でもう1問チャレンジする' }).click();
+    const twinPostJson = (await (await twinPostPromise).json()) as {
+      twin: { revealed: boolean; revealedAnswerPath: unknown; source: string };
+    };
+    expect(twinPostJson.twin.revealed).toBe(false);
+    expect(twinPostJson.twin.revealedAnswerPath).toBeNull();
+    expect(twinPostJson.twin.source).toBe('curated');
+    await expect(page.getByText('確認チャレンジ（類題）')).toBeVisible();
+
+    await page.getByRole('button', { name: 'ヒントを見る（答えは秘密）' }).click();
+    await expect(card5.getByText(/後ろの数/)).toBeVisible();
+
+    const twinRevealPromise = page.waitForResponse(
+      (res) =>
+        res.request().method() === 'POST' &&
+        new URL(res.url()).pathname === `/api/sessions/${initialSession.id}/twin-challenge/reveal`,
+    );
+    await page.getByRole('button', { name: '解きおわったので答え合わせをする' }).click();
+    expect((await twinRevealPromise).ok()).toBe(true);
+    await expect(page.getByText('答え合わせ')).toBeVisible();
+
+    const twinPatchPromise = page.waitForResponse(
+      (res) =>
+        res.request().method() === 'PATCH' &&
+        new URL(res.url()).pathname === `/api/sessions/${initialSession.id}/twin-challenge`,
+    );
+    await page.getByRole('button', { name: '自力で解けた！' }).click();
+    expect((await twinPatchPromise).ok()).toBe(true);
+    await expect(page.getByText('自力クリア！もう自分の武器になっているよ。')).toBeVisible();
     await assertNoHorizontalOverflow(page);
 
     // Navigate to /history and verify real D1 persistence & TOP3 prerequisite trends

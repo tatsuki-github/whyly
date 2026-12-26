@@ -227,3 +227,22 @@ export const IMAGE_EXTRACTION_JSON_SCHEMA = {
     containsPersonalInfoWarning: { type: 'boolean' },
   },
 } as const;
+
+export const TWIN_CHALLENGE_JSON_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['problemText', 'hintText', 'answerPath'],
+  properties: {
+    problemText: { type: 'string' },
+    hintText: { type: 'string' },
+    answerPath: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['steps', 'finalAnswerTex'],
+      properties: {
+        steps: { type: 'array', minItems: 1, maxItems: 5, items: { type: 'string' } },
+        finalAnswerTex: { type: 'string' },
+      },
+    },
+  },
+} as const;

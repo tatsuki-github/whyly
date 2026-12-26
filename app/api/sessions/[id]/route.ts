@@ -9,6 +9,7 @@ import {
   UpdateSessionProgressSchema,
 } from '@/features/explanation/domain/schema';
 import { MiniTeacherFeedbackSchema } from '@/features/mini-teacher/domain/schema';
+import { getTwinChallengePublic } from '@/features/twin-challenge/services/twin-challenge-service';
 import { attachGuestCookie, resolveGuestLearner } from '@/shared/auth/resolve-learner';
 import { createDb } from '@/shared/db/client';
 import { learningSessions, miniTeacherAttempts } from '@/shared/db/schema';
@@ -40,7 +41,7 @@ export async function GET(
       });
     }
 
-    const [unit, prerequisites, latestAttempt] = await Promise.all([
+    const [unit, prerequisites, latestAttempt, twinChallenge] = await Promise.all([
       getUnitById(db, session.identifiedUnitId),
       getPrerequisiteTrace(env.DB, session.identifiedUnitId, 3),
       db
@@ -54,6 +55,7 @@ export async function GET(
         )
         .orderBy(desc(miniTeacherAttempts.createdAt))
         .get(),
+      getTwinChallengePublic(db, learner.learnerId, id),
     ]);
 
     const explanation = PublicExplanationSchema.parse(JSON.parse(session.explanationPayload));
@@ -83,6 +85,7 @@ export async function GET(
         preferredStyle: session.preferredStyle,
         revealedAnswerPath,
         latestMiniTeacher,
+        twinChallenge,
         cacheHit: session.cacheHit === 1,
         modelName: session.modelName,
         latencyMs: session.latencyMs,
