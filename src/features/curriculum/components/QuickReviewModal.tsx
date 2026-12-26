@@ -1,17 +1,29 @@
 'use client';
 
-import type { PrerequisiteTraceItem } from '@/features/curriculum/domain/dag';
 import { formatGradeLabel } from '@/features/curriculum/domain/dag';
 import { MathBlock, MathInlineText, MathMarkdown } from '@/shared/ui/MathMarkdown';
 import { BookOpen, X } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
+export interface QuickReviewUnit {
+  readonly id: string;
+  readonly title: string;
+  readonly gradeLevel: number;
+  readonly summary30s: string;
+  readonly keyFormulaTex: string | null;
+  readonly reasonTemplate?: string;
+}
+
 export function QuickReviewModal({
   unit,
   onClose,
+  contextLabel = 'つながり',
+  closeLabel = 'わかった！カードに戻る',
 }: {
-  unit: PrerequisiteTraceItem | null;
+  unit: QuickReviewUnit | null;
   onClose: () => void;
+  contextLabel?: string;
+  closeLabel?: string;
 }) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
 
@@ -64,10 +76,12 @@ export function QuickReviewModal({
         </button>
       </div>
 
-      <p className="mt-2 rounded-xl bg-brand-50/60 px-3 py-2 text-xs font-medium text-brand-700">
-        つながり：
-        <MathInlineText text={unit.reasonTemplate} />
-      </p>
+      {unit.reasonTemplate ? (
+        <p className="mt-2 rounded-xl bg-brand-50/60 px-3 py-2 text-xs font-medium text-brand-700">
+          {contextLabel}：
+          <MathInlineText text={unit.reasonTemplate} />
+        </p>
+      ) : null}
 
       <div className="mt-4 text-sm text-ink-secondary">
         <MathMarkdown text={unit.summary30s} />
@@ -85,7 +99,7 @@ export function QuickReviewModal({
         onClick={onClose}
         className="mt-5 flex min-h-[44px] w-full items-center justify-center rounded-xl bg-brand-600 px-4 text-sm font-bold text-white transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
       >
-        わかった！カードに戻る
+        {closeLabel}
       </button>
     </dialog>
   );

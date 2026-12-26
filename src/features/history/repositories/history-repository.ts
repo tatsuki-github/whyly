@@ -1,8 +1,11 @@
+import type { SubjectId } from '@/features/curriculum/domain/subjects';
+
 export interface SessionHistoryItem {
   readonly id: string;
   readonly problemText: string;
   readonly unitId: string;
   readonly unitTitle: string;
+  readonly subjectId: SubjectId;
   readonly gradeLevel: number;
   readonly stuckType: 'dont_understand_problem' | 'stuck_midway' | 'unconvinced_by_answer';
   readonly inputMode: 'text' | 'image_ocr' | 'sample';
@@ -15,7 +18,10 @@ export interface SessionHistoryItem {
 export interface StumbleTrendItem {
   readonly unitId: string;
   readonly unitTitle: string;
+  readonly subjectId: SubjectId;
   readonly gradeLevel: number;
+  readonly summary30s: string;
+  readonly keyFormulaTex: string | null;
   readonly count: number;
   readonly resolvedCount: number;
 }
@@ -40,6 +46,7 @@ export async function listLearnerSessionHistory(params: {
              s.problem_text AS problemText,
              s.identified_unit_id AS unitId,
              u.title AS unitTitle,
+             u.subject_id AS subjectId,
              u.grade_level AS gradeLevel,
              s.stuck_type AS stuckType,
              s.input_mode AS inputMode,
@@ -67,6 +74,7 @@ export async function listLearnerSessionHistory(params: {
              s.problem_text AS problemText,
              s.identified_unit_id AS unitId,
              u.title AS unitTitle,
+             u.subject_id AS subjectId,
              u.grade_level AS gradeLevel,
              s.stuck_type AS stuckType,
              s.input_mode AS inputMode,
@@ -114,7 +122,10 @@ export async function getLearnerStumbleTrends(
       `SELECT
          u.id AS unitId,
          u.title AS unitTitle,
+         u.subject_id AS subjectId,
          u.grade_level AS gradeLevel,
+         u.summary_30s AS summary30s,
+         u.key_formula_tex AS keyFormulaTex,
          COUNT(*) AS count,
          SUM(sl.resolved) AS resolvedCount
        FROM stumble_logs sl

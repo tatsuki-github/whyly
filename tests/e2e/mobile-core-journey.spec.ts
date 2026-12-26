@@ -195,7 +195,7 @@ test.describe('Whyly mobile (375px) critical user journeys', () => {
     await expect(page.getByText('自力クリア！もう自分の武器になっているよ。')).toBeVisible();
     await assertNoHorizontalOverflow(page);
 
-    // Navigate to /history and verify real D1 persistence & TOP3 prerequisite trends
+    // Navigate to /history and verify real D1 persistence, TOP3 QuickReviewModal & subject filter
     await page.getByRole('link', { name: 'ふりかえりを見る' }).click();
     await expect(page).toHaveURL(/\/history$/);
     await expect(
@@ -204,6 +204,29 @@ test.describe('Whyly mobile (375px) critical user journeys', () => {
     await expect(page.getByRole('heading', { name: 'これまでの『なぜ』ノート' })).toBeVisible();
     await expect(page.getByText('一次関数 y = 2x − 3 のグラフの特徴を説明し')).toBeVisible();
     await expect(page.getByText('カード 5 / 5 完了')).toBeVisible();
+    await assertNoHorizontalOverflow(page);
+
+    // Tap TOP3 foundation unit card to open 30s QuickReviewModal inline
+    await page
+      .getByRole('button', { name: /の30秒おさらいを開く$/ })
+      .first()
+      .click();
+    const trendReviewDialog = page.getByRole('dialog');
+    await expect(trendReviewDialog).toBeVisible();
+    await expect(trendReviewDialog.getByText(/よくさかのぼった土台単元：/)).toBeVisible();
+    await trendReviewDialog.getByRole('button', { name: 'わかった！ふりかえりに戻る' }).click();
+    await expect(trendReviewDialog).toBeHidden();
+
+    // Filter history notes by subject and verify Empty State + reset
+    const subjectGroup = page.getByRole('group', { name: '教科で絞り込み' });
+    await expect(subjectGroup.getByRole('button', { name: '全教科 (1)' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await subjectGroup.getByRole('button', { name: '英語 (0)' }).click();
+    await expect(page.getByRole('status')).toContainText('英語のノートはまだ読み込まれていません');
+    await page.getByRole('button', { name: '全教科を表示' }).click();
+    await expect(page.getByText('一次関数 y = 2x − 3 のグラフの特徴を説明し')).toBeVisible();
     await assertNoHorizontalOverflow(page);
 
     expect(pageErrors).toEqual([]);
