@@ -184,7 +184,8 @@ pnpm wrangler secret put OPENAI_API_KEY --config dist/server/wrangler.json
 - [x] **Phase 4（公開仕上げ）**: OGP 画像・`favicon`・`apple-icon`・メタデータ・HTTP セキュリティヘッダ（CSP / HSTS 等）・375px 実画面スクショを README に反映
 - [x] **Phase 4（おすすめ問題拡充）**: `/practice` ページに中1〜中3 の定番 18 問（各学年 6 問・4 分野・学年/分野フィルタ）を事前キャッシュで追加（応答 ~15ms・LLM コスト ¥0、全 18 問スキーマ/ネタバレ/KaTeX テスト通過）
 - [x] **Phase 4（類題チャレンジ）**: Card 5 完了後の「もう1問（類題チャレンジ）」を実装（D1 `0002_twin_challenges.sql`・定番 18 問即時類題＋自由入力時の AI 類題生成・答え物理分離・ヒント開閉・自己チェックで `stumble_logs` 解決）
-- [ ] **Phase 4（発展）**: 異系列 Judge（`gpt-4o`）での交差評価・中学理科拡張・保護者向けサマリー
+- [x] **Phase 4（保護者サマリー）**: 読み取り専用の `/summary`（「今週取り組んだ数／土台単元 TOP3／自分の言葉で説明できた数／類題自力クリア数／おうちでの声かけヒント」＋ Plus プラン案内）。問題文・途中式・回答文そのものは API から物理除外し監視感を排除
+- [ ] **Phase 4（発展）**: 異系列 Judge（`gpt-4o`）での交差評価・中学理科拡張
 
 ---
 

@@ -1,5 +1,6 @@
 import { AppHeader } from '@/shared/ui/AppHeader';
 import type { Metadata, Viewport } from 'next';
+import Link from 'next/link';
 import './globals.css';
 
 const SITE_URL = 'https://whyly.tatsuki-tsuchiyama.workers.dev';
@@ -55,9 +56,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <AppHeader />
         <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-16 pt-6 sm:px-6">{children}</main>
         <footer className="border-t border-border-subtle bg-surface/70 py-6 text-center text-xs text-ink-muted">
-          <div className="mx-auto max-w-3xl px-4">
+          <div className="mx-auto max-w-3xl space-y-1.5 px-4">
             <p>ワイリー（Whyly）— 中学数学の「わかったつもり」を卒業する学習パートナー</p>
-            <p className="mt-1">ノート画像・氏名・学校名などの個人情報は保存しません。</p>
+            <p>ノート画像・氏名・学校名などの個人情報は保存しません。</p>
+            <p className="pt-1">
+              <Link
+                href="/summary"
+                className="font-medium text-ink-secondary underline decoration-border-subtle underline-offset-4 hover:text-brand-700"
+              >
+                保護者向け：今週のふりかえりサマリー
+              </Link>
+            </p>
           </div>
         </footer>
       </body>
