@@ -16,6 +16,7 @@ import type {
   SessionHistoryItem,
   StumbleTrendItem,
 } from '@/features/history/repositories/history-repository';
+import { MathInlineText } from '@/shared/ui/MathMarkdown';
 import { ArrowRight, Award, BookOpen, ChevronRight, Compass, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -233,7 +234,7 @@ export function HistoryView({
                 <Link
                   key={item.id}
                   href={`/sessions/${item.id}`}
-                  className="block rounded-2xl border border-border-subtle bg-surface p-4 shadow-xs transition-all hover:border-brand-300 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                  className="block rounded-2xl border border-border-subtle bg-surface p-4 shadow-[var(--shadow-card)] transition-all hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-[var(--shadow-card-hover)] motion-reduce:hover:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex min-w-0 flex-wrap items-center gap-1.5">
@@ -254,16 +255,18 @@ export function HistoryView({
                         </span>
                       ) : null}
                     </div>
-                    <span className="shrink-0 text-[11px] text-ink-muted">
+                    <span className="shrink-0 tabular-nums text-[11px] text-ink-muted">
                       {new Date(item.createdAt).toLocaleDateString('ja-JP')}
                     </span>
                   </div>
                   <p className="mt-2 line-clamp-2 text-sm font-medium text-ink">
-                    {item.problemText}
+                    <MathInlineText text={item.problemText} />
                   </p>
                   <div className="mt-2 flex items-center justify-between text-[11px] text-ink-muted">
                     <span>{STUCK_TYPE_LABELS[item.stuckType].label}</span>
-                    <span>カード {item.maxRevealedStep} / 5 完了</span>
+                    <span className="tabular-nums font-semibold text-ink-secondary">
+                      カード {item.maxRevealedStep} / 5 完了
+                    </span>
                   </div>
                 </Link>
               );

@@ -56,16 +56,29 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="ja">
       <body className="flex min-h-screen flex-col bg-canvas text-ink">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-xl focus:bg-brand-600 focus:px-4 focus:py-2 focus:text-xs focus:font-bold focus:text-white focus:shadow-lg"
+        >
+          本文へスキップ
+        </a>
         <AppHeader />
-        <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-16 pt-6 sm:px-6">{children}</main>
-        <footer className="border-t border-border-subtle bg-surface/70 py-6 text-center text-xs text-ink-muted">
-          <div className="mx-auto max-w-3xl space-y-1.5 px-4">
-            <p>ワイリー（Whyly）— 中学5教科の「わかったつもり」を卒業する学習パートナー</p>
+        <main
+          id="main-content"
+          className="mx-auto w-full max-w-4xl flex-1 px-4 pb-24 pt-6 sm:px-6 sm:pb-16"
+        >
+          {children}
+        </main>
+        <footer className="border-t border-border-subtle/80 bg-surface/80 pb-24 pt-6 text-center text-xs text-ink-muted sm:pb-8">
+          <div className="mx-auto max-w-4xl space-y-1.5 px-4">
+            <p className="font-medium text-ink-secondary">
+              ワイリー（Whyly）— 中学5教科の「わかったつもり」を卒業する学習パートナー
+            </p>
             <p>ノート画像・氏名・学校名などの個人情報は保存しません。</p>
             <p className="pt-1">
               <Link
                 href="/summary"
-                className="font-medium text-ink-secondary underline decoration-border-subtle underline-offset-4 hover:text-brand-700"
+                className="font-semibold text-ink-secondary underline decoration-border-subtle underline-offset-4 transition-colors hover:text-brand-700 hover:decoration-brand-300"
               >
                 保護者向け：今週のふりかえりサマリー
               </Link>

@@ -68,6 +68,7 @@ test.describe('Whyly mobile (375px) 5-subject library & /ask', () => {
     await expect(page.getByRole('article')).toHaveCount(18);
     await page.getByRole('button', { name: /さらに 15 問を表示/ }).click();
     await expect(page.getByRole('article')).toHaveCount(33);
+    await page.getByRole('button', { name: /詳細絞り込み/ }).click();
     await page.getByRole('button', { name: /知識・技能/ }).click();
     await expect(page).toHaveURL(/aspect=knowledge/);
     await expect(page.getByRole('article')).toHaveCount(11);

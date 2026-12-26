@@ -144,6 +144,10 @@ function NumberLineSvg({
               fontSize="10"
               fontWeight="700"
               fill="#047857"
+              paintOrder="stroke"
+              stroke="#ffffff"
+              strokeWidth="3.5"
+              strokeLinejoin="round"
             >
               {pt.label}
             </text>
@@ -303,6 +307,10 @@ function CoordinatePlaneSvg({
                 fontSize="10"
                 fontWeight="700"
                 fill={idx === 0 ? '#b45309' : '#047857'}
+                paintOrder="stroke"
+                stroke="#ffffff"
+                strokeWidth="3.5"
+                strokeLinejoin="round"
               >
                 {pt.label}
               </text>
@@ -364,7 +372,10 @@ function CompareTableView({
         </thead>
         <tbody>
           {diagram.rows.map((row) => (
-            <tr key={row.label} className="border-b border-border-subtle/70 last:border-b-0">
+            <tr
+              key={row.label}
+              className="border-b border-border-subtle/70 transition-colors last:border-b-0 hover:bg-brand-50/25"
+            >
               <th scope="row" className="bg-canvas px-2.5 py-2 font-bold text-ink">
                 {row.label}
               </th>
@@ -402,7 +413,7 @@ function TimelineView({
             ) : null}
           </div>
           <div className="min-w-0 flex-1 rounded-xl border border-brand-100 bg-surface p-3 shadow-xs">
-            <span className="inline-block rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-bold text-brand-700">
+            <span className="inline-block rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-bold tabular-nums text-brand-700">
               {event.marker}
             </span>
             <p className="mt-1 text-xs font-bold text-ink">{event.title}</p>
@@ -416,7 +427,7 @@ function TimelineView({
 
 export function MathDiagramSvg({ diagram }: { diagram: MathDiagram }) {
   return (
-    <figure className="rounded-xl border border-border-subtle bg-surface-muted/60 p-3">
+    <figure className="rounded-2xl border border-border-subtle bg-canvas/90 p-3.5 shadow-xs ring-1 ring-border-subtle/40">
       {diagram.kind === 'number_line' ? <NumberLineSvg diagram={diagram} /> : null}
       {diagram.kind === 'balance_scale' ? <BalanceScaleView diagram={diagram} /> : null}
       {diagram.kind === 'coordinate_plane' ? <CoordinatePlaneSvg diagram={diagram} /> : null}

@@ -123,7 +123,13 @@ export function TwinChallengeCard({
   }
 
   return (
-    <div className="mt-4 space-y-3 rounded-2xl border border-emerald-200 bg-surface p-4 shadow-xs">
+    <div
+      className={`whyly-card-enter mt-4 space-y-3 rounded-2xl border p-4 shadow-[var(--shadow-card)] transition-colors ${
+        twin.selfCheck === 'solved'
+          ? 'border-emerald-300 bg-gradient-to-br from-insight-50/60 to-surface'
+          : 'border-emerald-200 bg-surface'
+      }`}
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 text-sm font-bold text-insight-700">
           <Target className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -162,7 +168,7 @@ export function TwinChallengeCard({
       ) : null}
 
       {twin.revealed && twin.revealedAnswerPath ? (
-        <div className="space-y-2.5 rounded-xl border border-emerald-200 bg-insight-50/70 p-3.5">
+        <div className="whyly-card-enter space-y-2.5 rounded-xl border border-emerald-200 bg-insight-50/70 p-3.5">
           <p className="flex items-center gap-1.5 text-xs font-bold text-insight-700">
             <Eye className="h-4 w-4" aria-hidden="true" />
             答え合わせ

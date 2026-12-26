@@ -10,15 +10,21 @@ import { STUCK_TYPE_LABELS } from '@/features/explanation/domain/schema';
 import { MATH_SYMBOL_CHIPS } from '@/features/input/domain/math-chips';
 import { validateImageFile } from '@/features/input/domain/ocr-schema';
 import { compressImageToDataUrl } from '@/features/input/utils/compress-image';
-import { AlertCircle, Camera, Loader2, PenLine, Sparkles } from 'lucide-react';
+import { AlertCircle, Camera, Check, Loader2, PenLine, Sparkles, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const STUCK_OPTIONS: readonly StuckType[] = [
   'dont_understand_problem',
   'stuck_midway',
   'unconvinced_by_answer',
 ];
+
+const SUBMIT_STAGE_LABELS = [
+  '単元とつまずき箇所を特定しています…',
+  '思考のズレ診断と図解を作成中…',
+  '答えが漏れていないかチェック中…',
+] as const;
 
 export function AskForm() {
   const router = useRouter();
@@ -38,8 +44,22 @@ export function AskForm() {
   const [piiWarning, setPiiWarning] = useState(false);
 
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'submitting' | 'error'>('idle');
+  const [submitStage, setSubmitStage] = useState(0);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
+
+  useEffect(() => {
+    if (submitStatus !== 'submitting') {
+      setSubmitStage(0);
+      return;
+    }
+    const t1 = window.setTimeout(() => setSubmitStage(1), 1100);
+    const t2 = window.setTimeout(() => setSubmitStage(2), 2600);
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
+  }, [submitStatus]);
 
   const problemValidationError =
     hasAttemptedSubmit && problemText.trim().length < 2 ? '問題文を2文字以上入力してね' : null;
@@ -182,7 +202,7 @@ export function AskForm() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setSubjectId(subj.id)}
-                className={`min-h-[40px] shrink-0 whitespace-nowrap rounded-full border px-4 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
+                className={`min-h-[40px] shrink-0 whitespace-nowrap rounded-full border px-3 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 sm:px-4 ${
                   active
                     ? 'border-brand-600 bg-brand-600 text-white shadow-xs'
                     : 'border-border-subtle bg-surface text-ink-secondary hover:border-brand-300 hover:text-ink'
@@ -243,6 +263,7 @@ export function AskForm() {
           <p className="mt-1 text-xs text-ink-muted">
             端末で小さくしてから文字起こし。元画像は保存されません。
           </p>
+          <p className="mt-1 text-[11px] font-medium text-brand-700">コツ：{subjectMeta.ocrHint}</p>
           <label
             htmlFor="note-photo-input"
             className="mt-3 inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-surface px-5 text-sm font-bold text-brand-700 shadow-xs ring-1 ring-brand-200 hover:bg-brand-50"
@@ -285,9 +306,26 @@ export function AskForm() {
 
       {/* Problem text input */}
       <div className="space-y-2">
-        <label htmlFor="problem-text" className="block text-sm font-bold text-ink">
-          問題文 <span className="text-xs font-normal text-brand-600">（必須）</span>
-        </label>
+        <div className="flex items-center justify-between gap-2">
+          <label htmlFor="problem-text" className="block text-sm font-bold text-ink">
+            問題文 <span className="text-xs font-normal text-brand-600">（必須）</span>
+          </label>
+          <div className="flex items-center gap-2">
+            <span className="tabular-nums text-[11px] text-ink-muted">
+              {problemText.length} / 2000
+            </span>
+            {problemText.length > 0 ? (
+              <button
+                type="button"
+                onClick={() => setProblemText('')}
+                className="inline-flex min-h-[26px] items-center gap-0.5 rounded-md px-1.5 text-[11px] font-semibold text-ink-muted hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+              >
+                <X className="h-3 w-3" aria-hidden="true" />
+                クリア
+              </button>
+            ) : null}
+          </div>
+        </div>
         {subjectId === 'math' ? (
           <div className="flex flex-wrap gap-1.5" aria-label="よく使う数学記号">
             {MATH_SYMBOL_CHIPS.map((chip) => (
@@ -334,9 +372,9 @@ export function AskForm() {
             return (
               <label
                 key={option}
-                className={`flex min-h-[56px] cursor-pointer items-start gap-3 rounded-2xl border p-3.5 transition-all ${
+                className={`flex min-h-[58px] cursor-pointer items-start gap-3 rounded-2xl border p-3.5 shadow-[var(--shadow-card)] transition-all ${
                   selected
-                    ? 'border-brand-500 bg-brand-50/70 ring-1 ring-brand-500'
+                    ? 'border-brand-500 bg-brand-50/75 ring-1 ring-brand-500'
                     : 'border-border-subtle bg-surface hover:border-brand-200'
                 }`}
               >
@@ -346,8 +384,18 @@ export function AskForm() {
                   value={option}
                   checked={selected}
                   onChange={() => setStuckType(option)}
-                  className="mt-1 h-4 w-4 accent-brand-600"
+                  className="sr-only"
                 />
+                <span
+                  aria-hidden="true"
+                  className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
+                    selected
+                      ? 'border-brand-600 bg-brand-600 text-white'
+                      : 'border-slate-300 bg-surface'
+                  }`}
+                >
+                  {selected ? <Check className="h-3 w-3" strokeWidth={3} /> : null}
+                </span>
                 <span className="min-w-0">
                   <span className="block text-sm font-bold text-ink">{meta.label}</span>
                   <span className="mt-0.5 block text-xs text-ink-secondary">
@@ -389,16 +437,16 @@ export function AskForm() {
       <button
         type="submit"
         disabled={submitStatus === 'submitting'}
-        className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-brand-600 px-6 text-base font-bold text-white shadow-sm transition-colors hover:bg-brand-700 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+        className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-brand-600 px-6 text-sm font-bold text-white shadow-sm transition-colors hover:bg-brand-700 disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 sm:text-base"
       >
         {submitStatus === 'submitting' ? (
           <>
-            <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
-            ワイリーが「なぜ？」カードを作成中…
+            <Loader2 className="h-5 w-5 shrink-0 animate-spin" aria-hidden="true" />
+            <span>{SUBMIT_STAGE_LABELS[submitStage]}</span>
           </>
         ) : (
           <>
-            <Sparkles className="h-5 w-5" aria-hidden="true" />
+            <Sparkles className="h-5 w-5 shrink-0" aria-hidden="true" />
             段階的『なぜ』カードを作る
           </>
         )}

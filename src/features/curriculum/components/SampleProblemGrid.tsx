@@ -569,66 +569,86 @@ export function SampleProblemGrid({
         </div>
       ) : null}
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
         {samples.map((sample) => {
           const isLoading = loadingId === sample.id;
           const diagramBadge = DIAGRAM_BADGE_MAP[sample.id] ?? '図解つき';
           const subjectMeta = getSubjectMeta(sample.subjectId);
           const progressStatus = progressBySampleId?.[sample.id];
+          const aspectDotClass = sample.mextAspect === 'knowledge' ? 'bg-sky-500' : 'bg-violet-500';
           return (
             <article
               key={sample.id}
-              className="group relative flex h-full flex-col rounded-2xl border border-border-subtle bg-surface p-4 shadow-xs transition-all hover:border-brand-300 hover:shadow-md"
+              className="group relative flex h-full flex-col rounded-2xl border border-border-subtle bg-surface p-4 shadow-[var(--shadow-card)] transition-all hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-[var(--shadow-card-hover)] motion-reduce:hover:translate-y-0"
             >
-              <div className="flex flex-wrap items-center gap-1.5">
+              {/* Top metadata row: subject/grade left, mastery badge right */}
+              <div className="flex items-center justify-between gap-2">
                 <span
-                  className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${subjectMeta.badgeClassName}`}
+                  className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-bold ${subjectMeta.badgeClassName}`}
                 >
-                  {subjectMeta.shortName}・{formatGradeLabel(sample.gradeLevel)}・{sample.unitTitle}
-                </span>
-                <span className="shrink-0 whitespace-nowrap rounded-full bg-insight-50 px-2 py-0.5 text-xs font-medium text-insight-700">
-                  {diagramBadge}
-                </span>
-                <span
-                  className={`shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                    sample.mextAspect === 'knowledge'
-                      ? 'bg-sky-50 text-sky-800'
-                      : 'bg-violet-50 text-violet-800'
-                  }`}
-                >
-                  {ASPECT_LABELS[sample.mextAspect]}・{DIFFICULTY_LABELS[sample.difficulty]}
+                  {subjectMeta.shortName}・{formatGradeLabel(sample.gradeLevel)}
                 </span>
                 {progressStatus === 'needs_review' ? (
-                  <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-bold text-rose-700">
+                  <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 ring-1 ring-rose-200/70">
                     <RotateCcw className="h-3 w-3" aria-hidden="true" />
                     要復習
                   </span>
                 ) : progressStatus === 'completed' ? (
-                  <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">
+                  <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200/70">
                     <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                     クリア済
                   </span>
                 ) : progressStatus === 'in_progress' ? (
-                  <span className="shrink-0 whitespace-nowrap rounded-full bg-hint-50 px-2 py-0.5 text-[11px] font-bold text-hint-700">
+                  <span className="shrink-0 whitespace-nowrap rounded-full bg-hint-50 px-2.5 py-0.5 text-[11px] font-bold text-hint-700 ring-1 ring-amber-200/70">
                     学習中
                   </span>
-                ) : null}
+                ) : (
+                  <span className="shrink-0 whitespace-nowrap text-[11px] font-medium text-ink-muted">
+                    {diagramBadge}
+                  </span>
+                )}
               </div>
 
-              <h3 className="mt-2.5 text-base font-bold text-ink">{sample.title}</h3>
-              <p className="mt-1.5 line-clamp-2 flex-1 whitespace-pre-line rounded-xl bg-surface-muted/70 px-3 py-2 text-xs leading-relaxed text-ink-secondary">
+              {/* Dominant title + quiet unit subtitle */}
+              <h3 className="mt-2.5 text-[15px] font-extrabold leading-snug tracking-tight text-ink">
+                {sample.title}
+              </h3>
+              <p className="mt-0.5 truncate text-[11px] font-medium text-ink-muted">
+                {sample.unitTitle}
+              </p>
+
+              {/* Calm notebook excerpt */}
+              <p className="mt-2.5 line-clamp-2 flex-1 whitespace-pre-line rounded-xl border-l-2 border-brand-200 bg-canvas px-3 py-2 text-xs leading-relaxed text-ink-secondary">
                 <MathInlineText text={sample.problemText} />
               </p>
 
-              <div className="mt-3 flex items-center justify-between gap-2">
-                <span className="min-w-0 truncate text-[11px] text-ink-muted">
-                  {STUCK_TYPE_LABELS[sample.defaultStuckType].label}
-                </span>
+              {/* Aligned footer */}
+              <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-border-subtle/60 pt-2.5">
+                <div className="min-w-0">
+                  <span className="inline-flex max-w-full items-center gap-1.5 text-[11px] font-semibold text-ink-secondary">
+                    <span
+                      aria-hidden="true"
+                      className={`h-1.5 w-1.5 shrink-0 rounded-full ${aspectDotClass}`}
+                    />
+                    <span className="truncate">
+                      {ASPECT_LABELS[sample.mextAspect]}・{DIFFICULTY_LABELS[sample.difficulty]}
+                    </span>
+                  </span>
+                  <span className="block truncate text-[10px] text-ink-muted">
+                    {STUCK_TYPE_LABELS[sample.defaultStuckType].label}
+                  </span>
+                </div>
                 <button
                   type="button"
                   disabled={loadingId !== null}
                   onClick={() => void handleStartSample(sample)}
-                  className="inline-flex min-h-[40px] shrink-0 items-center gap-1 whitespace-nowrap rounded-xl bg-brand-600 px-3.5 text-xs font-bold text-white transition-colors hover:bg-brand-700 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+                  className={`inline-flex min-h-[42px] shrink-0 items-center gap-1 whitespace-nowrap rounded-xl px-4 text-xs font-bold shadow-xs transition-all disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 ${
+                    progressStatus === 'needs_review'
+                      ? 'bg-rose-600 text-white hover:bg-rose-700'
+                      : progressStatus === 'completed'
+                        ? 'border border-border-subtle bg-surface text-ink hover:border-brand-300 hover:bg-brand-50/40'
+                        : 'bg-brand-600 text-white hover:bg-brand-700'
+                  }`}
                 >
                   {isLoading ? (
                     <>

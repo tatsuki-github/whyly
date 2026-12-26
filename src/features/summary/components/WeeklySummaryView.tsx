@@ -41,38 +41,39 @@ export function WeeklySummaryView({ summary }: { summary: WeeklySummaryPayload }
 
       {/* 3 warm weekly KPI cards */}
       <section aria-label="今週の学習まとめ" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="flex h-full flex-col rounded-2xl border border-border-subtle bg-surface p-4 shadow-xs">
+        <div className="flex h-full flex-col rounded-2xl border border-border-subtle bg-surface p-4 shadow-[var(--shadow-card)]">
           <div className="flex items-center gap-1.5 text-xs font-bold text-brand-700">
             <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>今週取り組んだ数</span>
           </div>
-          <p className="mt-2 text-3xl font-extrabold tracking-tight text-ink">
+          <p className="mt-2 text-3xl font-extrabold tabular-nums tracking-tight text-ink">
             {summary.weeklySessionCount}
             <span className="ml-1 text-sm font-semibold text-ink-muted">回</span>
           </p>
           <p className="mt-1 text-xs text-ink-secondary">「なぜ？」に向き合った回数</p>
         </div>
 
-        <div className="flex h-full flex-col rounded-2xl border border-border-subtle bg-surface p-4 shadow-xs">
+        <div className="flex h-full flex-col rounded-2xl border border-border-subtle bg-surface p-4 shadow-[var(--shadow-card)]">
           <div className="flex items-center gap-1.5 text-xs font-bold text-empathy-700">
             <MessageSquareHeart className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>自分の言葉で説明</span>
           </div>
-          <p className="mt-2 text-3xl font-extrabold tracking-tight text-ink">
+          <p className="mt-2 text-3xl font-extrabold tabular-nums tracking-tight text-ink">
             {summary.explainedCount}
             <span className="ml-1 text-sm font-semibold text-ink-muted">問</span>
           </p>
           <p className="mt-1 text-xs text-ink-secondary">
-            うち定着サイン {summary.masteredCount} 問
+            うち定着サイン{' '}
+            <span className="tabular-nums font-semibold">{summary.masteredCount}</span> 問
           </p>
         </div>
 
-        <div className="flex h-full flex-col rounded-2xl border border-border-subtle bg-surface p-4 shadow-xs">
+        <div className="flex h-full flex-col rounded-2xl border border-border-subtle bg-surface p-4 shadow-[var(--shadow-card)]">
           <div className="flex items-center gap-1.5 text-xs font-bold text-insight-700">
             <Target className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>類題で自力クリア</span>
           </div>
-          <p className="mt-2 text-3xl font-extrabold tracking-tight text-ink">
+          <p className="mt-2 text-3xl font-extrabold tabular-nums tracking-tight text-ink">
             {summary.twinSolvedCount}
             <span className="ml-1 text-sm font-semibold text-ink-muted">問</span>
           </p>
@@ -179,7 +180,7 @@ export function WeeklySummaryView({ summary }: { summary: WeeklySummaryPayload }
                   className="mt-0.5 h-3.5 w-3.5 shrink-0 text-insight-600"
                   aria-hidden="true"
                 />
-                おすすめ定番 30 問・5教科（無制限・即応答）
+                中学5教科 165単元・495問（類題495問・無制限・即応答）
               </li>
               <li className="flex items-start gap-1.5">
                 <CheckCircle2
