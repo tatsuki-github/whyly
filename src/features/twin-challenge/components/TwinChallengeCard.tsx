@@ -9,9 +9,11 @@ import { useState } from 'react';
 export function TwinChallengeCard({
   sessionId,
   initialTwin,
+  onSelfCheckChange,
 }: {
   sessionId: string;
   initialTwin: TwinChallengePublic | null;
+  onSelfCheckChange?: (selfCheck: TwinSelfCheck) => void;
 }) {
   const [twin, setTwin] = useState<TwinChallengePublic | null>(initialTwin);
   const [loadingCreate, setLoadingCreate] = useState(false);
@@ -32,6 +34,9 @@ export function TwinChallengeCard({
         return;
       }
       setTwin(data.twin);
+      if (data.twin.selfCheck) {
+        onSelfCheckChange?.(data.twin.selfCheck);
+      }
     } catch {
       setErrorMsg('通信に失敗しました。少し時間をおいて試してね。');
     } finally {
@@ -78,6 +83,9 @@ export function TwinChallengeCard({
         return;
       }
       setTwin(data.twin);
+      if (data.twin.selfCheck) {
+        onSelfCheckChange?.(data.twin.selfCheck);
+      }
     } catch {
       setErrorMsg('通信エラーが発生しました。');
     } finally {

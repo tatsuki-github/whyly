@@ -1,5 +1,7 @@
 import { formatGradeLabel } from '@/features/curriculum/domain/dag';
 import type { WeeklySummaryPayload } from '@/features/summary/domain/weekly-summary';
+import { buildSummaryShareContent } from '@/shared/share/share-utils';
+import { ShareBar } from '@/shared/ui/ShareBar';
 import {
   ArrowRight,
   Award,
@@ -41,49 +43,66 @@ export function WeeklySummaryView({ summary }: { summary: WeeklySummaryPayload }
       {/* 3 warm weekly KPI cards (editorial hairline grid) */}
       <section
         aria-label="今週の学習まとめ"
-        className="grid grid-cols-1 gap-6 border-y border-border-subtle py-5 sm:grid-cols-3"
+        className="space-y-4 border-y border-border-subtle py-5"
       >
-        <div>
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-ink-secondary">
-            <BookOpen className="h-3.5 w-3.5 shrink-0 text-brand-600" aria-hidden="true" />
-            <span>今週取り組んだ数</span>
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+          <div>
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-ink-secondary">
+              <BookOpen className="h-3.5 w-3.5 shrink-0 text-brand-600" aria-hidden="true" />
+              <span>今週取り組んだ数</span>
+            </div>
+            <p className="font-editorial mt-2 text-3xl font-bold tabular-nums tracking-tight text-ink">
+              {summary.weeklySessionCount}
+              <span className="ml-1 font-sans text-xs font-semibold text-ink-muted">回</span>
+            </p>
+            <p className="mt-1 text-xs text-ink-muted">「なぜ？」に向き合った回数</p>
           </div>
-          <p className="font-editorial mt-2 text-3xl font-bold tabular-nums tracking-tight text-ink">
-            {summary.weeklySessionCount}
-            <span className="ml-1 font-sans text-xs font-semibold text-ink-muted">回</span>
-          </p>
-          <p className="mt-1 text-xs text-ink-muted">「なぜ？」に向き合った回数</p>
+
+          <div className="border-t border-border-subtle pt-4 sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-ink-secondary">
+              <MessageSquareHeart
+                className="h-3.5 w-3.5 shrink-0 text-empathy-600"
+                aria-hidden="true"
+              />
+              <span>自分の言葉で説明</span>
+            </div>
+            <p className="font-editorial mt-2 text-3xl font-bold tabular-nums tracking-tight text-ink">
+              {summary.explainedCount}
+              <span className="ml-1 font-sans text-xs font-semibold text-ink-muted">問</span>
+            </p>
+            <p className="mt-1 text-xs text-ink-muted">
+              うち定着サイン{' '}
+              <span className="tabular-nums font-semibold text-ink">{summary.masteredCount}</span>{' '}
+              問
+            </p>
+          </div>
+
+          <div className="border-t border-border-subtle pt-4 sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-ink-secondary">
+              <Target className="h-3.5 w-3.5 shrink-0 text-insight-600" aria-hidden="true" />
+              <span>類題で自力クリア</span>
+            </div>
+            <p className="font-editorial mt-2 text-3xl font-bold tabular-nums tracking-tight text-ink">
+              {summary.twinSolvedCount}
+              <span className="ml-1 font-sans text-xs font-semibold text-ink-muted">問</span>
+            </p>
+            <p className="mt-1 text-xs text-ink-muted">答えを見ずに解けた確認問題</p>
+          </div>
         </div>
 
-        <div className="border-t border-border-subtle pt-4 sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-ink-secondary">
-            <MessageSquareHeart
-              className="h-3.5 w-3.5 shrink-0 text-empathy-600"
-              aria-hidden="true"
+        {summary.weeklySessionCount > 0 ? (
+          <div className="border-t border-border-subtle pt-4">
+            <ShareBar
+              content={buildSummaryShareContent({
+                weeklySessionCount: summary.weeklySessionCount,
+                explainedCount: summary.explainedCount,
+                twinSolvedCount: summary.twinSolvedCount,
+              })}
+              label="今週のがんばりを家族・SNSにシェア"
+              note="取り組んだ回数のみ共有されます（つまずき単元名や回答文は含まれません）。"
             />
-            <span>自分の言葉で説明</span>
           </div>
-          <p className="font-editorial mt-2 text-3xl font-bold tabular-nums tracking-tight text-ink">
-            {summary.explainedCount}
-            <span className="ml-1 font-sans text-xs font-semibold text-ink-muted">問</span>
-          </p>
-          <p className="mt-1 text-xs text-ink-muted">
-            うち定着サイン{' '}
-            <span className="tabular-nums font-semibold text-ink">{summary.masteredCount}</span> 問
-          </p>
-        </div>
-
-        <div className="border-t border-border-subtle pt-4 sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-ink-secondary">
-            <Target className="h-3.5 w-3.5 shrink-0 text-insight-600" aria-hidden="true" />
-            <span>類題で自力クリア</span>
-          </div>
-          <p className="font-editorial mt-2 text-3xl font-bold tabular-nums tracking-tight text-ink">
-            {summary.twinSolvedCount}
-            <span className="ml-1 font-sans text-xs font-semibold text-ink-muted">問</span>
-          </p>
-          <p className="mt-1 text-xs text-ink-muted">答えを見ずに解けた確認問題</p>
-        </div>
+        ) : null}
       </section>
 
       {summary.weeklySessionCount === 0 ? (

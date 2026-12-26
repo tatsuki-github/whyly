@@ -3,6 +3,7 @@
 import { QuickReviewModal } from '@/features/curriculum/components/QuickReviewModal';
 import type { PrerequisiteTraceItem } from '@/features/curriculum/domain/dag';
 import { formatGradeLabel } from '@/features/curriculum/domain/dag';
+import { getSubjectMeta } from '@/features/curriculum/domain/subjects';
 import type { UnitSummary } from '@/features/curriculum/repositories/unit-repository';
 import { MathDiagramSvg } from '@/features/explanation/components/MathDiagramSvg';
 import type {
@@ -15,7 +16,9 @@ import { STUCK_TYPE_LABELS } from '@/features/explanation/domain/schema';
 import type { MiniTeacherFeedback } from '@/features/mini-teacher/domain/schema';
 import { TwinChallengeCard } from '@/features/twin-challenge/components/TwinChallengeCard';
 import type { TwinChallengePublic } from '@/features/twin-challenge/domain/schema';
+import { buildSessionShareContent } from '@/shared/share/share-utils';
 import { MathBlock, MathInlineText, MathMarkdown } from '@/shared/ui/MathMarkdown';
+import { ShareBar } from '@/shared/ui/ShareBar';
 import {
   Award,
   BookOpen,
@@ -119,6 +122,9 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
     initial.latestMiniTeacher
       ? { status: 'success', data: initial.latestMiniTeacher.feedback }
       : { status: 'idle' },
+  );
+  const [twinSolved, setTwinSolved] = useState<boolean>(
+    initial.twinChallenge?.selfCheck === 'solved',
   );
 
   // Derived values (no useEffect sync)
@@ -736,19 +742,33 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
               <TwinChallengeCard
                 sessionId={initial.id}
                 initialTwin={initial.twinChallenge ?? null}
+                onSelfCheckChange={(sc) => setTwinSolved(sc === 'solved')}
               />
+
+              <div className="border-t border-border-subtle pt-3">
+                <ShareBar
+                  content={buildSessionShareContent({
+                    subjectId: getSubjectMeta(initial.unit?.subjectId).id,
+                    gradeLevel: initial.unit?.gradeLevel ?? null,
+                    unitTitle: initial.unit?.title ?? null,
+                    twinSolved,
+                  })}
+                  label="今日の「わかった！」をシェア"
+                  note="あなたの回答文や問題文・セッションURLは含まれません。"
+                />
+              </div>
 
               <div className="flex flex-wrap gap-2 pt-1">
                 <Link
                   href="/history"
-                  className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-4 text-xs font-bold text-white hover:bg-brand-700"
+                  className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-ink px-4 text-xs font-semibold text-white hover:bg-brand-700"
                 >
                   <History className="h-4 w-4" aria-hidden="true" />
                   ふりかえりを見る
                 </Link>
                 <Link
                   href="/ask"
-                  className="inline-flex min-h-[42px] flex-1 items-center justify-center rounded-xl border border-border-subtle bg-surface px-4 text-xs font-bold text-ink hover:bg-surface-muted"
+                  className="inline-flex min-h-[42px] flex-1 items-center justify-center rounded-lg border border-border-strong bg-surface px-4 text-xs font-semibold text-ink hover:bg-surface-muted"
                 >
                   別の問題に挑戦する
                 </Link>

@@ -27,12 +27,15 @@ import {
   parsePracticeSearchParams,
 } from '@/features/curriculum/domain/practice-filter';
 import type { SampleProblemRecord } from '@/features/curriculum/repositories/unit-repository';
+import { buildLibraryShareContent } from '@/shared/share/share-utils';
+import { ShareBar } from '@/shared/ui/ShareBar';
 import {
   ArrowUp,
   ChevronDown,
   Compass,
   RotateCcw,
   Search,
+  Share2,
   SlidersHorizontal,
   X,
 } from 'lucide-react';
@@ -72,6 +75,7 @@ export function PracticeGallery({
       initialFilters.progressFilter !== 'all',
   );
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const [showSharePanel, setShowSharePanel] = useState(false);
   const [liveProgress, setLiveProgress] =
     useState<Readonly<Record<string, SampleProgressStatus>>>(progressBySampleId);
 
@@ -468,17 +472,42 @@ export function PracticeGallery({
           該当 <strong className="tabular-nums text-ink">{filtered.length}</strong> 問
           {remainingCount > 0 ? `（先頭 ${visibleItems.length} 問を表示中）` : ''}
         </span>
-        {hasActiveFilter && filtered.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-1.5">
+          {hasActiveFilter && filtered.length > 0 ? (
+            <button
+              type="button"
+              onClick={handleReset}
+              className="inline-flex min-h-[32px] items-center gap-1 rounded px-2 font-semibold text-brand-700 hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              絞り込みをリセット
+            </button>
+          ) : null}
           <button
             type="button"
-            onClick={handleReset}
-            className="inline-flex min-h-[32px] items-center gap-1 rounded px-2 font-semibold text-brand-700 hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+            aria-expanded={showSharePanel}
+            aria-controls="library-share-panel"
+            onClick={() => setShowSharePanel((prev) => !prev)}
+            className="inline-flex min-h-[32px] items-center gap-1 rounded-md border border-border-subtle bg-surface px-2.5 text-xs font-semibold text-ink-secondary transition-colors hover:border-border-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
           >
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            絞り込みをリセット
+            <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+            この一覧をシェア
           </button>
-        ) : null}
+        </div>
       </div>
+
+      {showSharePanel ? (
+        <div
+          id="library-share-panel"
+          className="whyly-card-enter rounded-lg border border-border-subtle bg-surface p-3.5"
+        >
+          <ShareBar
+            content={buildLibraryShareContent(currentFilters, filtered.length)}
+            label="共有リンク（教科・学年・分野・観点のみ）"
+            note="あなたの学習状況（要復習・クリア済）や検索語はリンクに含まれません。"
+          />
+        </div>
+      ) : null}
 
       {filtered.length === 0 ? (
         <output className="block rounded-xl border border-dashed border-border-strong bg-surface p-8 text-center">

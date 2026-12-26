@@ -3,6 +3,8 @@ import { HomeDemoShowcase } from '@/features/curriculum/components/HomeDemoShowc
 import { countUniqueUnits } from '@/features/curriculum/domain/practice-filter';
 import { listActiveSampleProblems } from '@/features/curriculum/repositories/unit-repository';
 import { createDb } from '@/shared/db/client';
+import { buildHomeShareContent } from '@/shared/share/share-utils';
+import { ShareBar } from '@/shared/ui/ShareBar';
 import { ArrowRight, Lock } from 'lucide-react';
 import Link from 'next/link';
 
@@ -175,6 +177,13 @@ export default async function HomePage() {
             {unitCount}単元・全{allSamples.length}問ライブラリを開く
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
+        </div>
+
+        <div className="border-t border-border-subtle pt-5">
+          <ShareBar
+            content={buildHomeShareContent(unitCount, allSamples.length)}
+            label="友達・保護者・SNSにワイリーをシェア"
+          />
         </div>
       </section>
     </div>

@@ -1,0 +1,147 @@
+import { formatGradeLabel } from '@/features/curriculum/domain/dag';
+import {
+  ASPECT_LABELS,
+  type PracticeFilterState,
+  buildPracticeSearchParams,
+} from '@/features/curriculum/domain/practice-filter';
+import { type SubjectId, getSubjectMeta } from '@/features/curriculum/domain/subjects';
+
+export const WHYLY_SITE_URL = 'https://whyly.dev';
+const DEFAULT_SHARE_TITLE = 'ワイリー（Whyly）｜中学5教科の「なぜ？」をほどく学習ノート';
+
+export interface ShareContent {
+  readonly title: string;
+  readonly text: string;
+  readonly url: string;
+}
+
+/**
+ * Only allow relative paths on whyly.dev (blocks open redirects & foreign hosts).
+ */
+export function toSafePublicUrl(path: string): string {
+  if (!path.startsWith('/') || path.startsWith('//')) {
+    return `${WHYLY_SITE_URL}/`;
+  }
+  try {
+    const parsed = new URL(path, WHYLY_SITE_URL);
+    if (parsed.origin !== WHYLY_SITE_URL) {
+      return `${WHYLY_SITE_URL}/`;
+    }
+    return parsed.toString();
+  } catch {
+    return `${WHYLY_SITE_URL}/`;
+  }
+}
+
+/**
+ * Builds a shareable /practice URL keeping public curriculum filters only.
+ * Strips personal progress status (e.g. needs_review) and free-text query (possible PII).
+ */
+export function buildLibraryShareUrl(filters: PracticeFilterState): string {
+  const params = buildPracticeSearchParams({
+    ...filters,
+    progressFilter: 'all',
+    query: '',
+  });
+  const qs = params.toString();
+  return toSafePublicUrl(qs.length > 0 ? `/practice?${qs}` : '/practice');
+}
+
+export function buildHomeShareContent(unitCount = 165, problemCount = 495): ShareContent {
+  return {
+    title: DEFAULT_SHARE_TITLE,
+    text: `答えを写さず、「なぜそうなるか」を自分の言葉で説明できる中学5教科AIノート『ワイリー』（全${unitCount}単元・${problemCount}問／ログイン不要） #ワイリー #Whyly`,
+    url: `${WHYLY_SITE_URL}/`,
+  };
+}
+
+export function buildLibraryShareContent(
+  filters: PracticeFilterState,
+  matchedCount: number,
+): ShareContent {
+  const url = buildLibraryShareUrl(filters);
+  const parts: string[] = [];
+  if (filters.subject !== 'all') {
+    parts.push(getSubjectMeta(filters.subject).name);
+  } else {
+    parts.push('中学5教科');
+  }
+  if (filters.grade !== 'all') {
+    parts.push(formatGradeLabel(filters.grade));
+  }
+  if (filters.category !== 'all') {
+    parts.push(filters.category);
+  }
+  if (filters.aspect !== 'all') {
+    parts.push(ASPECT_LABELS[filters.aspect]);
+  }
+  const scope = parts.join('・');
+  return {
+    title: `${scope}｜ワイリー 学習ライブラリ`,
+    text: `${scope}（${matchedCount}問）の「なぜ？」を図解と類題で学べる『ワイリー』学習ライブラリ。ログイン不要ですぐ試せます！ #ワイリー #Whyly`,
+    url,
+  };
+}
+
+export function buildSessionShareContent(params: {
+  readonly subjectId: SubjectId;
+  readonly gradeLevel: number | null;
+  readonly unitTitle: string | null;
+  readonly twinSolved: boolean;
+}): ShareContent {
+  const subjectName = getSubjectMeta(params.subjectId).name;
+  const search = new URLSearchParams({ subject: params.subjectId });
+  if (params.gradeLevel === 7 || params.gradeLevel === 8 || params.gradeLevel === 9) {
+    search.set('grade', String(params.gradeLevel));
+  }
+  const gradeLabel = params.gradeLevel !== null ? formatGradeLabel(params.gradeLevel) : null;
+  const unitLabel = params.unitTitle
+    ? `${subjectName}${gradeLabel ? `（${gradeLabel}）` : ''}「${params.unitTitle}」`
+    : `${subjectName}${gradeLabel ? `（${gradeLabel}）` : ''}`;
+
+  const achievement = params.twinSolved
+    ? 'の『なぜ？』を腹落ちさせて、類題も答えを見ずに自力クリア！'
+    : 'の『なぜ？』を自分の言葉で説明できた！';
+
+  return {
+    title: DEFAULT_SHARE_TITLE,
+    text: `${unitLabel}${achievement} 答えを写さない学習ノート『ワイリー』 #ワイリー #Whyly`,
+    url: toSafePublicUrl(`/practice?${search.toString()}`),
+  };
+}
+
+export function buildSummaryShareContent(params: {
+  readonly weeklySessionCount: number;
+  readonly explainedCount: number;
+  readonly twinSolvedCount: number;
+}): ShareContent {
+  if (params.weeklySessionCount <= 0) {
+    return buildHomeShareContent();
+  }
+  const details: string[] = [`「なぜ？」に${params.weeklySessionCount}回`];
+  if (params.explainedCount > 0) {
+    details.push(`自分の言葉で${params.explainedCount}問説明`);
+  }
+  if (params.twinSolvedCount > 0) {
+    details.push(`類題を${params.twinSolvedCount}問自力クリア`);
+  }
+  return {
+    title: DEFAULT_SHARE_TITLE,
+    text: `今週の学習ノート：${details.join('・')}できました。答えを写さない中学5教科AI『ワイリー』 #ワイリー #Whyly`,
+    url: `${WHYLY_SITE_URL}/`,
+  };
+}
+
+export function buildXIntentUrl(content: ShareContent): string {
+  const url = new URL('https://twitter.com/intent/tweet');
+  url.searchParams.set('text', content.text);
+  url.searchParams.set('url', content.url);
+  return url.toString();
+}
+
+export function buildLineShareUrl(content: ShareContent): string {
+  const url = new URL('https://social-plugins.line.me/lineit/share');
+  url.searchParams.set('url', content.url);
+  url.searchParams.set('text', content.text);
+  return url.toString();
+}
