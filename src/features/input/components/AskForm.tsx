@@ -1,0 +1,337 @@
+'use client';
+
+import type { StuckType } from '@/features/explanation/domain/schema';
+import { STUCK_TYPE_LABELS } from '@/features/explanation/domain/schema';
+import { MATH_SYMBOL_CHIPS } from '@/features/input/domain/math-chips';
+import { compressImageToDataUrl } from '@/features/input/utils/compress-image';
+import { AlertCircle, Camera, Loader2, PenLine, Sparkles } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useRef, useState } from 'react';
+
+const STUCK_OPTIONS: readonly StuckType[] = [
+  'dont_understand_problem',
+  'stuck_midway',
+  'unconvinced_by_answer',
+];
+
+export function AskForm() {
+  const router = useRouter();
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const [inputMode, setInputMode] = useState<'text' | 'image_ocr'>('text');
+  const [problemText, setProblemText] = useState('');
+  const [learnerAttemptText, setLearnerAttemptText] = useState('');
+  const [stuckType, setStuckType] = useState<StuckType>('stuck_midway');
+
+  const [ocrStatus, setOcrStatus] = useState<'idle' | 'processing' | 'done' | 'error'>('idle');
+  const [ocrMessage, setOcrMessage] = useState<string | null>(null);
+  const [piiWarning, setPiiWarning] = useState(false);
+
+  const [submitStatus, setSubmitStatus] = useState<'idle' | 'submitting' | 'error'>('idle');
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
+
+  const problemValidationError =
+    hasAttemptedSubmit && problemText.trim().length < 2 ? '問題文を2文字以上入力してね' : null;
+
+  function insertSymbol(symbol: string): void {
+    const el = textareaRef.current;
+    if (!el) {
+      setProblemText((prev) => prev + symbol);
+      return;
+    }
+    const start = el.selectionStart ?? problemText.length;
+    const end = el.selectionEnd ?? problemText.length;
+    const next = problemText.slice(0, start) + symbol + problemText.slice(end);
+    setProblemText(next);
+    requestAnimationFrame(() => {
+      el.focus();
+      el.setSelectionRange(start + symbol.length, start + symbol.length);
+    });
+  }
+
+  async function handleFileSelected(event: React.ChangeEvent<HTMLInputElement>): Promise<void> {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setOcrStatus('processing');
+    setOcrMessage(null);
+    setPiiWarning(false);
+
+    try {
+      const dataUrl = await compressImageToDataUrl(file);
+      const res = await fetch('/api/ocr', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ imageDataUrl: dataUrl }),
+      });
+      const data = (await res.json()) as {
+        extractedProblemText?: string;
+        extractedLearnerAttempt?: string | null;
+        containsPersonalInfoWarning?: boolean;
+        detail?: string;
+      };
+
+      if (!res.ok || !data.extractedProblemText) {
+        setOcrStatus('error');
+        setOcrMessage(
+          data.detail ?? '画像を読み取れませんでした。下のテキスト入力にそのまま書いてみてね。',
+        );
+        return;
+      }
+
+      setProblemText(data.extractedProblemText);
+      if (data.extractedLearnerAttempt) {
+        setLearnerAttemptText(data.extractedLearnerAttempt);
+      }
+      setPiiWarning(Boolean(data.containsPersonalInfoWarning));
+      setOcrStatus('done');
+      setOcrMessage(
+        '文字起こししたよ！間違いがないか確認・修正してから送ってね（元画像は保存されません）。',
+      );
+    } catch {
+      setOcrStatus('error');
+      setOcrMessage('画像の読み込みに失敗しました。テキストで入力してね。');
+    } finally {
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  }
+
+  async function handleSubmit(event: React.FormEvent): Promise<void> {
+    event.preventDefault();
+    setHasAttemptedSubmit(true);
+    setSubmitError(null);
+
+    if (problemText.trim().length < 2 || submitStatus === 'submitting') return;
+
+    setSubmitStatus('submitting');
+    try {
+      const res = await fetch('/api/sessions', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          subjectId: 'math',
+          inputMode: ocrStatus === 'done' ? 'image_ocr' : 'text',
+          problemText: problemText.trim(),
+          stuckType,
+          learnerAttemptText: learnerAttemptText.trim() || undefined,
+        }),
+      });
+      const data = (await res.json()) as { sessionId?: string; detail?: string };
+      if (!res.ok || !data.sessionId) {
+        setSubmitStatus('error');
+        setSubmitError(data.detail ?? '解説の作成に失敗しました。もう一度試してね。');
+        return;
+      }
+      router.push(`/sessions/${data.sessionId}`);
+    } catch {
+      setSubmitStatus('error');
+      setSubmitError('通信に失敗しました。少し時間をおいてもう一度試してね。');
+    }
+  }
+
+  return (
+    <form onSubmit={(e) => void handleSubmit(e)} className="space-y-6">
+      {/* Mode selector */}
+      <div
+        role="tablist"
+        aria-label="問題の入力方法"
+        className="grid grid-cols-2 gap-1.5 rounded-2xl bg-surface-muted p-1"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={inputMode === 'text'}
+          onClick={() => setInputMode('text')}
+          className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl text-sm font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
+            inputMode === 'text' ? 'bg-surface text-brand-700 shadow-xs' : 'text-ink-secondary'
+          }`}
+        >
+          <PenLine className="h-4 w-4" aria-hidden="true" />
+          テキストで入力
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={inputMode === 'image_ocr'}
+          onClick={() => setInputMode('image_ocr')}
+          className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl text-sm font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
+            inputMode === 'image_ocr' ? 'bg-surface text-brand-700 shadow-xs' : 'text-ink-secondary'
+          }`}
+        >
+          <Camera className="h-4 w-4" aria-hidden="true" />
+          ノート写真から
+        </button>
+      </div>
+
+      {/* Image OCR Uploader */}
+      {inputMode === 'image_ocr' ? (
+        <div className="rounded-2xl border border-dashed border-brand-300 bg-brand-50/40 p-5 text-center">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={(e) => void handleFileSelected(e)}
+            className="sr-only"
+            id="note-photo-input"
+          />
+          <Camera className="mx-auto h-7 w-7 text-brand-600" aria-hidden="true" />
+          <p className="mt-2 text-sm font-bold text-ink">ノートやワークの問題を撮って選ぶ</p>
+          <p className="mt-1 text-xs text-ink-muted">
+            端末で小さくしてから文字起こし。元画像は保存されません。
+          </p>
+          <label
+            htmlFor="note-photo-input"
+            className="mt-3 inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-surface px-5 text-sm font-bold text-brand-700 shadow-xs ring-1 ring-brand-200 hover:bg-brand-50"
+          >
+            {ocrStatus === 'processing' ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                読み取り中…
+              </>
+            ) : (
+              '写真を選ぶ'
+            )}
+          </label>
+          {ocrMessage ? (
+            <p
+              role={ocrStatus === 'error' ? 'alert' : 'status'}
+              className={`mt-3 rounded-xl px-3 py-2 text-xs ${
+                ocrStatus === 'error'
+                  ? 'bg-hint-50 text-hint-700'
+                  : 'bg-insight-50 text-insight-700'
+              }`}
+            >
+              {ocrMessage}
+            </p>
+          ) : null}
+          {piiWarning ? (
+            <p className="mt-2 flex items-center justify-center gap-1 text-xs font-medium text-hint-700">
+              <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+              お名前や学校名が写っていた可能性があります。下のテキストに個人情報がないか確認してね。
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
+      {/* Problem text input */}
+      <div className="space-y-2">
+        <label htmlFor="problem-text" className="block text-sm font-bold text-ink">
+          問題文 <span className="text-xs font-normal text-brand-600">（必須）</span>
+        </label>
+        <div className="flex flex-wrap gap-1.5" aria-label="よく使う数学記号">
+          {MATH_SYMBOL_CHIPS.map((chip) => (
+            <button
+              key={chip.label}
+              type="button"
+              aria-label={chip.ariaLabel}
+              onClick={() => insertSymbol(chip.insert)}
+              className="min-h-[36px] min-w-[40px] rounded-lg border border-border-subtle bg-surface px-2.5 text-sm font-semibold text-ink hover:border-brand-300 hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+            >
+              {chip.label}
+            </button>
+          ))}
+        </div>
+        <textarea
+          ref={textareaRef}
+          id="problem-text"
+          rows={4}
+          maxLength={2000}
+          value={problemText}
+          onChange={(e) => setProblemText(e.target.value)}
+          aria-invalid={Boolean(problemValidationError)}
+          aria-describedby={problemValidationError ? 'problem-text-error' : undefined}
+          placeholder="例：3x − 5 = 10 を解きなさい。"
+          className="w-full rounded-2xl border border-border-subtle bg-surface px-4 py-3 text-sm text-ink shadow-xs placeholder:text-ink-muted focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100"
+        />
+        {problemValidationError ? (
+          <p id="problem-text-error" role="alert" className="text-xs font-medium text-red-600">
+            {problemValidationError}
+          </p>
+        ) : null}
+      </div>
+
+      {/* 3-choice stuck selector */}
+      <fieldset className="space-y-2.5">
+        <legend className="text-sm font-bold text-ink">
+          どこで止まった？ <span className="text-xs font-normal text-brand-600">（3択）</span>
+        </legend>
+        <div className="grid grid-cols-1 gap-2">
+          {STUCK_OPTIONS.map((option) => {
+            const selected = stuckType === option;
+            const meta = STUCK_TYPE_LABELS[option];
+            return (
+              <label
+                key={option}
+                className={`flex min-h-[56px] cursor-pointer items-start gap-3 rounded-2xl border p-3.5 transition-all ${
+                  selected
+                    ? 'border-brand-500 bg-brand-50/70 ring-1 ring-brand-500'
+                    : 'border-border-subtle bg-surface hover:border-brand-200'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="stuckType"
+                  value={option}
+                  checked={selected}
+                  onChange={() => setStuckType(option)}
+                  className="mt-1 h-4 w-4 accent-brand-600"
+                />
+                <span className="min-w-0">
+                  <span className="block text-sm font-bold text-ink">{meta.label}</span>
+                  <span className="mt-0.5 block text-xs text-ink-secondary">
+                    {meta.description}
+                  </span>
+                </span>
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
+
+      {/* Optional learner attempt */}
+      <div className="space-y-2">
+        <label htmlFor="learner-attempt" className="block text-sm font-bold text-ink">
+          自分の途中式やモヤモヤ{' '}
+          <span className="text-xs font-normal text-ink-muted">（任意）</span>
+        </label>
+        <textarea
+          id="learner-attempt"
+          rows={2}
+          maxLength={1000}
+          value={learnerAttemptText}
+          onChange={(e) => setLearnerAttemptText(e.target.value)}
+          placeholder="例：−5 を右に持っていったけど、符号が変わるのがしっくりこない"
+          className="w-full rounded-2xl border border-border-subtle bg-surface px-4 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100"
+        />
+      </div>
+
+      {submitError ? (
+        <div
+          role="alert"
+          className="rounded-2xl border border-amber-200 bg-hint-50 px-4 py-3 text-sm text-hint-700"
+        >
+          {submitError}
+        </div>
+      ) : null}
+
+      <button
+        type="submit"
+        disabled={submitStatus === 'submitting'}
+        className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-brand-600 px-6 text-base font-bold text-white shadow-sm transition-colors hover:bg-brand-700 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+      >
+        {submitStatus === 'submitting' ? (
+          <>
+            <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+            ワイリーが「なぜ？」カードを作成中…
+          </>
+        ) : (
+          <>
+            <Sparkles className="h-5 w-5" aria-hidden="true" />
+            段階的『なぜ』カードを作る
+          </>
+        )}
+      </button>
+    </form>
+  );
+}

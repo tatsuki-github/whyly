@@ -1,0 +1,159 @@
+import { env } from 'cloudflare:workers';
+import {
+  getPrerequisiteTrace,
+  getUnitById,
+} from '@/features/curriculum/repositories/unit-repository';
+import {
+  AnswerPathSchema,
+  PublicExplanationSchema,
+  UpdateSessionProgressSchema,
+} from '@/features/explanation/domain/schema';
+import { MiniTeacherFeedbackSchema } from '@/features/mini-teacher/domain/schema';
+import { attachGuestCookie, resolveGuestLearner } from '@/shared/auth/resolve-learner';
+import { createDb } from '@/shared/db/client';
+import { learningSessions, miniTeacherAttempts } from '@/shared/db/schema';
+import { AppError, createRequestId, toProblemResponse } from '@/shared/errors/app-error';
+import { and, desc, eq } from 'drizzle-orm';
+
+export async function GET(
+  request: Request,
+  context: { params: Promise<{ id: string }> },
+): Promise<Response> {
+  const requestId = createRequestId();
+  try {
+    const { id } = await context.params;
+    const db = createDb(env.DB);
+    const learner = await resolveGuestLearner(request, db);
+
+    const session = await db
+      .select()
+      .from(learningSessions)
+      .where(and(eq(learningSessions.id, id), eq(learningSessions.learnerId, learner.learnerId)))
+      .get();
+
+    if (!session) {
+      throw new AppError({
+        code: 'NOT_FOUND',
+        status: 404,
+        title: 'セッションが見つかりません',
+        detail: 'この学習カードは見つからないか、別の端末で作成されたものです。',
+      });
+    }
+
+    const [unit, prerequisites, latestAttempt] = await Promise.all([
+      getUnitById(db, session.identifiedUnitId),
+      getPrerequisiteTrace(env.DB, session.identifiedUnitId, 3),
+      db
+        .select()
+        .from(miniTeacherAttempts)
+        .where(
+          and(
+            eq(miniTeacherAttempts.sessionId, id),
+            eq(miniTeacherAttempts.learnerId, learner.learnerId),
+          ),
+        )
+        .orderBy(desc(miniTeacherAttempts.createdAt))
+        .get(),
+    ]);
+
+    const explanation = PublicExplanationSchema.parse(JSON.parse(session.explanationPayload));
+    const revealedAnswerPath =
+      session.revealedAnswerPath === 1
+        ? AnswerPathSchema.parse(JSON.parse(session.answerPathPayload))
+        : null;
+    const latestMiniTeacher = latestAttempt
+      ? {
+          explanationText: latestAttempt.explanationText,
+          feedback: MiniTeacherFeedbackSchema.parse(JSON.parse(latestAttempt.feedbackJson)),
+          createdAt: latestAttempt.createdAt,
+        }
+      : null;
+
+    const response = Response.json(
+      {
+        id: session.id,
+        problemText: session.problemText,
+        stuckType: session.stuckType,
+        learnerAttemptText: session.learnerAttemptText,
+        inputMode: session.inputMode,
+        unit,
+        explanation,
+        prerequisites,
+        maxRevealedStep: session.maxRevealedStep,
+        preferredStyle: session.preferredStyle,
+        revealedAnswerPath,
+        latestMiniTeacher,
+        cacheHit: session.cacheHit === 1,
+        modelName: session.modelName,
+        latencyMs: session.latencyMs,
+        createdAt: session.createdAt,
+      },
+      { headers: { 'x-request-id': requestId } },
+    );
+
+    return attachGuestCookie(response, learner.setCookieHeader);
+  } catch (err) {
+    return toProblemResponse(err, requestId);
+  }
+}
+
+export async function PATCH(
+  request: Request,
+  context: { params: Promise<{ id: string }> },
+): Promise<Response> {
+  const requestId = createRequestId();
+  try {
+    const { id } = await context.params;
+    const body = await request.json().catch(() => null);
+    const parsed = UpdateSessionProgressSchema.safeParse(body);
+    if (!parsed.success) {
+      throw new AppError({
+        code: 'VALIDATION_ERROR',
+        status: 422,
+        title: '更新データが正しくありません',
+        detail: parsed.error.issues[0]?.message ?? 'Validation failed',
+      });
+    }
+
+    const db = createDb(env.DB);
+    const learner = await resolveGuestLearner(request, db);
+
+    const existing = await db
+      .select({ id: learningSessions.id, maxRevealedStep: learningSessions.maxRevealedStep })
+      .from(learningSessions)
+      .where(and(eq(learningSessions.id, id), eq(learningSessions.learnerId, learner.learnerId)))
+      .get();
+
+    if (!existing) {
+      throw new AppError({
+        code: 'NOT_FOUND',
+        status: 404,
+        title: 'セッションが見つかりません',
+        detail: '指定されたセッションが見つかりませんでした。',
+      });
+    }
+
+    const nextStep =
+      parsed.data.maxRevealedStep !== undefined
+        ? Math.max(existing.maxRevealedStep, parsed.data.maxRevealedStep)
+        : existing.maxRevealedStep;
+
+    await db
+      .update(learningSessions)
+      .set({
+        maxRevealedStep: nextStep,
+        ...(parsed.data.preferredStyle ? { preferredStyle: parsed.data.preferredStyle } : {}),
+        updatedAt: new Date().toISOString(),
+      })
+      .where(and(eq(learningSessions.id, id), eq(learningSessions.learnerId, learner.learnerId)));
+
+    const response = Response.json(
+      { ok: true, maxRevealedStep: nextStep },
+      { headers: { 'x-request-id': requestId } },
+    );
+
+    return attachGuestCookie(response, learner.setCookieHeader);
+  } catch (err) {
+    return toProblemResponse(err, requestId);
+  }
+}

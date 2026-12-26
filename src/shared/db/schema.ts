@@ -1,0 +1,158 @@
+import { integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+
+export const subjects = sqliteTable('subjects', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  displayOrder: integer('display_order').notNull().default(0),
+});
+
+export const units = sqliteTable('units', {
+  id: text('id').primaryKey(),
+  subjectId: text('subject_id')
+    .notNull()
+    .references(() => subjects.id),
+  gradeLevel: integer('grade_level').notNull(),
+  domainCategory: text('domain_category').notNull(),
+  title: text('title').notNull(),
+  summary30s: text('summary_30s').notNull(),
+  keyFormulaTex: text('key_formula_tex'),
+  curriculumVersion: text('curriculum_version').notNull().default('mext-2017'),
+});
+
+export const unitPrerequisites = sqliteTable(
+  'unit_prerequisites',
+  {
+    unitId: text('unit_id')
+      .notNull()
+      .references(() => units.id, { onDelete: 'cascade' }),
+    prerequisiteUnitId: text('prerequisite_unit_id')
+      .notNull()
+      .references(() => units.id, { onDelete: 'cascade' }),
+    strength: integer('strength').notNull(),
+    reasonTemplate: text('reason_template').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.unitId, table.prerequisiteUnitId] })],
+);
+
+export const learners = sqliteTable('learners', {
+  id: text('id').primaryKey(),
+  kind: text('kind', { enum: ['guest', 'registered'] }).notNull(),
+  anonymousTokenHash: text('anonymous_token_hash').unique(),
+  authUserId: text('auth_user_id').unique(),
+  gradeHint: integer('grade_hint'),
+  planTier: text('plan_tier', { enum: ['free', 'plus'] })
+    .notNull()
+    .default('free'),
+  createdAt: text('created_at').notNull(),
+  lastActiveAt: text('last_active_at').notNull(),
+});
+
+export const sampleProblems = sqliteTable('sample_problems', {
+  id: text('id').primaryKey(),
+  subjectId: text('subject_id')
+    .notNull()
+    .references(() => subjects.id),
+  unitId: text('unit_id')
+    .notNull()
+    .references(() => units.id),
+  title: text('title').notNull(),
+  problemText: text('problem_text').notNull(),
+  defaultStuckType: text('default_stuck_type', {
+    enum: ['dont_understand_problem', 'stuck_midway', 'unconvinced_by_answer'],
+  }).notNull(),
+  sampleAttemptText: text('sample_attempt_text'),
+  precomputedCacheKey: text('precomputed_cache_key'),
+  displayOrder: integer('display_order').notNull().default(0),
+  isActive: integer('is_active').notNull().default(1),
+});
+
+export const explanationCache = sqliteTable('explanation_cache', {
+  cacheKey: text('cache_key').primaryKey(),
+  subjectId: text('subject_id')
+    .notNull()
+    .references(() => subjects.id),
+  identifiedUnitId: text('identified_unit_id')
+    .notNull()
+    .references(() => units.id),
+  promptVersion: text('prompt_version').notNull(),
+  modelName: text('model_name').notNull(),
+  payloadJson: text('payload_json').notNull(),
+  hitCount: integer('hit_count').notNull().default(0),
+  createdAt: text('created_at').notNull(),
+  expiresAt: text('expires_at').notNull(),
+});
+
+export const learningSessions = sqliteTable('learning_sessions', {
+  id: text('id').primaryKey(),
+  learnerId: text('learner_id')
+    .notNull()
+    .references(() => learners.id, { onDelete: 'cascade' }),
+  subjectId: text('subject_id')
+    .notNull()
+    .references(() => subjects.id),
+  sampleProblemId: text('sample_problem_id').references(() => sampleProblems.id),
+  inputMode: text('input_mode', { enum: ['text', 'image_ocr', 'sample'] }).notNull(),
+  problemText: text('problem_text').notNull(),
+  stuckType: text('stuck_type', {
+    enum: ['dont_understand_problem', 'stuck_midway', 'unconvinced_by_answer'],
+  }).notNull(),
+  learnerAttemptText: text('learner_attempt_text'),
+  identifiedUnitId: text('identified_unit_id')
+    .notNull()
+    .references(() => units.id),
+  explanationPayload: text('explanation_payload').notNull(),
+  answerPathPayload: text('answer_path_payload').notNull(),
+  maxRevealedStep: integer('max_revealed_step').notNull().default(1),
+  preferredStyle: text('preferred_style', { enum: ['analogy', 'visual', 'textbook'] }),
+  revealedAnswerPath: integer('revealed_answer_path').notNull().default(0),
+  promptVersion: text('prompt_version').notNull(),
+  modelName: text('model_name').notNull(),
+  cacheHit: integer('cache_hit').notNull().default(0),
+  latencyMs: integer('latency_ms').notNull(),
+  estimatedCostMicrousd: integer('estimated_cost_microusd').notNull().default(0),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+});
+
+export const miniTeacherAttempts = sqliteTable('mini_teacher_attempts', {
+  id: text('id').primaryKey(),
+  sessionId: text('session_id')
+    .notNull()
+    .references(() => learningSessions.id, { onDelete: 'cascade' }),
+  learnerId: text('learner_id')
+    .notNull()
+    .references(() => learners.id, { onDelete: 'cascade' }),
+  explanationText: text('explanation_text').notNull(),
+  understandingLevel: text('understanding_level', {
+    enum: ['mastered', 'almost', 'needs_review'],
+  }).notNull(),
+  feedbackJson: text('feedback_json').notNull(),
+  createdAt: text('created_at').notNull(),
+});
+
+export const stumbleLogs = sqliteTable('stumble_logs', {
+  id: text('id').primaryKey(),
+  learnerId: text('learner_id')
+    .notNull()
+    .references(() => learners.id, { onDelete: 'cascade' }),
+  sessionId: text('session_id')
+    .notNull()
+    .references(() => learningSessions.id, { onDelete: 'cascade' }),
+  currentUnitId: text('current_unit_id')
+    .notNull()
+    .references(() => units.id),
+  rootCauseUnitId: text('root_cause_unit_id')
+    .notNull()
+    .references(() => units.id),
+  stuckType: text('stuck_type', {
+    enum: ['dont_understand_problem', 'stuck_midway', 'unconvinced_by_answer'],
+  }).notNull(),
+  resolved: integer('resolved').notNull().default(0),
+  createdAt: text('created_at').notNull(),
+});
+
+export const rateLimitBuckets = sqliteTable('rate_limit_buckets', {
+  bucketKey: text('bucket_key').primaryKey(),
+  requestCount: integer('request_count').notNull().default(0),
+  windowEnd: text('window_end').notNull(),
+});
