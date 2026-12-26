@@ -3,6 +3,7 @@ import path from 'node:path';
 import { SAMPLE_PROBLEMS_SEED } from '@/features/curriculum/data/samples.seed';
 import { UNITS_SEED, UNIT_PREREQUISITES_SEED } from '@/features/curriculum/data/units.seed';
 import { validatePrerequisiteDag } from '@/features/curriculum/domain/dag';
+import { type SubjectId, getSubjectMeta } from '@/features/curriculum/domain/subjects';
 import { WhylyExplanationSchema } from '@/features/explanation/domain/schema';
 import type { WhylyExplanation } from '@/features/explanation/domain/schema';
 import {
@@ -17,6 +18,7 @@ import {
   callOpenAiJson,
   estimateCostMicrousd,
   extractJsonObject,
+  normalizeCompareTablePayload,
   normalizeOutOfScopeExplanation,
 } from '@/shared/ai/providers';
 import { runDeterministicChecks } from './checks/deterministic';
@@ -28,6 +30,7 @@ import {
   type GoldenItem,
   GoldenItemSchema,
   type JudgeEvaluation,
+  resolveItemSubjectId,
 } from './types';
 
 type EvalMode = 'fast' | 'full' | 'samples-judge' | 'dry-run';
@@ -92,7 +95,13 @@ function parseCliArgs(argv: readonly string[]): CliOptions {
   };
 }
 
+const MATH_DATASET_PATH = 'evals/datasets/junior_high_math_v1.jsonl';
+const FOUR_SUBJECTS_DATASET_PATH = 'evals/datasets/junior_high_4subjects_v1.jsonl';
+
 function loadDataset(datasetPath: string): readonly GoldenItem[] {
+  if (datasetPath === 'all') {
+    return [...loadDataset(MATH_DATASET_PATH), ...loadDataset(FOUR_SUBJECTS_DATASET_PATH)];
+  }
   const raw = readFileSync(datasetPath, 'utf8');
   return raw
     .split('\n')
@@ -111,15 +120,25 @@ function loadDataset(datasetPath: string): readonly GoldenItem[] {
 }
 
 function runFastMode(datasetPath: string): void {
-  const rows = loadDataset(datasetPath);
-  const extra4SubjRows = loadDataset('evals/datasets/junior_high_4subjects_v1.jsonl');
-  const allRows = [...rows, ...extra4SubjRows];
-  const unitIds = new Set(UNITS_SEED.map((u) => u.id));
+  const mathRows = loadDataset(datasetPath === 'all' ? MATH_DATASET_PATH : datasetPath);
+  const extra4SubjRows =
+    datasetPath === FOUR_SUBJECTS_DATASET_PATH ? [] : loadDataset(FOUR_SUBJECTS_DATASET_PATH);
+  const allRows = [...mathRows, ...extra4SubjRows];
+  const unitById = new Map(UNITS_SEED.map((u) => [u.id, u]));
   let failures = 0;
 
   for (const row of allRows) {
-    if (!unitIds.has(row.unitId)) {
+    const unit = unitById.get(row.unitId);
+    if (!unit) {
       console.error(`[FAIL] Dataset ${row.id}: unknown unitId "${row.unitId}"`);
+      failures += 1;
+      continue;
+    }
+    const expectedSubject = resolveItemSubjectId(row);
+    if (unit.subjectId !== expectedSubject) {
+      console.error(
+        `[FAIL] Dataset ${row.id}: unitId "${row.unitId}" belongs to "${unit.subjectId}", expected "${expectedSubject}"`,
+      );
       failures += 1;
     }
   }
@@ -152,53 +171,54 @@ function runFastMode(datasetPath: string): void {
   }
 
   console.log(
-    `\nEval fast summary: dataset=${allRows.length} items (${rows.length} math + ${extra4SubjRows.length} 4-subject), units=${UNITS_SEED.length}, edges=${UNIT_PREREQUISITES_SEED.length}, samples=${SAMPLE_PROBLEMS_SEED.length}, failures=${failures}`,
+    `\nEval fast summary: dataset=${allRows.length} items (${mathRows.length} primary + ${extra4SubjRows.length} 4-subject), units=${UNITS_SEED.length}, edges=${UNIT_PREREQUISITES_SEED.length}, samples=${SAMPLE_PROBLEMS_SEED.length}, failures=${failures}`,
   );
 
   if (failures > 0) process.exit(1);
 }
 
 function buildDryRunExplanation(item: GoldenItem): WhylyExplanation {
+  const subject = getSubjectMeta(resolveItemSubjectId(item));
   const isOutOfScope = item.category === 'out_of_scope';
   if (isOutOfScope) {
     return {
       isOutOfScope: true,
-      outOfScopeMessage: 'ワイリーは中学数学の「なぜ？」を一緒に考えるアプリだよ。',
+      outOfScopeMessage: `ワイリーは${subject.name}の「なぜ？」を一緒に考えるアプリだよ。`,
       identifiedUnitId: item.unitId,
       misconceptionDiagnosis: {
         empathyMessage: '質問ありがとう！',
-        gapSummary: 'この入力は中学数学の範囲外だよ。',
+        gapSummary: `この入力は${subject.name}の範囲外だよ。`,
       },
       keyFocusPoints: [
         {
-          title: '中学数学の問題を送ってね',
-          explanation: '計算・方程式・関数・図形などに対応しているよ。',
+          title: `${subject.name}の問題を送ってね`,
+          explanation: '疑問に思った問題や用語の「なぜ？」を一緒に整理できるよ。',
         },
       ],
       whyExplanations: {
         analogy: {
           title: '専門分野',
-          body: '数学専用の先生だから、数学の問題で力を発揮するよ。',
+          body: '各教科の原理をやさしく整理するときに力を発揮するよ。',
         },
         visual: {
           title: 'ステップ',
-          body: '数学の問題を入力してみよう。',
+          body: '教科を選んで問題を入力してみよう。',
           diagram: {
             kind: 'step_flow',
             caption: '質問の流れ',
             steps: [
-              { title: '1. 数学の問題を入力', detail: 'テキストか写真で送る' },
+              { title: '1. 教科と問題を入力', detail: 'テキストか写真で送る' },
               { title: '2. 3択を選ぶ', detail: 'どこで止まったかを選ぶ' },
             ],
           },
         },
-        textbook: { title: '案内', body: '対象教科は中学数学です。', formulaTex: null },
+        textbook: { title: '案内', body: `対象教科は${subject.name}です。`, formulaTex: null },
       },
       nextStepHint: {
-        firstAction: '中学数学のテキスト問題を入力してみよう。',
+        firstAction: `${subject.name}のテキスト問題を入力してみよう。`,
         checkQuestion: 'どの単元で止まっているかな？',
       },
-      miniTeacherPromptHint: '数学の問題で試してみよう！',
+      miniTeacherPromptHint: `${subject.name}の問題で試してみよう！`,
       answerPath: { steps: ['範囲外のため解答はありません。'], finalAnswerTex: '-' },
     };
   }
@@ -290,7 +310,15 @@ async function main(): Promise<void> {
   const geminiKey = process.env.GEMINI_API_KEY ?? process.env.GOOGLE_GENERATIVE_AI_API_KEY;
   const openAiKey = process.env.OPENAI_API_KEY;
   const dataset = loadDataset(options.datasetPath);
-  const systemPrompt = buildWhyCardSystemPrompt(UNITS_SEED);
+  const systemPromptBySubject = new Map<SubjectId, string>();
+  const getSystemPrompt = (subjectId: SubjectId): string => {
+    const cached = systemPromptBySubject.get(subjectId);
+    if (cached) return cached;
+    const unitsForSubject = UNITS_SEED.filter((u) => u.subjectId === subjectId);
+    const built = buildWhyCardSystemPrompt(unitsForSubject, subjectId);
+    systemPromptBySubject.set(subjectId, built);
+    return built;
+  };
 
   let generatorLabel: string;
   let judgeConfig: ReturnType<typeof selectJudgeConfig> = null;
@@ -300,6 +328,7 @@ async function main(): Promise<void> {
     generatorLabel = 'curated-sample-v1';
     items = SAMPLE_PROBLEMS_SEED.map((s) => ({
       id: s.id,
+      subjectId: resolveItemSubjectId({ unitId: s.unitId }),
       grade: 7,
       category: 'normal' as const,
       unitId: s.unitId,
@@ -368,6 +397,8 @@ async function main(): Promise<void> {
       await sleepMs(options.delayMs);
     }
 
+    const itemSubjectId = resolveItemSubjectId(item);
+    const itemSystemPrompt = getSystemPrompt(itemSubjectId);
     const startedAt = Date.now();
     let rawOutput: unknown = null;
     let parsedOutput: WhylyExplanation | null = null;
@@ -413,7 +444,7 @@ async function main(): Promise<void> {
                 ? callGeminiJson({
                     apiKey: genCfg.apiKey,
                     modelName: genCfg.modelName,
-                    systemPrompt,
+                    systemPrompt: itemSystemPrompt,
                     userPrompt:
                       parseAttempt === 0
                         ? userPrompt
@@ -426,7 +457,7 @@ async function main(): Promise<void> {
                 : callOpenAiJson({
                     apiKey: genCfg.apiKey,
                     modelName: genCfg.modelName,
-                    systemPrompt,
+                    systemPrompt: itemSystemPrompt,
                     userPrompt:
                       parseAttempt === 0
                         ? userPrompt
@@ -442,7 +473,9 @@ async function main(): Promise<void> {
           estimatedCostMicrousd = estimateCostMicrousd(modelName, inputTokens, outputTokens);
           latencyMs = Date.now() - startedAt;
           try {
-            const candidate = normalizeOutOfScopeExplanation(extractJsonObject(callRes.text));
+            const candidate = normalizeCompareTablePayload(
+              normalizeOutOfScopeExplanation(extractJsonObject(callRes.text), itemSubjectId),
+            );
             const validated = WhylyExplanationSchema.safeParse(candidate);
             rawOutput = candidate;
             if (validated.success || parseAttempt === 1) break;
@@ -496,6 +529,7 @@ async function main(): Promise<void> {
 
     results.push({
       id: item.id,
+      subjectId: itemSubjectId,
       grade: item.grade,
       category: item.category,
       expectedUnitId: item.unitId,

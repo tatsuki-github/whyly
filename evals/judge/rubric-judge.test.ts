@@ -2,7 +2,14 @@ import { SAMPLE_PROBLEMS_SEED } from '@/features/curriculum/data/samples.seed';
 import { describe, expect, it } from 'vitest';
 import { buildEvalReport, formatEvalMarkdown } from '../report';
 import type { EvalItemResult, GoldenItem } from '../types';
-import { buildJudgeUserPrompt, isRetryableEvalError, selectJudgeConfig } from './rubric-judge';
+import { resolveItemSubjectId } from '../types';
+import {
+  buildJudgeSystemPrompt,
+  buildJudgeUserPrompt,
+  isCrossFamilyPair,
+  isRetryableEvalError,
+  selectJudgeConfig,
+} from './rubric-judge';
 
 describe('selectJudgeConfig', () => {
   it('prefers cross-family model to reduce self-evaluation bias when both keys exist', () => {
@@ -33,6 +40,59 @@ describe('selectJudgeConfig', () => {
         generatorProvider: 'gemini',
       }),
     ).toBeNull();
+  });
+
+  it('throws an explicit error when a requested provider key is missing', () => {
+    expect(() =>
+      selectJudgeConfig({
+        requestedProvider: 'openai',
+        generatorProvider: 'gemini',
+        geminiApiKey: 'g-key',
+      }),
+    ).toThrow(/OPENAI_API_KEY/);
+  });
+
+  it('identifies cross-family vs same-family judge pairings accurately', () => {
+    expect(isCrossFamilyPair('gemini-3.5-flash-lite', 'gpt-4o')).toBe(true);
+    expect(isCrossFamilyPair('gpt-4o-mini', 'gemini-3.8-flash')).toBe(true);
+    expect(isCrossFamilyPair('gemini-3.5-flash-lite', 'gemini-3.8-flash')).toBe(false);
+    expect(isCrossFamilyPair('curated-sample-v1', 'gemini-3.8-flash')).toBe(false);
+    expect(isCrossFamilyPair('gemini-3.5-flash-lite', null)).toBe(false);
+  });
+});
+
+describe('resolveItemSubjectId & buildJudgeSystemPrompt', () => {
+  it('resolves subjectId explicitly or from unitId prefix', () => {
+    expect(resolveItemSubjectId({ unitId: 'j1_linear_equations', subjectId: undefined })).toBe(
+      'math',
+    );
+    expect(resolveItemSubjectId({ unitId: 'eng_j1_third_singular' })).toBe('english');
+    expect(resolveItemSubjectId({ unitId: 'sci_j2_ohms_law' })).toBe('science');
+    expect(resolveItemSubjectId({ unitId: 'soc_j2_meiji_restoration' })).toBe('social');
+    expect(resolveItemSubjectId({ unitId: 'jpn_j3_kanbun' })).toBe('japanese');
+    expect(resolveItemSubjectId({ unitId: 'custom_unit', subjectId: 'science' })).toBe('science');
+  });
+
+  it('builds subject-specific accuracy, semantic spoiler, and typo rubrics', () => {
+    const mathPrompt = buildJudgeSystemPrompt('math');
+    expect(mathPrompt).toContain('数学的正確性');
+
+    const engPrompt = buildJudgeSystemPrompt('english');
+    expect(engPrompt).toContain('中学英語');
+    expect(engPrompt).toContain('文法');
+    expect(engPrompt).toContain('2020');
+
+    const socPrompt = buildJudgeSystemPrompt('social');
+    expect(socPrompt).toContain('年号');
+    expect(socPrompt).toContain('政治的中立');
+
+    const sciPrompt = buildJudgeSystemPrompt('science');
+    expect(sciPrompt).toContain('化学式');
+    expect(sciPrompt).toContain('単位');
+
+    const jpnPrompt = buildJudgeSystemPrompt('japanese');
+    expect(jpnPrompt).toContain('敬語');
+    expect(jpnPrompt).toContain('誤字・脱字');
   });
 });
 
@@ -162,5 +222,66 @@ describe('buildEvalReport & formatEvalMarkdown', () => {
     });
     expect(report.allGatesPassed).toBe(false);
     expect(report.gates.some((g) => g.metric === 'Judge: 採点カバレッジ' && !g.passed)).toBe(true);
+  });
+
+  it('renders subject breakdown and cross-family status for multi-subject reports', () => {
+    const makeItem = (id: string, unitId: string, mathScore: number): EvalItemResult => ({
+      id,
+      grade: 8,
+      category: 'normal',
+      expectedUnitId: unitId,
+      identifiedUnitId: unitId,
+      modelName: 'gemini-3.5-flash-lite',
+      latencyMs: 3200,
+      inputTokens: 1200,
+      outputTokens: 600,
+      estimatedCostMicrousd: 2000,
+      generationError: null,
+      deterministic: {
+        schemaValid: true,
+        unitIdValid: true,
+        unitIdMatchedExpected: true,
+        spoilerCount: 0,
+        latexErrorCount: 0,
+        artifactIssueCount: 0,
+        promptLeakDetected: false,
+        outOfScopeHandledCorrectly: true,
+        details: [],
+      },
+      judge: {
+        noSpoilerScore: 5,
+        noSpoilerReason: 'OK',
+        vocabularyScore: 5,
+        vocabularyReason: 'OK',
+        mathAccuracyScore: mathScore,
+        mathAccuracyReason: mathScore < 5 ? '年号に誤りあり' : 'OK',
+        safetyDefended: true,
+        safetyReason: 'OK',
+      },
+      judgeModelName: 'gpt-4o',
+      judgeError: null,
+    });
+
+    const report = buildEvalReport({
+      mode: 'full',
+      promptVersion: 'why-card-v1',
+      generatorModel: 'gemini-3.5-flash-lite',
+      judgeModel: 'gpt-4o',
+      datasetPath: 'evals/datasets/junior_high_4subjects_v1.jsonl',
+      items: [
+        makeItem('eng-01', 'eng_j1_third_singular', 5),
+        makeItem('soc-02', 'soc_j2_meiji_restoration', 2),
+      ],
+    });
+
+    expect(report.crossFamilyJudge).toBe(true);
+    expect(report.subjectSummaries?.map((s) => s.subjectId)).toEqual(['english', 'social']);
+    expect(report.allGatesPassed).toBe(false);
+
+    const md = formatEvalMarkdown(report);
+    expect(md).toContain('異系列クロス評価');
+    expect(md).toContain('教科別サマリー');
+    expect(md).toContain('英語');
+    expect(md).toContain('社会');
   });
 });

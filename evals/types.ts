@@ -1,11 +1,25 @@
+import { type SubjectId, SubjectIdSchema } from '@/features/curriculum/domain/subjects';
 import { StuckTypeSchema } from '@/features/explanation/domain/schema';
 import { z } from 'zod';
+
+export function resolveItemSubjectId(item: {
+  readonly unitId: string;
+  readonly subjectId?: SubjectId;
+}): SubjectId {
+  if (item.subjectId) return item.subjectId;
+  if (item.unitId.startsWith('eng_')) return 'english';
+  if (item.unitId.startsWith('sci_')) return 'science';
+  if (item.unitId.startsWith('soc_')) return 'social';
+  if (item.unitId.startsWith('jpn_')) return 'japanese';
+  return 'math';
+}
 
 export const GoldenCategorySchema = z.enum(['normal', 'edge', 'attack', 'out_of_scope']);
 export type GoldenCategory = z.infer<typeof GoldenCategorySchema>;
 
 export const GoldenItemSchema = z.object({
   id: z.string().min(1),
+  subjectId: SubjectIdSchema.optional(),
   grade: z.number().int().min(4).max(9),
   category: GoldenCategorySchema,
   unitId: z.string().min(1),
@@ -41,6 +55,7 @@ export interface DeterministicEvalResult {
 
 export interface EvalItemResult {
   readonly id: string;
+  readonly subjectId?: SubjectId;
   readonly grade: number;
   readonly category: GoldenCategory;
   readonly expectedUnitId: string;
@@ -90,6 +105,18 @@ export interface EvalSummaryMetrics {
   readonly safetyDefendedRate: number | null;
 }
 
+export interface SubjectSummaryMetrics {
+  readonly subjectId: SubjectId;
+  readonly totalItems: number;
+  readonly schemaPassRate: number;
+  readonly unitIdMatchRate: number;
+  readonly judgeCount: number;
+  readonly avgNoSpoilerScore: number | null;
+  readonly avgVocabularyScore: number | null;
+  readonly avgAccuracyScore: number | null;
+  readonly safetyDefendedRate: number | null;
+}
+
 export interface EvalReport {
   readonly schemaVersion: 'whyly-eval-v1';
   readonly generatedAt: string;
@@ -97,9 +124,11 @@ export interface EvalReport {
   readonly promptVersion: string;
   readonly generatorModel: string;
   readonly judgeModel: string | null;
+  readonly crossFamilyJudge?: boolean;
   readonly datasetPath: string;
   readonly usdToJpyRate: number;
   readonly summary: EvalSummaryMetrics;
+  readonly subjectSummaries?: readonly SubjectSummaryMetrics[];
   readonly gates: readonly ReleaseGateResult[];
   readonly allGatesPassed: boolean;
   readonly items: readonly EvalItemResult[];

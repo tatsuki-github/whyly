@@ -22,6 +22,11 @@
     "db:seed:remote": "wrangler d1 execute whyly-db --remote --file=src/shared/db/seed.sql",
     "db:prepare:local": "wrangler d1 migrations apply whyly-db --local --persist-to .wrangler/state --force && wrangler d1 execute whyly-db --local --persist-to .wrangler/state --file=src/shared/db/seed.sql --yes",
     "eval": "tsx evals/run-eval.ts --mode=full",
+    "eval:4subj": "tsx evals/run-eval.ts --mode=full --dataset=evals/datasets/junior_high_4subjects_v1.jsonl",
+    "eval:4subj:dry-run": "tsx evals/run-eval.ts --mode=dry-run --dataset=evals/datasets/junior_high_4subjects_v1.jsonl",
+    "eval:all": "tsx evals/run-eval.ts --mode=full --dataset=all",
+    "eval:all:dry-run": "tsx evals/run-eval.ts --mode=dry-run --dataset=all",
+    "eval:cross-family": "tsx evals/run-eval.ts --mode=full --dataset=all --judge-provider=openai",
     "eval:fast": "tsx evals/run-eval.ts --mode=fast",
     "eval:samples": "tsx evals/run-eval.ts --mode=samples-judge",
     "eval:dry-run": "tsx evals/run-eval.ts --mode=dry-run"

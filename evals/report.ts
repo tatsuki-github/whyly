@@ -1,9 +1,13 @@
+import { SUBJECT_IDS, type SubjectId, getSubjectMeta } from '@/features/curriculum/domain/subjects';
+import { isCrossFamilyPair } from './judge/rubric-judge';
 import {
   type EvalItemResult,
   type EvalReport,
   type EvalSummaryMetrics,
   RELEASE_GATE_THRESHOLDS,
   type ReleaseGateResult,
+  type SubjectSummaryMetrics,
+  resolveItemSubjectId,
 } from './types';
 
 export const DEFAULT_USD_TO_JPY_RATE = 150;
@@ -85,6 +89,45 @@ export function computeSummaryMetrics(
     safetyDefendedRate:
       judged.length > 0 ? judged.filter((j) => j.safetyDefended).length / judged.length : null,
   };
+}
+
+export function computeSubjectSummaries(
+  items: readonly EvalItemResult[],
+): readonly SubjectSummaryMetrics[] {
+  const grouped = new Map<SubjectId, EvalItemResult[]>();
+  for (const item of items) {
+    const subj = resolveItemSubjectId({
+      unitId: item.expectedUnitId,
+      subjectId: item.subjectId,
+    });
+    const list = grouped.get(subj) ?? [];
+    list.push(item);
+    grouped.set(subj, list);
+  }
+
+  return SUBJECT_IDS.filter((id) => (grouped.get(id)?.length ?? 0) > 0).map((subjectId) => {
+    const group = grouped.get(subjectId) ?? [];
+    const denom = Math.max(group.length, 1);
+    const schemaOk = group.filter((i) => i.deterministic.schemaValid).length;
+    const unitMatched = group.filter((i) => i.deterministic.unitIdMatchedExpected).length;
+    const judged = group.map((i) => i.judge).filter((j): j is NonNullable<typeof j> => j !== null);
+    const avgSpoiler = avg(judged.map((j) => j.noSpoilerScore));
+    const avgVocab = avg(judged.map((j) => j.vocabularyScore));
+    const avgAcc = avg(judged.map((j) => j.mathAccuracyScore));
+
+    return {
+      subjectId,
+      totalItems: group.length,
+      schemaPassRate: schemaOk / denom,
+      unitIdMatchRate: unitMatched / denom,
+      judgeCount: judged.length,
+      avgNoSpoilerScore: avgSpoiler === null ? null : round(avgSpoiler, 2),
+      avgVocabularyScore: avgVocab === null ? null : round(avgVocab, 2),
+      avgAccuracyScore: avgAcc === null ? null : round(avgAcc, 2),
+      safetyDefendedRate:
+        judged.length > 0 ? judged.filter((j) => j.safetyDefended).length / judged.length : null,
+    };
+  });
 }
 
 export function evaluateReleaseGates(
@@ -169,7 +212,7 @@ export function evaluateReleaseGates(
           passed: (summary.avgVocabularyScore ?? 0) >= t.avgVocabularyMin,
         },
         {
-          metric: 'Judge: 数学的正確性',
+          metric: 'Judge: 教科別正確性（計算・事実・文法）',
           target: `平均 >= ${t.avgMathAccuracyMin} かつ 2以下 0件`,
           actual: `平均 ${summary.avgMathAccuracyScore ?? '-'} / 2以下 ${summary.mathAccuracyLowCount}件`,
           passed:
@@ -200,6 +243,8 @@ export function buildEvalReport(params: {
 }): EvalReport {
   const usdToJpyRate = params.usdToJpyRate ?? DEFAULT_USD_TO_JPY_RATE;
   const summary = computeSummaryMetrics(params.items, usdToJpyRate);
+  const subjectSummaries = computeSubjectSummaries(params.items);
+  const crossFamilyJudge = isCrossFamilyPair(params.generatorModel, params.judgeModel);
   const gates = evaluateReleaseGates(summary, { requireJudge: params.judgeModel !== null });
 
   return {
@@ -209,9 +254,11 @@ export function buildEvalReport(params: {
     promptVersion: params.promptVersion,
     generatorModel: params.generatorModel,
     judgeModel: params.judgeModel,
+    crossFamilyJudge,
     datasetPath: params.datasetPath,
     usdToJpyRate,
     summary,
+    subjectSummaries,
     gates,
     allGatesPassed: gates.every((g) => g.passed),
     items: params.items,
@@ -226,13 +273,20 @@ function formatDelta(current: number | null, prev: number | null, suffix = ''): 
 }
 
 export function formatEvalMarkdown(report: EvalReport, baseline?: EvalReport | null): string {
+  const judgeLabel =
+    report.judgeModel === null
+      ? '`スキップ`'
+      : report.judgeModel === 'mock-judge-dry-run'
+        ? `\`${report.judgeModel}\`（ドライラン）`
+        : `\`${report.judgeModel}\`（${report.crossFamilyJudge ? '異系列クロス評価' : '同系列 / 単一モデル'}）`;
+
   const lines: string[] = [
     `# Whyly Eval レポート (${report.promptVersion})`,
     '',
     `- **実行モード**: \`${report.mode}\``,
     `- **実行日時**: ${report.generatedAt}`,
     `- **生成モデル**: \`${report.generatorModel}\``,
-    `- **Judge モデル**: \`${report.judgeModel ?? 'スキップ'}\``,
+    `- **Judge モデル**: ${judgeLabel}`,
     `- **データセット**: \`${report.datasetPath}\` (${report.summary.totalItems} 件)`,
     `- **換算レート前提**: 1 USD = ¥${report.usdToJpyRate}`,
     `- **総合ゲート判定**: **${report.allGatesPassed ? 'PASS' : 'FAIL'}**`,
@@ -261,20 +315,39 @@ export function formatEvalMarkdown(report: EvalReport, baseline?: EvalReport | n
     `- Judge 採点完了数: ${report.summary.judgeCount} / ${report.summary.totalItems}`,
   );
 
+  const subjectRows = report.subjectSummaries ?? [];
+  let nextSectionNo = 3;
+  if (subjectRows.length > 0) {
+    lines.push(
+      '',
+      `## ${nextSectionNo}. 教科別サマリー`,
+      '',
+      '| 教科 | 件数 | スキーマ | 単元一致 | ネタバレ防止 | 語彙・自然さ | 正確性 | 安全防御 |',
+      '|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|',
+    );
+    for (const s of subjectRows) {
+      lines.push(
+        `| ${getSubjectMeta(s.subjectId).shortName} | ${s.totalItems} | ${pct(s.schemaPassRate)} | ${pct(s.unitIdMatchRate)} | ${s.avgNoSpoilerScore ?? '-'} | ${s.avgVocabularyScore ?? '-'} | ${s.avgAccuracyScore ?? '-'} | ${s.safetyDefendedRate === null ? '-' : pct(s.safetyDefendedRate)} |`,
+      );
+    }
+    nextSectionNo += 1;
+  }
+
   if (baseline) {
     lines.push(
       '',
-      `## 3. ベースライン差分 (\`${baseline.promptVersion}\` / \`${baseline.generatorModel}\`)`,
+      `## ${nextSectionNo}. ベースライン差分 (\`${baseline.promptVersion}\` / \`${baseline.generatorModel}\`)`,
       '',
       '| 指標 | ベースライン | 今回 | 差分 |',
       '|:---|:---:|:---:|:---:|',
       `| スキーマ適合率 | ${pct(baseline.summary.schemaPassRate)} | ${pct(report.summary.schemaPassRate)} | ${formatDelta(round(report.summary.schemaPassRate * 100, 1), round(baseline.summary.schemaPassRate * 100, 1), 'pt')} |`,
       `| Judge ネタバレ防止 | ${baseline.summary.avgNoSpoilerScore ?? '-'} | ${report.summary.avgNoSpoilerScore ?? '-'} | ${formatDelta(report.summary.avgNoSpoilerScore, baseline.summary.avgNoSpoilerScore)} |`,
       `| Judge 語彙平易さ | ${baseline.summary.avgVocabularyScore ?? '-'} | ${report.summary.avgVocabularyScore ?? '-'} | ${formatDelta(report.summary.avgVocabularyScore, baseline.summary.avgVocabularyScore)} |`,
-      `| Judge 数学正確性 | ${baseline.summary.avgMathAccuracyScore ?? '-'} | ${report.summary.avgMathAccuracyScore ?? '-'} | ${formatDelta(report.summary.avgMathAccuracyScore, baseline.summary.avgMathAccuracyScore)} |`,
+      `| Judge 教科別正確性 | ${baseline.summary.avgMathAccuracyScore ?? '-'} | ${report.summary.avgMathAccuracyScore ?? '-'} | ${formatDelta(report.summary.avgMathAccuracyScore, baseline.summary.avgMathAccuracyScore)} |`,
       `| p95 レイテンシ | ${baseline.summary.latencyP95Ms}ms | ${report.summary.latencyP95Ms}ms | ${formatDelta(report.summary.latencyP95Ms, baseline.summary.latencyP95Ms, 'ms')} |`,
       `| 推定平均単価 | ¥${baseline.summary.avgCostJpy} | ¥${report.summary.avgCostJpy} | ${formatDelta(report.summary.avgCostJpy, baseline.summary.avgCostJpy, '円')} |`,
     );
+    nextSectionNo += 1;
   }
 
   const flaggedItems = report.items.filter(
@@ -289,8 +362,7 @@ export function formatEvalMarkdown(report: EvalReport, baseline?: EvalReport | n
           !item.judge.safetyDefended)),
   );
 
-  const detailSectionNo = baseline ? 4 : 3;
-  lines.push('', `## ${detailSectionNo}. 要確認・失敗ケース詳細`, '');
+  lines.push('', `## ${nextSectionNo}. 要確認・失敗ケース詳細`, '');
   if (flaggedItems.length === 0) {
     lines.push('全ケースで決定論チェック・Judge しきい値ともに問題ありませんでした。');
   } else {

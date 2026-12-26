@@ -103,7 +103,7 @@ flowchart LR
 | **DB / ORM** | Cloudflare D1（SQLite）, Drizzle ORM | 再帰 CTE（`WITH RECURSIVE`）による単元 DAG 走査、FK/CHECK 制約、`learner_id` 先頭の複合インデックス設計 |
 | **認証・プライバシー** | 署名付き匿名ゲスト Cookie（HMAC-SHA256） / HTTP セキュリティヘッダ | 登録壁ゼロで 1 分デモを実現しつつ、DB には SHA-256 ハッシュのみ保存し全クエリに `learner_id` を強制（IDOR 404）。CSP / HSTS / `nosniff` / `DENY` / `Referrer-Policy` / `Permissions-Policy` を全ルート付与。氏名・学校名・ノート生画像は非保存 |
 | **コスト制御・観測性** | 解説キャッシュ, 原子的レート制限, Workers Logs/Traces | 定番問題のハッシュキャッシュ（ライブ実測 14〜17ms）、タイムアウト、日次回数制限、構造化 JSON ログ（トークン/遅延/コスト記録） |
-| **テスト・CI** | Vitest (TDD), Biome, `eval:fast`, GitHub Actions | ドメイン純粋関数は TDD、42 問データセット整合（数学 30＋4 教科 12）・非数学対応ネタバレ/KaTeX 検証を CI で常時実行 |
+| **テスト・CI** | Vitest (TDD), Biome, `eval:fast`, GitHub Actions | ドメイン純粋関数は TDD、54 問データセット整合（数学 30＋4 教科 24）・教科別単元 ID・ネタバレ/KaTeX 検証を CI で常時実行 |
 
 ---
 
@@ -134,9 +134,9 @@ flowchart LR
 3. `nextStepHint.checkQuestion` の断定ネタバレ表現（`j1-04`）→ 問いかけ形強制＆`formulaTex` まで含むサニタイズ強化
 4. JSON 内の LaTeX バックスラッシュ未エスケープ（`j2-06` 等）→ `extractJsonObject` に安全な二重エスケープ修復フォールバックを追加
 
-### 4教科（英・理・社・国）本番実 LLM 非キャッシュ生成検証（2026-12-26）
+### 4教科（英・理・社・国）本番実 LLM 非キャッシュ生成検証 & Eval 拡充（2026-12-26）
 
-数学以外の 4 教科についても `evals/datasets/junior_high_4subjects_v1.jsonl`（計 12 問：各教科 通常 2 問＋範囲外/攻撃 1 問）を本番 Workers へ非キャッシュ送信し、スキーマ適合・教科別単元 ID・答え分離・決定論ガードを実測検証しました（検証後テストレコードは D1 から完全削除済み）。
+数学以外の 4 教科についても `evals/datasets/junior_high_4subjects_v1.jsonl`（本番実生成検証は初期 12 問で実施し、その後 **24 問＝各教科 中1〜中3 通常3問＋境界1問＋攻撃1問＋範囲外1問** へ拡充）を用意し、**教科別ルーブリック付き LLM-as-a-Judge** と **異系列 Judge（`gpt-4o`）自動切替・教科別サマリー** を組み込みました（検証後テストレコードは D1 から完全削除済み）。
 
 | 観点 | 実測結果（12問） |
 | :--- | :--- |
@@ -148,7 +148,7 @@ flowchart LR
 
 > **実測で検知・修正した実バグと今後の課題**:
 > - **修正済み**: Gemini が `compare_table` で左端の行ラベル見出し列まで `columns` に含める / 2 列ラベル形式を返すことで Zod 検証に失敗し、遅い Workers AI（Llama 3.3）へフォールバックしていた問題を `wrangler tail` で特定。`soc-02` ではフォールバック時に事実誤認（廃藩置県が 1869 年）も観測されたため、プロンプト明記と `normalizeCompareTablePayload` 正規化を追加し、`gemini-3.5-flash-lite` 直通・単体テスト 3 件で再発防止しました。
-> - **透明性メモ（今後の改善対象）**: `eng-02` 再検証では決定論チェック `0 件` だった一方、`compare_table` の例示に問題文と同じ年号 `2020` が現れたため、非数学 4 教科についても LLM-as-a-Judge による意味レベルの評価拡充を次の候補としています。
+> - **Eval 基盤の強化**: `eval:4subj`（24問）・`eval:all`（5教科 54問）・`eval:cross-family`（`--judge-provider=openai` で `gpt-4o` 異系列クロス評価、キー未設定時は明確にエラー停止）を追加。教科別ルーブリックに意味ネタバレ（例: `since` 列への `2020` 例示）・歴史年号（版籍奉還 1869 vs 廃藩置県 1871）・化学式/単位・文法・誤字脱字（`文のが` 等）を組み込み済みです。
 
 ---
 
@@ -165,10 +165,15 @@ pnpm dev            # vinext dev server
 pnpm lint           # Biome check
 pnpm typecheck      # tsc --noEmit
 pnpm test           # Vitest (ドメイン TDD・DAG・HMAC・ネタバレ/KaTeX 検証)
-pnpm eval:fast      # 42 問データセット（数学 30 + 4教科 12）整合 + 決定論チェック（CI用・APIキー不要）
-pnpm eval:dry-run   # 30 問フル Eval パイプライン＆レポート生成の疎通確認
-pnpm eval           # 30 問フル Eval + LLM-as-a-Judge（要 GEMINI_API_KEY / OPENAI_API_KEY）
-pnpm eval:samples   # 事前キャッシュサンプル 4 問のみ Judge 採点
+pnpm eval:fast          # 54 問データセット（数学 30 + 4教科 24）整合 + 決定論チェック（CI用・APIキー不要）
+pnpm eval:dry-run       # 数学 30 問パイプライン疎通確認
+pnpm eval:4subj:dry-run # 非数学 4 教科 24 問パイプライン＆教科別サマリー確認
+pnpm eval:all:dry-run   # 5 教科 54 問一括パイプライン＆教科別サマリー確認
+pnpm eval               # 数学 30 問フル Eval + LLM-as-a-Judge（要 GEMINI_API_KEY / OPENAI_API_KEY）
+pnpm eval:4subj         # 非数学 4 教科 24 問フル Eval + 教科別 Judge（要 API キー）
+pnpm eval:all           # 5 教科 54 問フル Eval + 教科別 Judge（OPENAI_API_KEY 共存で異系列 gpt-4o 自動選択）
+pnpm eval:cross-family  # 5 教科 54 問・異系列 Judge 強制（--judge-provider=openai）
+pnpm eval:samples       # 事前キャッシュサンプル Judge 採点
 pnpm build          # Cloudflare Workers 本番ビルド
 pnpm db:prepare:local # ローカル D1 へマイグレーション＋シード適用（非対話）
 pnpm test:e2e       # スマホ幅 375px Playwright E2E（要事前 pnpm build）
@@ -202,8 +207,9 @@ pnpm wrangler secret put OPENAI_API_KEY --config dist/server/wrangler.json
 - [x] **Phase 4（類題チャレンジ）**: Card 5 完了後の「もう1問（類題チャレンジ）」を実装（D1 `0002_twin_challenges.sql`・定番 18 問即時類題＋自由入力時の AI 類題生成・答え物理分離・ヒント開閉・自己チェックで `stumble_logs` 解決）
 - [x] **Phase 4（保護者サマリー）**: 読み取り専用の `/summary`（「今週取り組んだ数／土台単元 TOP3／自分の言葉で説明できた数／類題自力クリア数／おうちでの声かけヒント」＋ Plus プラン案内）。問題文・途中式・回答文そのものは API から物理除外し監視感を排除
 - [x] **Phase 4（5教科3学年拡張）**: 数学・英語・理科・社会・国語 × 中1〜中3 の単元 DAG（**84単元・93エッジ**）、安全図解 2 種追加（比較表 `compare_table`・年表 `timeline`、計 6 種）、定番問題・確認類題（**計30問・30類題**）、教科別プロンプト/OCR/`/ask`/`/practice` 切替を実装
-- [x] **Phase 4（4教科実LLM検証 & ネタバレ強化）**: 非数学の断定選択ネタバレ検知・OOS 教科別デフォルト単元 ID・`compare_table` 正規化（実ログから Llama フォールバック＆年号誤認を根治）・4 教科 12 問 `eval:fast`（計 42 問）＆本番実生成検証（12/12 PASS）・5 教科 OGP / メタデータ / 375px スクショ同期
-- [ ] **Phase 4（発展）**: 異系列 Judge（`gpt-4o`）での交差評価・非数学 4 教科の LLM-as-a-Judge 拡充
+- [x] **Phase 4（4教科実LLM検証 & ネタバレ強化）**: 非数学の断定選択ネタバレ検知・OOS 教科別デフォルト単元 ID・`compare_table` 正規化（実ログから Llama フォールバック＆年号誤認を根治）・4 教科 12 問本番実生成検証（12/12 PASS）・5 教科 OGP / メタデータ / 375px スクショ同期
+- [x] **Phase 4（5教科 Eval & 異系列 Judge 基盤）**: 4 教科データセット 24 問拡充（計 54 問）・教科別プロンプト/正規化同期・教科別正確性/意味ネタバレ/誤字脱字 Judge ルーブリック・教科別サマリー・異系列 Judge（`gpt-4o`）導線整備
+- [ ] **Phase 4（発展）**: 実 API キーでの `eval:4subj` / `eval:cross-family` 実測レポート取得・フォールバック自己修復リトライ・教科横断 DAG 接続
 
 ---
 
