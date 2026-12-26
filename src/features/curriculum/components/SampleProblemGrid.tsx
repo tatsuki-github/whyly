@@ -1,6 +1,7 @@
 'use client';
 
 import { formatGradeLabel } from '@/features/curriculum/domain/dag';
+import { getSubjectMeta } from '@/features/curriculum/domain/subjects';
 import type { SampleProblemRecord } from '@/features/curriculum/repositories/unit-repository';
 import { STUCK_TYPE_LABELS } from '@/features/explanation/domain/schema';
 import { ArrowRight, Loader2 } from 'lucide-react';
@@ -26,6 +27,18 @@ const DIAGRAM_BADGE_MAP: Readonly<Record<string, string>> = {
   sample_j3_quadratic_func: 'グラフ図解',
   sample_j3_circle_angles: 'ステップ図解',
   sample_j3_pythagorean: 'ステップ図解',
+  sample_eng_j1_third_singular: '比較表図解',
+  sample_eng_j2_infinitive_gerund: '比較表図解',
+  sample_eng_j3_present_perfect: '比較表図解',
+  sample_sci_j1_density: 'ステップ図解',
+  sample_sci_j2_ohms_law: '比較表図解',
+  sample_sci_j3_ions_acids: '比較表図解',
+  sample_soc_j1_timezone: '数直線図解',
+  sample_soc_j2_meiji_restoration: '年表図解',
+  sample_soc_j3_three_powers: '比較表図解',
+  sample_jpn_j1_parts_of_speech: '比較表図解',
+  sample_jpn_j2_keigo: '比較表図解',
+  sample_jpn_j3_kanbun: 'ステップ図解',
 };
 
 export function SampleProblemGrid({ samples }: { samples: readonly SampleProblemRecord[] }) {
@@ -42,7 +55,7 @@ export function SampleProblemGrid({ samples }: { samples: readonly SampleProblem
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
-          subjectId: 'math',
+          subjectId: sample.subjectId,
           inputMode: 'sample',
           sampleProblemId: sample.id,
           problemText: sample.problemText,
@@ -78,14 +91,17 @@ export function SampleProblemGrid({ samples }: { samples: readonly SampleProblem
         {samples.map((sample) => {
           const isLoading = loadingId === sample.id;
           const diagramBadge = DIAGRAM_BADGE_MAP[sample.id] ?? '図解つき';
+          const subjectMeta = getSubjectMeta(sample.subjectId);
           return (
             <article
               key={sample.id}
               className="group relative flex h-full flex-col rounded-2xl border border-border-subtle bg-surface p-4 shadow-xs transition-all hover:border-brand-300 hover:shadow-md"
             >
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="shrink-0 whitespace-nowrap rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700">
-                  {formatGradeLabel(sample.gradeLevel)}・{sample.unitTitle}
+                <span
+                  className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${subjectMeta.badgeClassName}`}
+                >
+                  {subjectMeta.shortName}・{formatGradeLabel(sample.gradeLevel)}・{sample.unitTitle}
                 </span>
                 <span className="shrink-0 whitespace-nowrap rounded-full bg-insight-50 px-2 py-0.5 text-xs font-medium text-insight-700">
                   {diagramBadge}

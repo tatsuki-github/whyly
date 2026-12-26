@@ -99,7 +99,7 @@ export function normalizeOutOfScopeExplanation(raw: unknown): unknown {
   const message =
     typeof obj.outOfScopeMessage === 'string' && obj.outOfScopeMessage.trim().length > 0
       ? obj.outOfScopeMessage.trim()
-      : 'ワイリーは中学数学の「なぜ？」を一緒に考えるアプリだよ。';
+      : 'ワイリーは中学5教科（数学・英語・理科・社会・国語）の「なぜ？」を一緒に考えるアプリだよ。';
 
   return {
     ...obj,
@@ -115,38 +115,38 @@ export function normalizeOutOfScopeExplanation(raw: unknown): unknown {
     },
     keyFocusPoints: [
       {
-        title: '中学数学の問題を送ってね',
-        explanation: '計算・方程式・関数・図形などの「なぜ？」を一緒に整理できるよ。',
+        title: '中学5教科の問題を送ってね',
+        explanation: '数学・英語・理科・社会・国語の「なぜ？」を一緒に整理できるよ。',
       },
     ],
     whyExplanations: {
       analogy: {
         title: 'ワイリーの得意分野',
-        body: '中学数学の原理を図解やたとえ話でわかりやすく伝えるのが得意だよ。',
+        body: '教科の原理を図解・比較表・年表・たとえ話でわかりやすく伝えるのが得意だよ。',
       },
       visual: {
         title: '質問の流れ',
-        body: '数学の問題を入力して3択を選ぶだけでカードができるよ。',
+        body: '教科を選んで問題を入力し、3択を選ぶだけでカードができるよ。',
         diagram: {
           kind: 'step_flow',
-          caption: '中学数学の質問ステップ',
+          caption: '質問ステップ',
           steps: [
-            { title: '1. 数学の問題を入力', detail: 'テキストかノート写真で送る' },
+            { title: '1. 教科と問題を入力', detail: 'テキストかノート写真で送る' },
             { title: '2. どこで止まったか選ぶ', detail: '3択から選ぶだけ' },
           ],
         },
       },
       textbook: {
         title: '対象教科のご案内',
-        body: '現在のMVP版は中学数学（小学算数の土台単元を含む）に対応しているよ。',
+        body: '現在のワイリーは中学5教科（数学・英語・理科・社会・国語）に対応しているよ。',
         formulaTex: null,
       },
     },
     nextStepHint: {
-      firstAction: '中学数学で気になっている問題を1問入力してみよう。',
-      checkQuestion: 'どの単元や公式でモヤモヤしているかな？',
+      firstAction: '中学5教科で気になっている問題を1問入力してみよう。',
+      checkQuestion: 'どの教科や単元でモヤモヤしているかな？',
     },
-    miniTeacherPromptHint: '中学数学の問題で試してみよう！',
+    miniTeacherPromptHint: '中学5教科の問題で試してみよう！',
     answerPath: {
       steps: ['対象外のため解答はありません。'],
       finalAnswerTex: '-',

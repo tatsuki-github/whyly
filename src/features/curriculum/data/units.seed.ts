@@ -1,8 +1,14 @@
+import {
+  OTHER_SUBJECTS_PREREQUISITES_SEED,
+  OTHER_SUBJECTS_UNITS_SEED,
+} from '@/features/curriculum/data/other-subjects-units.seed';
+import type { SubjectId } from '@/features/curriculum/domain/subjects';
+
 export interface UnitSeed {
   readonly id: string;
-  readonly subjectId: 'math';
+  readonly subjectId: SubjectId;
   readonly gradeLevel: 4 | 5 | 6 | 7 | 8 | 9;
-  readonly domainCategory: '数と式' | '関数' | '図形' | 'データの活用';
+  readonly domainCategory: string;
   readonly title: string;
   readonly summary30s: string;
   readonly keyFormulaTex: string | null;
@@ -15,9 +21,15 @@ export interface UnitPrerequisiteSeed {
   readonly reasonTemplate: string;
 }
 
-export const SUBJECTS_SEED = [{ id: 'math', name: '中学数学', displayOrder: 1 }] as const;
+export const SUBJECTS_SEED = [
+  { id: 'math', name: '中学数学', displayOrder: 1 },
+  { id: 'english', name: '中学英語', displayOrder: 2 },
+  { id: 'science', name: '中学理科', displayOrder: 3 },
+  { id: 'social', name: '中学社会', displayOrder: 4 },
+  { id: 'japanese', name: '中学国語', displayOrder: 5 },
+] as const;
 
-export const UNITS_SEED: readonly UnitSeed[] = [
+const MATH_UNITS_SEED: readonly UnitSeed[] = [
   // 小学算数前提（4〜6年）
   {
     id: 'elem_order_of_ops',
@@ -387,7 +399,7 @@ export const UNITS_SEED: readonly UnitSeed[] = [
   },
 ];
 
-export const UNIT_PREREQUISITES_SEED: readonly UnitPrerequisiteSeed[] = [
+const MATH_UNIT_PREREQUISITES_SEED: readonly UnitPrerequisiteSeed[] = [
   // 中1前提
   {
     unitId: 'j1_signed_add_sub',
@@ -663,4 +675,11 @@ export const UNIT_PREREQUISITES_SEED: readonly UnitPrerequisiteSeed[] = [
     strength: 3,
     reasonTemplate: '部分の割合から全体を推定する比率の計算だよ',
   },
+];
+
+export const UNITS_SEED: readonly UnitSeed[] = [...MATH_UNITS_SEED, ...OTHER_SUBJECTS_UNITS_SEED];
+
+export const UNIT_PREREQUISITES_SEED: readonly UnitPrerequisiteSeed[] = [
+  ...MATH_UNIT_PREREQUISITES_SEED,
+  ...OTHER_SUBJECTS_PREREQUISITES_SEED,
 ];

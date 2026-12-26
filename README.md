@@ -4,7 +4,7 @@
 > 答えを直接教えるのではなく、「なぜそうなるのか」の原理と思考のズレを段階的に解き明かす、中学生向けAI学習アプリ。
 
 ![Status](https://img.shields.io/badge/status-MVP%20Deployed-059669?style=flat-square)
-![Target](https://img.shields.io/badge/subject-%E4%B8%AD%E5%AD%A6%E6%95%B0%E5%AD%A6%20(MVP)-4f46e5?style=flat-square)
+![Target](https://img.shields.io/badge/subject-%E4%B8%AD%E5%AD%A65%E6%95%99%E7%A7%91%20(%E4%B8%AD1%E3%80%9C%E4%B8%AD3)-4f46e5?style=flat-square)
 ![Stack](https://img.shields.io/badge/stack-vinext%20%7C%20TypeScript%20%7C%20Cloudflare%20D1%20%7C%20Workers%20AI-0f172a?style=flat-square)
 
 - **本番デモ**: https://whyly.tatsuki-tsuchiyama.workers.dev
@@ -34,7 +34,7 @@
 
 Whyly は **「答えを写すAI」ではなく、「なぜそうなるのかが腹落ちして、自分の言葉で説明できるAI」** を 1 分で体験できる学習アプリです。
 
-- **対象ユーザー**: 中学生（MVP は中学数学に特化。将来的に中学理科や保護者向け機能への拡張を見据えた構造）
+- **対象ユーザー**: 中学生（**5教科×3学年：数学・英語・理科・社会・国語**に対応。単元 DAG 84 単元・93 エッジ、事前キャッシュ 30 問＋自由入力・ノート写真 OCR）
 - **倫理方針**: 答えの丸写し促進なし / 煽り通知・連続ログイン強制なし / 間違いを否定するコピーなし / 登録壁なし
 
 ---
@@ -98,7 +98,7 @@ flowchart LR
 | レイヤー | 採用技術 | 選定理由・こだわり |
 | :--- | :--- | :--- |
 | **Frontend / Runtime** | Cloudflare Workers, [vinext](https://github.com/cloudflare/vinext), React 19, TypeScript (strict), Tailwind CSS v4 | 単一リポジトリで型共有・エッジ配信。モバイルファースト（375px 幅）・WCAG AA・44px タッチターゲット・ネイティブ `<dialog>`/`<progress>`/`<output>` を適用 |
-| **数式・図解描画** | KaTeX (`trust: false`) / 型安全 SVG プリミティブ 4 種 | LLM に生 SVG を書かせず、Zod 構造化データ（数直線・方程式の天秤・座標平面・ステップ図）を React SVG で決定論描画し、XSS と図崩れをゼロ化 |
+| **数式・図解描画** | KaTeX (`trust: false`) / 型安全図解プリミティブ 6 種 | LLM に生 SVG を書かせず、Zod 構造化データ（数直線・方程式の天秤・座標平面・ステップ図・比較表・年表）を React で決定論描画し、XSS と図崩れをゼロ化 |
 | **AI / LLM** | Zod + JSON Schema Structured Outputs（多段フォールバック） | `gemini-3.5-flash-lite` → `gemini-3.8-flash` → `OPENAI_API_KEY` → Cloudflare Workers AI（`@cf/meta/llama-3.3-70b-instruct-fp8-fast`）の順で自動フォールバック。完全 JSON テンプレート・`formulaTex` ネタバレ検知・破損アーティファクト自動サニタイズで保護 |
 | **DB / ORM** | Cloudflare D1（SQLite）, Drizzle ORM | 再帰 CTE（`WITH RECURSIVE`）による単元 DAG 走査、FK/CHECK 制約、`learner_id` 先頭の複合インデックス設計 |
 | **認証・プライバシー** | 署名付き匿名ゲスト Cookie（HMAC-SHA256） / HTTP セキュリティヘッダ | 登録壁ゼロで 1 分デモを実現しつつ、DB には SHA-256 ハッシュのみ保存し全クエリに `learner_id` を強制（IDOR 404）。CSP / HSTS / `nosniff` / `DENY` / `Referrer-Policy` / `Permissions-Policy` を全ルート付与。氏名・学校名・ノート生画像は非保存 |
@@ -185,7 +185,8 @@ pnpm wrangler secret put OPENAI_API_KEY --config dist/server/wrangler.json
 - [x] **Phase 4（おすすめ問題拡充）**: `/practice` ページに中1〜中3 の定番 18 問（各学年 6 問・4 分野・学年/分野フィルタ）を事前キャッシュで追加（応答 ~15ms・LLM コスト ¥0、全 18 問スキーマ/ネタバレ/KaTeX テスト通過）
 - [x] **Phase 4（類題チャレンジ）**: Card 5 完了後の「もう1問（類題チャレンジ）」を実装（D1 `0002_twin_challenges.sql`・定番 18 問即時類題＋自由入力時の AI 類題生成・答え物理分離・ヒント開閉・自己チェックで `stumble_logs` 解決）
 - [x] **Phase 4（保護者サマリー）**: 読み取り専用の `/summary`（「今週取り組んだ数／土台単元 TOP3／自分の言葉で説明できた数／類題自力クリア数／おうちでの声かけヒント」＋ Plus プラン案内）。問題文・途中式・回答文そのものは API から物理除外し監視感を排除
-- [ ] **Phase 4（発展）**: 異系列 Judge（`gpt-4o`）での交差評価・中学理科拡張
+- [x] **Phase 4（5教科3学年拡張）**: 数学・英語・理科・社会・国語 × 中1〜中3 の単元 DAG（**84単元・93エッジ**）、安全図解 2 種追加（比較表 `compare_table`・年表 `timeline`、計 6 種）、定番問題・確認類題（**計30問・30類題**）、教科別プロンプト/OCR/`/ask`/`/practice` 切替を実装
+- [ ] **Phase 4（発展）**: 異系列 Judge（`gpt-4o`）での交差評価・非数学教科のゴールデン Eval 拡充
 
 ---
 

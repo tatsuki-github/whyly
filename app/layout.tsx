@@ -57,7 +57,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-16 pt-6 sm:px-6">{children}</main>
         <footer className="border-t border-border-subtle bg-surface/70 py-6 text-center text-xs text-ink-muted">
           <div className="mx-auto max-w-3xl space-y-1.5 px-4">
-            <p>ワイリー（Whyly）— 中学数学の「わかったつもり」を卒業する学習パートナー</p>
+            <p>ワイリー（Whyly）— 中学5教科の「わかったつもり」を卒業する学習パートナー</p>
             <p>ノート画像・氏名・学校名などの個人情報は保存しません。</p>
             <p className="pt-1">
               <Link

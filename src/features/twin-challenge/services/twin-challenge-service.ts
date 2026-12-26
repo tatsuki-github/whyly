@@ -1,3 +1,4 @@
+import { getSubjectMeta } from '@/features/curriculum/domain/subjects';
 import { getUnitById } from '@/features/curriculum/repositories/unit-repository';
 import { AnswerPathSchema } from '@/features/explanation/domain/schema';
 import type { AnswerPath } from '@/features/explanation/domain/schema';
@@ -114,9 +115,11 @@ export async function createOrGetTwinChallenge(params: {
     });
 
     const unit = await getUnitById(params.db, session.identifiedUnitId);
+    const subjectMeta = getSubjectMeta(session.subjectId);
     const generated = await generateStructuredObject({
       systemPrompt: buildTwinChallengeSystemPrompt(),
       userPrompt: buildTwinChallengeUserPrompt({
+        subjectName: subjectMeta.name,
         problemText: session.problemText,
         unitTitle: unit?.title ?? session.identifiedUnitId,
       }),

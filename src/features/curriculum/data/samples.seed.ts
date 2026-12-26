@@ -1,9 +1,11 @@
+import { OTHER_SUBJECTS_PROBLEMS_SEED } from '@/features/curriculum/data/other-subjects-problems.seed';
 import { EXTRA_PRACTICE_PROBLEMS_SEED } from '@/features/curriculum/data/practice-problems.seed';
+import type { SubjectId } from '@/features/curriculum/domain/subjects';
 import type { StuckType, WhylyExplanation } from '@/features/explanation/domain/schema';
 
 export interface SampleProblemSeed {
   readonly id: string;
-  readonly subjectId: 'math';
+  readonly subjectId: SubjectId;
   readonly unitId: string;
   readonly title: string;
   readonly badge: string;
@@ -303,4 +305,5 @@ export const FEATURED_SAMPLES_SEED: readonly SampleProblemSeed[] = [
 export const SAMPLE_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
   ...FEATURED_SAMPLES_SEED,
   ...EXTRA_PRACTICE_PROBLEMS_SEED,
+  ...OTHER_SUBJECTS_PROBLEMS_SEED,
 ];

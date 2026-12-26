@@ -1,3 +1,4 @@
+import { SubjectIdSchema } from '@/features/curriculum/domain/subjects';
 import { z } from 'zod';
 
 export const StuckTypeSchema = z.enum([
@@ -93,12 +94,44 @@ export const StepFlowDiagramSchema = z.object({
     .max(4),
 });
 
+export const CompareTableDiagramSchema = z.object({
+  kind: z.literal('compare_table'),
+  caption: z.string().min(1).max(80),
+  columns: z.array(z.string().min(1).max(24)).min(2).max(3),
+  rows: z
+    .array(
+      z.object({
+        label: z.string().min(1).max(24),
+        values: z.array(z.string().min(1).max(48)).min(2).max(3),
+      }),
+    )
+    .min(2)
+    .max(4),
+});
+
+export const TimelineDiagramSchema = z.object({
+  kind: z.literal('timeline'),
+  caption: z.string().min(1).max(80),
+  events: z
+    .array(
+      z.object({
+        marker: z.string().min(1).max(20),
+        title: z.string().min(1).max(36),
+        detail: z.string().min(1).max(80),
+      }),
+    )
+    .min(2)
+    .max(5),
+});
+
 export const MathDiagramSchema = z
   .discriminatedUnion('kind', [
     NumberLineDiagramSchema,
     BalanceScaleDiagramSchema,
     CoordinatePlaneDiagramSchema,
     StepFlowDiagramSchema,
+    CompareTableDiagramSchema,
+    TimelineDiagramSchema,
   ])
   .superRefine((diagram, ctx) => {
     if (diagram.kind === 'number_line' && diagram.min >= diagram.max) {
@@ -106,6 +139,17 @@ export const MathDiagramSchema = z
         code: z.ZodIssueCode.custom,
         path: ['max'],
         message: 'min must be less than max',
+      });
+    }
+    if (diagram.kind === 'compare_table') {
+      diagram.rows.forEach((row, idx) => {
+        if (row.values.length !== diagram.columns.length) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['rows', idx, 'values'],
+            message: 'row values length must match columns length',
+          });
+        }
       });
     }
   });
@@ -164,7 +208,7 @@ export const AnswerPathSchema = WhylyExplanationSchema.shape.answerPath;
 export type AnswerPath = z.infer<typeof AnswerPathSchema>;
 
 export const CreateSessionRequestSchema = z.object({
-  subjectId: z.literal('math').default('math'),
+  subjectId: SubjectIdSchema.default('math'),
   inputMode: InputModeSchema.default('text'),
   sampleProblemId: z.string().min(1).max(80).optional(),
   problemText: z.string().trim().min(2, '問題文を2文字以上入力してね').max(2000),

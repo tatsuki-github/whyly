@@ -6,8 +6,8 @@ import {
 } from '@/features/input/domain/ocr-schema';
 import {
   OCR_PROMPT_VERSION,
-  OCR_SYSTEM_PROMPT,
-  OCR_USER_PROMPT,
+  buildOcrSystemPrompt,
+  buildOcrUserPrompt,
 } from '@/features/input/prompts/ocr.v1';
 import { IMAGE_EXTRACTION_JSON_SCHEMA } from '@/shared/ai/json-schema';
 import { generateStructuredObject } from '@/shared/ai/llm-client';
@@ -43,8 +43,8 @@ export async function POST(request: Request): Promise<Response> {
 
     // Image is processed strictly in-memory and never persisted to DB or storage
     const extracted = await generateStructuredObject({
-      systemPrompt: OCR_SYSTEM_PROMPT,
-      userPrompt: OCR_USER_PROMPT,
+      systemPrompt: buildOcrSystemPrompt(parsed.data.subjectId),
+      userPrompt: buildOcrUserPrompt(parsed.data.subjectId),
       schema: ImageExtractionSchema,
       jsonSchema: IMAGE_EXTRACTION_JSON_SCHEMA as unknown as Record<string, unknown>,
       maxOutputTokens: 800,

@@ -10,13 +10,21 @@ import { UNITS_SEED } from './units.seed';
 describe('SAMPLE_PROBLEMS_SEED quality gate', () => {
   const unitIds = new Set(UNITS_SEED.map((u) => u.id));
 
-  it('has 4 distinct diagram kinds across samples', () => {
+  it('has 6 distinct diagram kinds across all 30 curated samples', () => {
     const kinds = new Set(
       SAMPLE_PROBLEMS_SEED.map((s) => s.explanation.whyExplanations.visual.diagram.kind),
     );
     expect(kinds).toEqual(
-      new Set(['number_line', 'balance_scale', 'coordinate_plane', 'step_flow']),
+      new Set([
+        'number_line',
+        'balance_scale',
+        'coordinate_plane',
+        'step_flow',
+        'compare_table',
+        'timeline',
+      ]),
     );
+    expect(SAMPLE_PROBLEMS_SEED).toHaveLength(30);
   });
 
   for (const sample of SAMPLE_PROBLEMS_SEED) {

@@ -75,6 +75,34 @@ function buildCategoryTip(unit: WeeklyStumbleUnit): HomeEncouragementTip {
       message: `${titleWithGrade}が土台に出てきました。天気予報やゲームの確率など身近な例で「全部で何通りあるかな？」と話してみると定着しやすいです。`,
     };
   }
+  if (unit.domainCategory === '文法' || unit.domainCategory === '読解・表現') {
+    return {
+      id: `unit-${unit.unitId}`,
+      label: '英語の話題で',
+      message: `${titleWithGrade}が土台に出てきました。暗記テストにするより「この文って今のこと？昔のこと？」とイメージで話してみると記憶に残りやすいです。`,
+    };
+  }
+  if (['物理', '化学', '生物', '地学'].includes(unit.domainCategory)) {
+    return {
+      id: `unit-${unit.unitId}`,
+      label: '理科の話題で',
+      message: `${titleWithGrade}が土台に出てきました。「身近な家電や料理・空で見るとどれに近いかな？」と一緒にたとえを探すと楽しく定着します。`,
+    };
+  }
+  if (['地理', '歴史', '公民'].includes(unit.domainCategory)) {
+    return {
+      id: `unit-${unit.unitId}`,
+      label: '社会の話題で',
+      message: `${titleWithGrade}が土台に出てきました。年号や用語を問うより「どうしてそうする必要があったんだろうね？」とニュースや物語のように話すのがおすすめです。`,
+    };
+  }
+  if (['文法・語句', '読解', '古典'].includes(unit.domainCategory)) {
+    return {
+      id: `unit-${unit.unitId}`,
+      label: '国語の話題で',
+      message: `${titleWithGrade}が土台に出てきました。「この文で動いているのは誰かな？」と主語や言い切りを一緒に確認するだけでも読みやすくなります。`,
+    };
+  }
   return {
     id: `unit-${unit.unitId}`,
     label: '計算の土台で',

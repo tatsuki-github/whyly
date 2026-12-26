@@ -27,8 +27,8 @@ const FEATURES = [
 
 export default async function HomePage() {
   const db = createDb(env.DB);
-  const allSamples = await listActiveSampleProblems(db, 'math');
-  const featuredSamples = allSamples.slice(0, 4);
+  const allSamples = await listActiveSampleProblems(db);
+  const featuredSamples = allSamples.filter((s) => s.subjectId === 'math').slice(0, 4);
 
   return (
     <div className="space-y-8">
@@ -36,7 +36,7 @@ export default async function HomePage() {
       <section className="rounded-3xl border border-brand-100 bg-gradient-to-br from-brand-50 via-surface to-empathy-50 p-6 shadow-xs sm:p-8">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1 text-xs font-bold text-brand-700 shadow-xs ring-1 ring-brand-100">
           <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-          中学数学の「なぜ？」を腹落ちさせるAI
+          中学5教科の「なぜ？」を腹落ちさせるAI
         </span>
 
         <h1 className="mt-4 text-2xl font-extrabold leading-tight tracking-tight text-ink sm:text-3xl">
@@ -100,13 +100,13 @@ export default async function HomePage() {
         <SampleProblemGrid samples={featuredSamples} />
         <div className="flex flex-col items-center justify-between gap-2 rounded-2xl border border-brand-100 bg-brand-50/50 px-4 py-3 sm:flex-row">
           <p className="text-xs font-medium text-ink-secondary">
-            方程式・連立方程式・平方根・証明・確率・三平方など、定番問題をもっと試せるよ。
+            数学・英語・理科・社会・国語（中1〜中3）の定番問題をもっと試せるよ。
           </p>
           <Link
             href="/practice"
             className="inline-flex min-h-[40px] shrink-0 items-center gap-1 whitespace-nowrap rounded-xl border border-brand-200 bg-surface px-4 text-xs font-bold text-brand-700 transition-colors hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
           >
-            全{allSamples.length}問のおすすめ問題を見る
+            全{allSamples.length}問（5教科）を見る
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>

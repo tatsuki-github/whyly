@@ -1,5 +1,10 @@
 'use client';
 
+import {
+  SUBJECT_LIST,
+  type SubjectId,
+  getSubjectMeta,
+} from '@/features/curriculum/domain/subjects';
 import type { StuckType } from '@/features/explanation/domain/schema';
 import { STUCK_TYPE_LABELS } from '@/features/explanation/domain/schema';
 import { MATH_SYMBOL_CHIPS } from '@/features/input/domain/math-chips';
@@ -20,7 +25,9 @@ export function AskForm() {
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
+  const [subjectId, setSubjectId] = useState<SubjectId>('math');
   const [inputMode, setInputMode] = useState<'text' | 'image_ocr'>('text');
+  const subjectMeta = getSubjectMeta(subjectId);
   const [problemText, setProblemText] = useState('');
   const [learnerAttemptText, setLearnerAttemptText] = useState('');
   const [stuckType, setStuckType] = useState<StuckType>('stuck_midway');
@@ -75,7 +82,7 @@ export function AskForm() {
       const res = await fetch('/api/ocr', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ imageDataUrl: dataUrl }),
+        body: JSON.stringify({ subjectId, imageDataUrl: dataUrl }),
       });
       const data = (await res.json()) as {
         extractedProblemText?: string;
@@ -139,7 +146,7 @@ export function AskForm() {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
-          subjectId: 'math',
+          subjectId,
           inputMode: ocrStatus === 'done' ? 'image_ocr' : 'text',
           problemText: problemText.trim(),
           stuckType,
@@ -161,6 +168,33 @@ export function AskForm() {
 
   return (
     <form onSubmit={(e) => void handleSubmit(e)} className="space-y-6">
+      {/* Subject selector */}
+      <fieldset className="space-y-2">
+        <legend className="text-sm font-bold text-ink">
+          教科を選ぶ <span className="text-xs font-normal text-brand-600">（5教科対応）</span>
+        </legend>
+        <div className="flex flex-wrap gap-1.5">
+          {SUBJECT_LIST.map((subj) => {
+            const active = subjectId === subj.id;
+            return (
+              <button
+                key={subj.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setSubjectId(subj.id)}
+                className={`min-h-[40px] shrink-0 whitespace-nowrap rounded-full border px-4 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
+                  active
+                    ? 'border-brand-600 bg-brand-600 text-white shadow-xs'
+                    : 'border-border-subtle bg-surface text-ink-secondary hover:border-brand-300 hover:text-ink'
+                }`}
+              >
+                {subj.shortName}
+              </button>
+            );
+          })}
+        </div>
+      </fieldset>
+
       {/* Mode selector */}
       <div
         role="tablist"
@@ -254,19 +288,21 @@ export function AskForm() {
         <label htmlFor="problem-text" className="block text-sm font-bold text-ink">
           問題文 <span className="text-xs font-normal text-brand-600">（必須）</span>
         </label>
-        <div className="flex flex-wrap gap-1.5" aria-label="よく使う数学記号">
-          {MATH_SYMBOL_CHIPS.map((chip) => (
-            <button
-              key={chip.label}
-              type="button"
-              aria-label={chip.ariaLabel}
-              onClick={() => insertSymbol(chip.insert)}
-              className="min-h-[36px] min-w-[40px] rounded-lg border border-border-subtle bg-surface px-2.5 text-sm font-semibold text-ink hover:border-brand-300 hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-            >
-              {chip.label}
-            </button>
-          ))}
-        </div>
+        {subjectId === 'math' ? (
+          <div className="flex flex-wrap gap-1.5" aria-label="よく使う数学記号">
+            {MATH_SYMBOL_CHIPS.map((chip) => (
+              <button
+                key={chip.label}
+                type="button"
+                aria-label={chip.ariaLabel}
+                onClick={() => insertSymbol(chip.insert)}
+                className="min-h-[36px] min-w-[40px] rounded-lg border border-border-subtle bg-surface px-2.5 text-sm font-semibold text-ink hover:border-brand-300 hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+              >
+                {chip.label}
+              </button>
+            ))}
+          </div>
+        ) : null}
         <textarea
           ref={textareaRef}
           id="problem-text"
@@ -276,7 +312,7 @@ export function AskForm() {
           onChange={(e) => setProblemText(e.target.value)}
           aria-invalid={Boolean(problemValidationError)}
           aria-describedby={problemValidationError ? 'problem-text-error' : undefined}
-          placeholder="例：3x − 5 = 10 を解きなさい。"
+          placeholder={subjectMeta.placeholder}
           className="w-full rounded-2xl border border-border-subtle bg-surface px-4 py-3 text-sm text-ink shadow-xs placeholder:text-ink-muted focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100"
         />
         {problemValidationError ? (
@@ -336,7 +372,7 @@ export function AskForm() {
           maxLength={1000}
           value={learnerAttemptText}
           onChange={(e) => setLearnerAttemptText(e.target.value)}
-          placeholder="例：−5 を右に持っていったけど、符号が変わるのがしっくりこない"
+          placeholder={subjectMeta.attemptPlaceholder}
           className="w-full rounded-2xl border border-border-subtle bg-surface px-4 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100"
         />
       </div>

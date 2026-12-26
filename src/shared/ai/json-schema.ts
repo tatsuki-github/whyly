@@ -161,6 +161,59 @@ export const WHYLY_EXPLANATION_JSON_SCHEMA = {
                     },
                   },
                 },
+                {
+                  type: 'object',
+                  additionalProperties: false,
+                  required: ['kind', 'caption', 'columns', 'rows'],
+                  properties: {
+                    kind: { type: 'string', enum: ['compare_table'] },
+                    caption: { type: 'string' },
+                    columns: { type: 'array', minItems: 2, maxItems: 3, items: { type: 'string' } },
+                    rows: {
+                      type: 'array',
+                      minItems: 2,
+                      maxItems: 4,
+                      items: {
+                        type: 'object',
+                        additionalProperties: false,
+                        required: ['label', 'values'],
+                        properties: {
+                          label: { type: 'string' },
+                          values: {
+                            type: 'array',
+                            minItems: 2,
+                            maxItems: 3,
+                            items: { type: 'string' },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+                {
+                  type: 'object',
+                  additionalProperties: false,
+                  required: ['kind', 'caption', 'events'],
+                  properties: {
+                    kind: { type: 'string', enum: ['timeline'] },
+                    caption: { type: 'string' },
+                    events: {
+                      type: 'array',
+                      minItems: 2,
+                      maxItems: 5,
+                      items: {
+                        type: 'object',
+                        additionalProperties: false,
+                        required: ['marker', 'title', 'detail'],
+                        properties: {
+                          marker: { type: 'string' },
+                          title: { type: 'string' },
+                          detail: { type: 'string' },
+                        },
+                      },
+                    },
+                  },
+                },
               ],
             },
           },

@@ -193,7 +193,7 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
         <p className="text-lg font-bold text-ink">これはワイリーの専門外かも！</p>
         <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
           {explanation.outOfScopeMessage ??
-            'ワイリーは中学数学の「なぜ？」を一緒に考えるアプリだよ。'}
+            'ワイリーは中学5教科（数学・英語・理科・社会・国語）の「なぜ？」を一緒に考えるアプリだよ。'}
         </p>
         <div className="mt-5 flex flex-wrap justify-center gap-3">
           <Link

@@ -25,8 +25,10 @@ export function buildTwinChallengeSystemPrompt(): string {
 export function buildTwinChallengeUserPrompt(params: {
   readonly problemText: string;
   readonly unitTitle: string;
+  readonly subjectName?: string;
 }): string {
-  return `単元：${params.unitTitle}
+  return `教科：${params.subjectName ?? '中学数学'}
+単元：${params.unitTitle}
 さっき理解した問題：
 ${params.problemText}
 

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
-test.describe('Whyly mobile (375px) practice gallery', () => {
-  test('おすすめ問題18問の学年/分野絞り込み・Empty State・キャッシュ即起動（375px）', async ({
+test.describe('Whyly mobile (375px) 5-subject practice gallery & /ask', () => {
+  test('5教科30問の教科/学年/分野絞り込み・Empty State・社会timeline即起動（375px）', async ({
     page,
   }) => {
     const pageErrors: string[] = [];
@@ -9,11 +9,11 @@ test.describe('Whyly mobile (375px) practice gallery', () => {
 
     await page.goto('/');
     await expect(page.getByRole('article')).toHaveCount(4);
-    await page.getByRole('link', { name: /全18問のおすすめ問題を見る/ }).click();
+    await page.getByRole('link', { name: /全30問（5教科）を見る/ }).click();
 
     await expect(page).toHaveURL(/\/practice$/);
     await expect(page.getByRole('heading', { name: 'おすすめ問題ライブラリ' })).toBeVisible();
-    await expect(page.getByRole('article')).toHaveCount(18);
+    await expect(page.getByRole('article')).toHaveCount(30);
 
     // Zero horizontal overflow at 375px
     const overflow = await page.evaluate(() => ({
@@ -22,21 +22,22 @@ test.describe('Whyly mobile (375px) practice gallery', () => {
     }));
     expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.clientWidth);
 
-    // Grade tab filter (中2 -> 6 items)
+    // Subject filter: 数学 (18) -> 中2 (6) -> データの活用 (1) -> 中1 (0 empty state)
+    await page.getByRole('tab', { name: /数学/ }).click();
+    await expect(page.getByRole('article')).toHaveCount(18);
     await page.getByRole('tab', { name: /中2/ }).click();
     await expect(page.getByRole('article')).toHaveCount(6);
-
-    // Category filter (データの活用 -> 1 item: 確率)
     await page.getByRole('button', { name: 'データの活用' }).click();
     await expect(page.getByRole('article')).toHaveCount(1);
-
-    // Empty state (中1 × データの活用 -> 0 items) + reset
     await page.getByRole('tab', { name: /中1/ }).click();
     await expect(page.getByRole('status')).toContainText('まだ準備中です');
     await page.getByRole('button', { name: '絞り込みをリセット' }).click();
-    await expect(page.getByRole('article')).toHaveCount(18);
+    await expect(page.getByRole('article')).toHaveCount(30);
 
-    // Launch a newly added curated problem and confirm instant cache hit + spoiler isolation
+    // Switch to 社会 (3 problems across 中1〜中3) and launch timeline diagram problem
+    await page.getByRole('tab', { name: /社会/ }).click();
+    await expect(page.getByRole('article')).toHaveCount(3);
+
     const postPromise = page.waitForResponse(
       (res) => res.request().method() === 'POST' && new URL(res.url()).pathname === '/api/sessions',
     );
@@ -47,12 +48,13 @@ test.describe('Whyly mobile (375px) practice gallery', () => {
     );
     await page
       .getByRole('article')
-      .filter({ hasText: 'さいころ2個の和が7、なぜ1/11じゃない？' })
+      .filter({ hasText: '明治政府が急いで「廃藩置県・学制」を進めた理由は？' })
       .getByRole('button', { name: '1分で試す' })
       .click();
 
-    const created = (await (await postPromise).json()) as { cacheHit: boolean };
+    const created = (await (await postPromise).json()) as { cacheHit: boolean; unitId: string };
     expect(created.cacheHit).toBe(true);
+    expect(created.unitId).toBe('soc_j2_meiji_restoration');
     const session = (await (await getPromise).json()) as {
       explanation: Record<string, unknown>;
       revealedAnswerPath: unknown;
@@ -60,14 +62,24 @@ test.describe('Whyly mobile (375px) practice gallery', () => {
     expect('answerPath' in session.explanation).toBe(false);
     expect(session.revealedAnswerPath).toBeNull();
 
-    await expect(page.getByRole('heading', { name: '1. 思考のズレ診断' })).toBeVisible();
     await page.getByRole('button', { name: '次へ：着眼点を見る' }).click();
     await page.getByRole('button', { name: '次へ：「なぜそうなるの？」を開く' }).click();
-    const card3 = page
-      .locator('section')
-      .filter({ has: page.getByRole('heading', { name: '3. なぜそうなるの？' }) });
-    const card3Text = await card3.innerText();
-    expect(card3Text).not.toMatch(/\$[^$]+\$/);
+    await page.getByRole('tab', { name: '図解イメージ' }).click();
+    await expect(page.getByRole('tabpanel').getByText('廃藩置県', { exact: true })).toBeVisible();
+    await expect(page.getByRole('tabpanel').getByText('1871')).toBeVisible();
+
+    const cardOverflow = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+    }));
+    expect(cardOverflow.scrollWidth).toBeLessThanOrEqual(cardOverflow.clientWidth);
+
+    // /ask subject chip toggles math symbol chips cleanly
+    await page.goto('/ask');
+    await expect(page.getByRole('button', { name: '2乗を挿入' })).toBeVisible();
+    await page.getByRole('button', { name: '英語' }).click();
+    await expect(page.getByRole('button', { name: '2乗を挿入' })).toBeHidden();
+    await expect(page.getByLabel(/問題文/)).toHaveAttribute('placeholder', /Does she play tennis/);
 
     expect(pageErrors).toEqual([]);
   });

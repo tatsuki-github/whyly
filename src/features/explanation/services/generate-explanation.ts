@@ -1,4 +1,5 @@
 import type { PrerequisiteTraceItem } from '@/features/curriculum/domain/dag';
+import { getDefaultUnitIdForSubject } from '@/features/curriculum/domain/subjects';
 import {
   getPrerequisiteTrace,
   getUnitById,
@@ -173,7 +174,7 @@ export async function createExplanationSession(params: {
 
     const catalogUnits = await listUnitsBySubject(params.db, params.input.subjectId);
     const validUnitIds = new Set(catalogUnits.map((u) => u.id));
-    const systemPrompt = buildWhyCardSystemPrompt(catalogUnits);
+    const systemPrompt = buildWhyCardSystemPrompt(catalogUnits, params.input.subjectId);
     const userPrompt = buildWhyCardUserPrompt({
       problemText: cleanProblemText,
       stuckType: params.input.stuckType,
@@ -189,10 +190,11 @@ export async function createExplanationSession(params: {
       timeoutMs: 25_000,
     });
 
-    // Guard: ensure identifiedUnitId exists in DB units catalog
+    // Guard: ensure identifiedUnitId exists in DB units catalog for the selected subject
+    const fallbackUnitId = getDefaultUnitIdForSubject(params.input.subjectId);
     const safeUnitId = validUnitIds.has(generated.data.identifiedUnitId)
       ? generated.data.identifiedUnitId
-      : 'j1_linear_equations';
+      : fallbackUnitId;
 
     const artifactClean = sanitizeExplanationArtifacts({
       ...generated.data,
@@ -244,7 +246,9 @@ export async function createExplanationSession(params: {
   }
 
   const unitExists = await getUnitById(params.db, fullExplanation.identifiedUnitId);
-  const identifiedUnitId = unitExists ? unitExists.id : 'j1_linear_equations';
+  const identifiedUnitId = unitExists
+    ? unitExists.id
+    : getDefaultUnitIdForSubject(params.input.subjectId);
   const prerequisites = await getPrerequisiteTrace(params.d1, identifiedUnitId, 3);
 
   const sessionId = crypto.randomUUID();

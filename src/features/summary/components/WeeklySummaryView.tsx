@@ -179,7 +179,7 @@ export function WeeklySummaryView({ summary }: { summary: WeeklySummaryPayload }
                   className="mt-0.5 h-3.5 w-3.5 shrink-0 text-insight-600"
                   aria-hidden="true"
                 />
-                おすすめ定番 18 問（無制限・即応答）
+                おすすめ定番 30 問・5教科（無制限・即応答）
               </li>
               <li className="flex items-start gap-1.5">
                 <CheckCircle2

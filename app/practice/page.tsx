@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function PracticePage() {
   const db = createDb(env.DB);
-  const problems = await listActiveSampleProblems(db, 'math');
+  const problems = await listActiveSampleProblems(db);
 
   return (
     <div className="space-y-6">
@@ -30,7 +30,8 @@ export default async function PracticePage() {
               おすすめ問題ライブラリ
             </h1>
             <p className="mt-1 text-sm text-ink-secondary">
-              中1〜中3のつまずきやすい定番単元を厳選。ワンタップで段階的『なぜ』カードを体験できます。
+              中学5教科（数学・英語・理科・社会・国語）×
+              中1〜中3の定番単元を厳選。ワンタップで段階的『なぜ』カードを体験できます。
             </p>
           </div>
           <Link

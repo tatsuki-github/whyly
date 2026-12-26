@@ -1,3 +1,4 @@
+import { SubjectIdSchema } from '@/features/curriculum/domain/subjects';
 import { detectAndMaskPii } from '@/shared/security/pii-guard';
 import { z } from 'zod';
 
@@ -21,6 +22,7 @@ export interface ProcessedOcrExtraction extends ImageExtraction {
 }
 
 export const OcrRequestSchema = z.object({
+  subjectId: SubjectIdSchema.default('math'),
   imageDataUrl: z
     .string()
     .min(1, '画像を選んでね')

@@ -342,6 +342,78 @@ function StepFlowView({
   );
 }
 
+function CompareTableView({
+  diagram,
+}: {
+  diagram: Extract<MathDiagram, { kind: 'compare_table' }>;
+}) {
+  return (
+    <div className="overflow-x-auto rounded-xl border border-border-subtle bg-surface">
+      <table className="w-full border-collapse text-left text-xs">
+        <thead>
+          <tr className="border-b border-border-subtle bg-brand-50/70">
+            <th scope="col" className="px-2.5 py-2 font-bold text-ink-secondary">
+              比べる点
+            </th>
+            {diagram.columns.map((col) => (
+              <th key={col} scope="col" className="px-2.5 py-2 font-bold text-brand-700">
+                {col}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {diagram.rows.map((row) => (
+            <tr key={row.label} className="border-b border-border-subtle/70 last:border-b-0">
+              <th scope="row" className="bg-canvas px-2.5 py-2 font-bold text-ink">
+                {row.label}
+              </th>
+              {row.values.map((val, colIdx) => (
+                <td
+                  key={`${row.label}-${diagram.columns[colIdx] ?? colIdx}`}
+                  className="px-2.5 py-2 leading-relaxed text-ink-secondary"
+                >
+                  {val}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function TimelineView({
+  diagram,
+}: {
+  diagram: Extract<MathDiagram, { kind: 'timeline' }>;
+}) {
+  return (
+    <ol className="space-y-2.5 py-1">
+      {diagram.events.map((event, idx) => (
+        <li key={`${event.marker}-${event.title}`} className="flex items-stretch gap-3">
+          <div className="flex flex-col items-center">
+            <span className="mt-1 flex h-6 min-w-[24px] shrink-0 items-center justify-center rounded-full bg-brand-600 px-1.5 text-[10px] font-bold text-white">
+              {idx + 1}
+            </span>
+            {idx < diagram.events.length - 1 ? (
+              <span className="my-1 w-0.5 flex-1 bg-brand-200" aria-hidden="true" />
+            ) : null}
+          </div>
+          <div className="min-w-0 flex-1 rounded-xl border border-brand-100 bg-surface p-3 shadow-xs">
+            <span className="inline-block rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-bold text-brand-700">
+              {event.marker}
+            </span>
+            <p className="mt-1 text-xs font-bold text-ink">{event.title}</p>
+            <p className="mt-0.5 text-xs leading-relaxed text-ink-secondary">{event.detail}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 export function MathDiagramSvg({ diagram }: { diagram: MathDiagram }) {
   return (
     <figure className="rounded-xl border border-border-subtle bg-surface-muted/60 p-3">
@@ -349,6 +421,8 @@ export function MathDiagramSvg({ diagram }: { diagram: MathDiagram }) {
       {diagram.kind === 'balance_scale' ? <BalanceScaleView diagram={diagram} /> : null}
       {diagram.kind === 'coordinate_plane' ? <CoordinatePlaneSvg diagram={diagram} /> : null}
       {diagram.kind === 'step_flow' ? <StepFlowView diagram={diagram} /> : null}
+      {diagram.kind === 'compare_table' ? <CompareTableView diagram={diagram} /> : null}
+      {diagram.kind === 'timeline' ? <TimelineView diagram={diagram} /> : null}
       <figcaption className="mt-2 text-center text-xs font-medium text-ink-secondary">
         {diagram.caption}
       </figcaption>

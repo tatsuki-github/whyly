@@ -1,10 +1,11 @@
+import { OTHER_SUBJECTS_TWINS_BY_SAMPLE_ID } from '@/features/twin-challenge/data/other-subjects-twins';
 import type { TwinChallengeGenerated } from '@/features/twin-challenge/domain/schema';
 
 /**
- * Curated twin problems matched 1:1 to all 18 sampleProblemIds.
+ * Curated twin problems matched 1:1 to all 30 sampleProblemIds across 5 subjects.
  * Served directly from app memory into D1 with ~10ms latency and ¥0 LLM cost.
  */
-export const CURATED_TWINS_BY_SAMPLE_ID: Readonly<Record<string, TwinChallengeGenerated>> = {
+const MATH_TWINS_BY_SAMPLE_ID: Readonly<Record<string, TwinChallengeGenerated>> = {
   // 中1 (6)
   sample_j1_signed_sub: {
     problemText: '次の計算をしなさい。\n$4 - (-7)$',
@@ -202,4 +203,9 @@ export const CURATED_TWINS_BY_SAMPLE_ID: Readonly<Record<string, TwinChallengeGe
       finalAnswerTex: '10\\text{ cm}',
     },
   },
+};
+
+export const CURATED_TWINS_BY_SAMPLE_ID: Readonly<Record<string, TwinChallengeGenerated>> = {
+  ...MATH_TWINS_BY_SAMPLE_ID,
+  ...OTHER_SUBJECTS_TWINS_BY_SAMPLE_ID,
 };

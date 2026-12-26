@@ -67,10 +67,10 @@ export async function listUnitsBySubject(
 
 export async function listActiveSampleProblems(
   db: WhylyDb,
-  subjectId = 'math',
+  subjectId?: string,
   limit?: number,
 ): Promise<readonly SampleProblemRecord[]> {
-  const baseQuery = db
+  const selectQuery = db
     .select({
       id: sampleProblems.id,
       subjectId: sampleProblems.subjectId,
@@ -85,11 +85,14 @@ export async function listActiveSampleProblems(
       displayOrder: sampleProblems.displayOrder,
     })
     .from(sampleProblems)
-    .innerJoin(units, eq(sampleProblems.unitId, units.id))
-    .where(eq(sampleProblems.subjectId, subjectId))
-    .orderBy(asc(sampleProblems.displayOrder));
+    .innerJoin(units, eq(sampleProblems.unitId, units.id));
 
-  return limit !== undefined ? baseQuery.limit(limit).all() : baseQuery.all();
+  const filteredQuery = subjectId
+    ? selectQuery.where(eq(sampleProblems.subjectId, subjectId))
+    : selectQuery;
+  const orderedQuery = filteredQuery.orderBy(asc(sampleProblems.displayOrder));
+
+  return limit !== undefined ? orderedQuery.limit(limit).all() : orderedQuery.all();
 }
 
 /**
