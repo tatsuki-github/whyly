@@ -97,7 +97,7 @@ export function QuickReviewModal({
       <button
         type="button"
         onClick={onClose}
-        className="mt-5 flex min-h-[44px] w-full items-center justify-center rounded-xl bg-brand-600 px-4 text-sm font-bold text-white transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+        className="mt-5 flex min-h-[42px] w-full items-center justify-center rounded-lg bg-ink px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
       >
         {closeLabel}
       </button>

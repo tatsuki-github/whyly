@@ -9,7 +9,6 @@ import {
   HeartHandshake,
   MessageSquareHeart,
   ShieldCheck,
-  Sparkles,
   Target,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -25,9 +24,9 @@ export function WeeklySummaryView({ summary }: { summary: WeeklySummaryPayload }
   return (
     <div className="space-y-6">
       {/* Privacy promise banner */}
-      <section className="rounded-2xl border border-emerald-200 bg-insight-50/70 p-4">
+      <section className="border-l-2 border-insight-600 bg-insight-50/70 px-4 py-3.5">
         <div className="flex items-start gap-2.5">
-          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-insight-700" aria-hidden="true" />
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-insight-700" aria-hidden="true" />
           <div className="min-w-0">
             <p className="text-sm font-bold text-insight-700">
               見守り専用サマリー（読み取り専用・{rangeLabel}）
@@ -39,51 +38,61 @@ export function WeeklySummaryView({ summary }: { summary: WeeklySummaryPayload }
         </div>
       </section>
 
-      {/* 3 warm weekly KPI cards */}
-      <section aria-label="今週の学習まとめ" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="flex h-full flex-col rounded-2xl border border-border-subtle bg-surface p-4 shadow-[var(--shadow-card)]">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-brand-700">
-            <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
+      {/* 3 warm weekly KPI cards (editorial hairline grid) */}
+      <section
+        aria-label="今週の学習まとめ"
+        className="grid grid-cols-1 gap-6 border-y border-border-subtle py-5 sm:grid-cols-3"
+      >
+        <div>
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-ink-secondary">
+            <BookOpen className="h-3.5 w-3.5 shrink-0 text-brand-600" aria-hidden="true" />
             <span>今週取り組んだ数</span>
           </div>
-          <p className="mt-2 text-3xl font-extrabold tabular-nums tracking-tight text-ink">
+          <p className="font-editorial mt-2 text-3xl font-bold tabular-nums tracking-tight text-ink">
             {summary.weeklySessionCount}
-            <span className="ml-1 text-sm font-semibold text-ink-muted">回</span>
+            <span className="ml-1 font-sans text-xs font-semibold text-ink-muted">回</span>
           </p>
-          <p className="mt-1 text-xs text-ink-secondary">「なぜ？」に向き合った回数</p>
+          <p className="mt-1 text-xs text-ink-muted">「なぜ？」に向き合った回数</p>
         </div>
 
-        <div className="flex h-full flex-col rounded-2xl border border-border-subtle bg-surface p-4 shadow-[var(--shadow-card)]">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-empathy-700">
-            <MessageSquareHeart className="h-4 w-4 shrink-0" aria-hidden="true" />
+        <div className="border-t border-border-subtle pt-4 sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-ink-secondary">
+            <MessageSquareHeart
+              className="h-3.5 w-3.5 shrink-0 text-empathy-600"
+              aria-hidden="true"
+            />
             <span>自分の言葉で説明</span>
           </div>
-          <p className="mt-2 text-3xl font-extrabold tabular-nums tracking-tight text-ink">
+          <p className="font-editorial mt-2 text-3xl font-bold tabular-nums tracking-tight text-ink">
             {summary.explainedCount}
-            <span className="ml-1 text-sm font-semibold text-ink-muted">問</span>
+            <span className="ml-1 font-sans text-xs font-semibold text-ink-muted">問</span>
           </p>
-          <p className="mt-1 text-xs text-ink-secondary">
+          <p className="mt-1 text-xs text-ink-muted">
             うち定着サイン{' '}
-            <span className="tabular-nums font-semibold">{summary.masteredCount}</span> 問
+            <span className="tabular-nums font-semibold text-ink">{summary.masteredCount}</span> 問
           </p>
         </div>
 
-        <div className="flex h-full flex-col rounded-2xl border border-border-subtle bg-surface p-4 shadow-[var(--shadow-card)]">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-insight-700">
-            <Target className="h-4 w-4 shrink-0" aria-hidden="true" />
+        <div className="border-t border-border-subtle pt-4 sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-ink-secondary">
+            <Target className="h-3.5 w-3.5 shrink-0 text-insight-600" aria-hidden="true" />
             <span>類題で自力クリア</span>
           </div>
-          <p className="mt-2 text-3xl font-extrabold tabular-nums tracking-tight text-ink">
+          <p className="font-editorial mt-2 text-3xl font-bold tabular-nums tracking-tight text-ink">
             {summary.twinSolvedCount}
-            <span className="ml-1 text-sm font-semibold text-ink-muted">問</span>
+            <span className="ml-1 font-sans text-xs font-semibold text-ink-muted">問</span>
           </p>
-          <p className="mt-1 text-xs text-ink-secondary">答えを見ずに解けた確認問題</p>
+          <p className="mt-1 text-xs text-ink-muted">答えを見ずに解けた確認問題</p>
         </div>
       </section>
 
       {summary.weeklySessionCount === 0 ? (
-        <output className="block rounded-2xl border border-dashed border-border-subtle bg-surface p-6 text-center">
-          <Compass className="mx-auto h-9 w-9 text-brand-500" aria-hidden="true" />
+        <output className="block rounded-xl border border-dashed border-border-strong bg-surface p-6 text-center">
+          <Compass
+            className="mx-auto h-8 w-8 text-ink-muted"
+            strokeWidth={1.6}
+            aria-hidden="true"
+          />
           <h2 className="mt-3 text-base font-bold text-ink">今週の記録はまだこれからです</h2>
           <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">
             1分デモやおすすめ問題を1問試すだけで、ここにつまずきの土台単元と声かけヒントがまとまります。
@@ -91,14 +100,14 @@ export function WeeklySummaryView({ summary }: { summary: WeeklySummaryPayload }
           <div className="mt-4 flex flex-wrap justify-center gap-2.5">
             <Link
               href="/"
-              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-brand-600 px-5 text-xs font-bold text-white hover:bg-brand-700"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-ink px-5 text-xs font-semibold text-white hover:bg-brand-700"
             >
               1分デモを試す
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
             <Link
               href="/practice"
-              className="inline-flex min-h-[42px] items-center rounded-xl border border-border-subtle bg-surface px-4 text-xs font-bold text-ink hover:bg-surface-muted"
+              className="inline-flex min-h-[40px] items-center rounded-lg border border-border-strong bg-surface px-4 text-xs font-semibold text-ink hover:bg-surface-muted"
             >
               おすすめ問題を見る
             </Link>
@@ -108,10 +117,12 @@ export function WeeklySummaryView({ summary }: { summary: WeeklySummaryPayload }
 
       {/* Top 3 root-cause prerequisite units */}
       {summary.topStumbleUnits.length > 0 ? (
-        <section className="rounded-2xl border border-violet-200 bg-empathy-50/60 p-5">
+        <section className="border-b border-border-subtle pb-6">
           <div className="flex items-center gap-2 text-empathy-700">
-            <Award className="h-5 w-5 shrink-0" aria-hidden="true" />
-            <h2 className="text-base font-bold">今週さかのぼった土台単元 TOP3</h2>
+            <Award className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <h2 className="font-editorial text-[17px] font-bold text-ink">
+              今週さかのぼった土台単元 TOP3
+            </h2>
           </div>
           <p className="mt-1 text-xs text-ink-secondary">
             今のつまずきの奥にあった「前の学年・前の単元」です。見つけられたこと自体が大きな前進です。
@@ -120,7 +131,7 @@ export function WeeklySummaryView({ summary }: { summary: WeeklySummaryPayload }
             {summary.topStumbleUnits.map((unit, idx) => (
               <div
                 key={unit.unitId}
-                className="flex h-full flex-col rounded-xl border border-violet-100 bg-surface p-3.5"
+                className="flex h-full flex-col rounded-lg border border-border-subtle bg-surface p-3.5"
               >
                 <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
                   <span className="text-empathy-700">
@@ -159,19 +170,18 @@ export function WeeklySummaryView({ summary }: { summary: WeeklySummaryPayload }
       </section>
 
       {/* Plus Plan Preview (no dark patterns, transparent MVP notice) */}
-      <section className="space-y-4 rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-50 via-surface to-empathy-50/70 p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-brand-700">
-            <Sparkles className="h-5 w-5 shrink-0" aria-hidden="true" />
-            <h2 className="text-base font-bold">保護者向けプランのご案内</h2>
-          </div>
-          <span className="rounded-full bg-surface px-3 py-1 text-xs font-bold text-brand-700 ring-1 ring-brand-200">
+      <section className="space-y-4 rounded-xl border border-border-subtle bg-surface p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3">
+          <h2 className="font-editorial text-[17px] font-bold text-ink">
+            保護者向けプランのご案内
+          </h2>
+          <span className="rounded bg-surface-muted px-2.5 py-1 text-xs font-semibold text-ink-secondary">
             現在のプラン：{summary.planTier === 'plus' ? 'Whyly Plus' : '無料ゲスト枠'}
           </span>
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="flex h-full flex-col rounded-xl border border-border-subtle bg-surface p-4">
+          <div className="flex h-full flex-col rounded-lg border border-border-subtle bg-canvas/60 p-4">
             <p className="text-sm font-bold text-ink">無料プラン</p>
             <p className="mt-0.5 text-xs text-ink-muted">まずは気軽に試したい方向け</p>
             <ul className="mt-3 space-y-1.5 text-xs text-ink-secondary">
@@ -199,10 +209,10 @@ export function WeeklySummaryView({ summary }: { summary: WeeklySummaryPayload }
             </ul>
           </div>
 
-          <div className="flex h-full flex-col rounded-xl border-2 border-brand-500 bg-surface p-4 shadow-xs">
+          <div className="flex h-full flex-col rounded-lg border-2 border-ink bg-surface p-4">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-sm font-bold text-brand-700">Whyly Plus（提供予定）</p>
-              <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-bold text-brand-700">
+              <p className="text-sm font-bold text-ink">Whyly Plus（提供予定）</p>
+              <span className="rounded bg-brand-50 px-2 py-0.5 text-[10px] font-semibold text-brand-700">
                 構想中
               </span>
             </div>

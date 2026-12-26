@@ -49,7 +49,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#4338ca',
+  themeColor: '#1d4d77',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -69,20 +69,25 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           {children}
         </main>
-        <footer className="border-t border-border-subtle/80 bg-surface/80 pb-24 pt-6 text-center text-xs text-ink-muted sm:pb-8">
-          <div className="mx-auto max-w-4xl space-y-1.5 px-4">
-            <p className="font-medium text-ink-secondary">
-              ワイリー（Whyly）— 中学5教科の「わかったつもり」を卒業する学習パートナー
-            </p>
-            <p>ノート画像・氏名・学校名などの個人情報は保存しません。</p>
-            <p className="pt-1">
-              <Link
-                href="/summary"
-                className="font-semibold text-ink-secondary underline decoration-border-subtle underline-offset-4 transition-colors hover:text-brand-700 hover:decoration-brand-300"
-              >
-                保護者向け：今週のふりかえりサマリー
-              </Link>
-            </p>
+        <footer className="border-t border-border-subtle bg-canvas pb-24 pt-8 text-xs text-ink-muted sm:pb-10">
+          <div className="mx-auto flex max-w-4xl flex-col gap-3 px-4 sm:flex-row sm:items-end sm:justify-between sm:px-6">
+            <div className="space-y-1">
+              <p className="font-editorial text-sm font-semibold tracking-wide text-ink">
+                ワイリー{' '}
+                <span className="ml-1 font-sans text-[10px] font-medium tracking-[0.14em] text-ink-muted">
+                  WHYLY
+                </span>
+              </p>
+              <p>
+                中学5教科の「わかったつもり」を卒業する学習ノート。ノート画像・氏名・学校名は保存しません。
+              </p>
+            </div>
+            <Link
+              href="/summary"
+              className="shrink-0 whitespace-nowrap font-semibold text-ink-secondary underline decoration-border-strong underline-offset-4 transition-colors hover:text-brand-700 hover:decoration-brand-600"
+            >
+              保護者向け：今週のふりかえりサマリー
+            </Link>
           </div>
         </footer>
       </body>

@@ -6,12 +6,12 @@ import { SUBJECT_LIST, type SubjectId } from '@/features/curriculum/domain/subje
 import type { SampleProblemRecord } from '@/features/curriculum/repositories/unit-repository';
 import { useRef, useState } from 'react';
 
-const SUBJECT_DOT_CLASS: Readonly<Record<SubjectId, string>> = {
-  math: 'bg-brand-500',
-  english: 'bg-sky-500',
-  science: 'bg-emerald-500',
-  social: 'bg-amber-500',
-  japanese: 'bg-rose-500',
+const SUBJECT_INK_DOT: Readonly<Record<SubjectId, string>> = {
+  math: 'bg-[#1d4d77]',
+  english: 'bg-[#1d5e63]',
+  science: 'bg-[#225c3e]',
+  social: 'bg-[#805015]',
+  japanese: 'bg-[#8d3328]',
 };
 
 export function HomeDemoShowcase({ samples }: { samples: readonly SampleProblemRecord[] }) {
@@ -36,8 +36,12 @@ export function HomeDemoShowcase({ samples }: { samples: readonly SampleProblemR
   }
 
   return (
-    <div className="space-y-4">
-      <div role="tablist" aria-label="体験する教科を選ぶ" className="flex flex-wrap gap-1.5">
+    <div className="space-y-5">
+      <div
+        role="tablist"
+        aria-label="体験する教科を選ぶ"
+        className="no-scrollbar flex gap-5 overflow-x-auto border-b border-border-subtle"
+      >
         {SUBJECT_LIST.map((subject, idx) => {
           const active = selectedSubject === subject.id;
           return (
@@ -54,17 +58,18 @@ export function HomeDemoShowcase({ samples }: { samples: readonly SampleProblemR
               tabIndex={active ? 0 : -1}
               onClick={() => setSelectedSubject(subject.id)}
               onKeyDown={(e) => handleKeyDown(e, idx)}
-              className={`inline-flex min-h-[42px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-4 text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
-                active
-                  ? 'border-brand-600 bg-brand-600 text-white shadow-sm'
-                  : 'border-border-subtle bg-surface text-ink-secondary hover:border-brand-300 hover:text-ink'
+              className={`relative inline-flex min-h-[42px] shrink-0 items-center gap-1.5 whitespace-nowrap px-0.5 text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${
+                active ? 'text-ink' : 'text-ink-muted hover:text-ink'
               }`}
             >
               <span
                 aria-hidden="true"
-                className={`h-2 w-2 rounded-full ${active ? 'bg-white' : SUBJECT_DOT_CLASS[subject.id]}`}
+                className={`h-1.5 w-1.5 rounded-full transition-opacity ${SUBJECT_INK_DOT[subject.id]} ${active ? 'opacity-100' : 'opacity-45'}`}
               />
               {subject.shortName}
+              {active ? (
+                <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] bg-ink" />
+              ) : null}
             </button>
           );
         })}

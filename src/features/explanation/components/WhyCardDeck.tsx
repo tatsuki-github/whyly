@@ -30,7 +30,6 @@ import {
   Loader2,
   Lock,
   MessageSquareHeart,
-  Sparkles,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useRef, useState } from 'react';
@@ -93,7 +92,7 @@ const UNDERSTANDING_BADGE: Readonly<
   },
   needs_review: {
     label: 'もう1回カードをのぞこう',
-    className: 'bg-empathy-50 text-empathy-700 border-violet-200',
+    className: 'bg-empathy-50 text-empathy-700 border-border-strong',
   },
 };
 
@@ -247,14 +246,14 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
   return (
     <div className="space-y-4">
       {/* Non-sticky session metadata & collapsible problem prompt */}
-      <div className="rounded-2xl border border-border-subtle bg-surface p-3.5 shadow-[var(--shadow-card)] sm:p-4">
-        <div className="flex flex-wrap items-center gap-1.5">
+      <div className="border-b border-border-subtle pb-4">
+        <div className="flex flex-wrap items-center gap-2">
           {initial.unit ? (
-            <span className="shrink-0 whitespace-nowrap rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700">
+            <span className="shrink-0 whitespace-nowrap rounded bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700">
               {formatGradeLabel(initial.unit.gradeLevel)}・{initial.unit.title}
             </span>
           ) : null}
-          <span className="shrink-0 whitespace-nowrap rounded-full bg-surface-muted px-2 py-0.5 text-[11px] font-medium text-ink-muted">
+          <span className="shrink-0 whitespace-nowrap text-[11px] font-medium text-ink-muted">
             {STUCK_TYPE_LABELS[initial.stuckType].label}
           </span>
         </div>
@@ -263,7 +262,7 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
           type="button"
           onClick={() => setShowProblemDetail((prev) => !prev)}
           aria-expanded={showProblemDetail}
-          className="mt-2.5 flex w-full items-center justify-between gap-2 rounded-xl bg-surface-muted/70 px-3 py-2 text-left text-xs font-medium text-ink-secondary hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+          className="mt-2.5 flex w-full items-center justify-between gap-2 rounded-lg border border-border-subtle bg-surface px-3 py-2 text-left text-xs font-medium text-ink-secondary hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
         >
           <span className="min-w-0 truncate">問題：{initial.problemText.replace(/\n/g, ' ')}</span>
           <ChevronDown
@@ -273,7 +272,7 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
         </button>
 
         {showProblemDetail ? (
-          <div className="whyly-card-enter mt-2 space-y-2 rounded-xl border border-border-subtle bg-canvas p-3 text-sm text-ink">
+          <div className="whyly-card-enter mt-2 space-y-2 border-l-2 border-border-strong bg-surface px-3.5 py-2.5 text-sm text-ink">
             <p className="whitespace-pre-line">{initial.problemText}</p>
             {initial.learnerAttemptText ? (
               <p className="border-t border-border-subtle pt-2 text-xs text-ink-secondary">
@@ -285,16 +284,16 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
         ) : null}
       </div>
 
-      {/* Ultra-slim sticky progress & 5-step jump bar (~74px) */}
-      <div className="sticky top-14 z-20 rounded-2xl border border-border-subtle/90 bg-surface/95 px-3 py-2.5 shadow-[var(--shadow-card)] backdrop-blur-md">
+      {/* Ultra-slim sticky bookmark ruler */}
+      <div className="sticky top-14 z-20 rounded-lg border border-border-subtle bg-surface/96 px-3 py-2 shadow-[var(--shadow-card)] backdrop-blur-sm">
         <div className="flex items-center gap-2.5">
           <progress
             value={progressPercent}
             max={100}
             aria-label="学習カードの進み具合"
-            className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-muted accent-brand-600 [&::-webkit-progress-bar]:rounded-full [&::-webkit-progress-bar]:bg-surface-muted [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-brand-600 [&::-webkit-progress-value]:transition-all [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-brand-600"
+            className="h-1 flex-1 overflow-hidden rounded-full bg-surface-muted accent-ink [&::-webkit-progress-bar]:rounded-full [&::-webkit-progress-bar]:bg-surface-muted [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-ink [&::-webkit-progress-value]:transition-all [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-ink"
           />
-          <span className="shrink-0 whitespace-nowrap tabular-nums text-[11px] font-bold text-brand-700">
+          <span className="shrink-0 whitespace-nowrap tabular-nums text-[11px] font-semibold text-ink">
             ステップ {Math.min(revealedStep, 5)} / 5
           </span>
         </div>
@@ -308,12 +307,12 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
                 key={step}
                 type="button"
                 onClick={() => advanceTo(step)}
-                className={`inline-flex min-h-[28px] items-center justify-center gap-0.5 rounded-lg px-1 text-[10px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 sm:gap-1 sm:text-[11px] ${
+                className={`inline-flex min-h-[28px] items-center justify-center gap-0.5 rounded px-1 text-[10px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 sm:gap-1 sm:text-[11px] ${
                   current
-                    ? 'bg-brand-600 text-white shadow-xs'
+                    ? 'bg-ink text-white'
                     : unlocked
-                      ? 'bg-brand-50 text-brand-700 hover:bg-brand-100'
-                      : 'bg-surface-muted/70 text-ink-muted hover:bg-surface-muted hover:text-ink-secondary'
+                      ? 'bg-surface-muted text-ink hover:bg-border-subtle'
+                      : 'text-ink-muted hover:bg-surface-muted/70 hover:text-ink-secondary'
                 }`}
               >
                 {unlocked && !current ? (
@@ -333,23 +332,23 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
         ref={(el) => {
           cardRefs.current[1] = el;
         }}
-        className="scroll-mt-36 rounded-2xl border border-border-subtle border-l-4 border-l-empathy-600 bg-surface p-5 shadow-[var(--shadow-card)]"
+        className="scroll-mt-36 rounded-xl border border-border-subtle border-t-2 border-t-empathy-600 bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6"
       >
         <div className="flex items-center gap-2 text-empathy-700">
-          <MessageSquareHeart className="h-5 w-5 shrink-0" aria-hidden="true" />
-          <h2 className="text-base font-bold">1. 思考のズレ診断</h2>
+          <MessageSquareHeart className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+          <h2 className="font-editorial text-[17px] font-bold text-ink">1. 思考のズレ診断</h2>
         </div>
-        <p className="mt-3 rounded-xl bg-empathy-50 px-3.5 py-2.5 text-sm font-medium text-empathy-700">
+        <p className="mt-3.5 border-l-2 border-empathy-600/50 bg-empathy-50/70 px-3.5 py-2.5 text-sm font-medium leading-relaxed text-empathy-700">
           <MathInlineText text={explanation.misconceptionDiagnosis.empathyMessage} />
         </p>
-        <div className="mt-3 text-sm text-ink">
+        <div className="mt-3.5 text-sm leading-[1.8] text-ink">
           <MathMarkdown text={explanation.misconceptionDiagnosis.gapSummary} />
         </div>
         {revealedStep < 2 ? (
           <button
             type="button"
             onClick={() => advanceTo(2)}
-            className="mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-4 text-sm font-bold text-white transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+            className="mt-5 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg bg-ink px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
           >
             次へ：着眼点を見る
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -363,19 +362,21 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
           ref={(el) => {
             cardRefs.current[2] = el;
           }}
-          className="whyly-card-enter scroll-mt-36 rounded-2xl border border-border-subtle border-l-4 border-l-brand-600 bg-surface p-5 shadow-[var(--shadow-card)]"
+          className="whyly-card-enter scroll-mt-36 rounded-xl border border-border-subtle border-t-2 border-t-brand-600 bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6"
         >
           <div className="flex items-center gap-2 text-brand-700">
-            <Compass className="h-5 w-5 shrink-0" aria-hidden="true" />
-            <h2 className="text-base font-bold">2. 着眼点（ここを見よう）</h2>
+            <Compass className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+            <h2 className="font-editorial text-[17px] font-bold text-ink">
+              2. 着眼点（ここを見よう）
+            </h2>
           </div>
-          <div className="mt-3 space-y-2.5">
+          <div className="mt-3.5 divide-y divide-border-subtle">
             {explanation.keyFocusPoints.map((pt, idx) => (
-              <div key={`fp-${idx}-${pt.title}`} className="rounded-xl bg-brand-50/60 p-3.5">
+              <div key={`fp-${idx}-${pt.title}`} className="py-3 first:pt-1 last:pb-1">
                 <h3 className="text-sm font-bold text-brand-700">
                   <MathInlineText text={pt.title} />
                 </h3>
-                <div className="mt-1 text-sm text-ink-secondary">
+                <div className="mt-1 text-sm leading-[1.75] text-ink-secondary">
                   <MathMarkdown text={pt.explanation} />
                 </div>
               </div>
@@ -385,7 +386,7 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
             <button
               type="button"
               onClick={() => advanceTo(3)}
-              className="mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-4 text-sm font-bold text-white transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+              className="mt-5 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg bg-ink px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
             >
               次へ：「なぜそうなるの？」を開く
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -402,17 +403,17 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
           ref={(el) => {
             cardRefs.current[3] = el;
           }}
-          className="whyly-card-enter scroll-mt-36 rounded-2xl border border-border-subtle border-l-4 border-l-insight-600 bg-surface p-5 shadow-[var(--shadow-card)]"
+          className="whyly-card-enter scroll-mt-36 rounded-xl border border-border-subtle border-t-2 border-t-insight-600 bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6"
         >
           <div className="flex items-center gap-2 text-insight-700">
-            <Sparkles className="h-5 w-5 shrink-0" aria-hidden="true" />
-            <h2 className="text-base font-bold">3. なぜそうなるの？</h2>
+            <BookOpen className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+            <h2 className="font-editorial text-[17px] font-bold text-ink">3. なぜそうなるの？</h2>
           </div>
 
           <div
             role="tablist"
             aria-label="解説スタイルの切り替え"
-            className="mt-3 grid grid-cols-3 gap-1 rounded-xl bg-surface-muted p-1"
+            className="mt-3.5 grid grid-cols-3 gap-1 rounded-lg bg-surface-muted p-1"
           >
             {STYLE_TABS.map((tab, idx) => {
               const selected = activeStyle === tab.id;
@@ -430,9 +431,9 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
                   tabIndex={selected ? 0 : -1}
                   onClick={() => handleSelectStyle(tab.id)}
                   onKeyDown={(e) => handleStyleKeyDown(e, idx)}
-                  className={`min-h-[40px] rounded-lg px-2 text-xs font-bold transition-all sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
+                  className={`min-h-[38px] rounded-md px-2 text-xs font-semibold transition-colors sm:text-[13px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${
                     selected
-                      ? 'bg-surface text-brand-700 shadow-xs'
+                      ? 'bg-surface text-ink shadow-[var(--shadow-card)]'
                       : 'text-ink-secondary hover:text-ink'
                   }`}
                 >
@@ -454,7 +455,7 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
                 <h3 className="text-sm font-bold text-ink">
                   <MathInlineText text={explanation.whyExplanations.analogy.title} />
                 </h3>
-                <div className="text-sm text-ink-secondary">
+                <div className="text-sm leading-[1.8] text-ink-secondary">
                   <MathMarkdown text={explanation.whyExplanations.analogy.body} />
                 </div>
               </>
@@ -465,7 +466,7 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
                 <h3 className="text-sm font-bold text-ink">
                   <MathInlineText text={explanation.whyExplanations.visual.title} />
                 </h3>
-                <div className="text-sm text-ink-secondary">
+                <div className="text-sm leading-[1.8] text-ink-secondary">
                   <MathMarkdown text={explanation.whyExplanations.visual.body} />
                 </div>
                 <MathDiagramSvg diagram={explanation.whyExplanations.visual.diagram} />
@@ -477,7 +478,7 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
                 <h3 className="text-sm font-bold text-ink">
                   <MathInlineText text={explanation.whyExplanations.textbook.title} />
                 </h3>
-                <div className="text-sm text-ink-secondary">
+                <div className="text-sm leading-[1.8] text-ink-secondary">
                   <MathMarkdown text={explanation.whyExplanations.textbook.body} />
                 </div>
                 {explanation.whyExplanations.textbook.formulaTex ? (
@@ -487,20 +488,20 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
             ) : null}
           </div>
 
-          {/* Prerequisite DAG Trace Banner */}
+          {/* Prerequisite DAG Trace */}
           {initial.prerequisites.length > 0 ? (
-            <div className="mt-5 rounded-xl border border-violet-200 bg-empathy-50/70 p-3.5">
+            <div className="mt-5 border-t border-border-subtle pt-4">
               <div className="flex items-center gap-1.5 text-xs font-bold text-empathy-700">
-                <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>さかのぼり原因チェック（ここが土台だよ）</span>
               </div>
-              <div className="mt-2.5 flex flex-col gap-2">
+              <div className="mt-2.5 divide-y divide-border-subtle rounded-lg border border-border-subtle bg-canvas/60">
                 {initial.prerequisites.map((prereq) => (
                   <button
                     key={prereq.id}
                     type="button"
                     onClick={() => setOpenPrereqId(prereq.id)}
-                    className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl border border-violet-100 bg-surface px-3 py-2 text-left transition-colors hover:border-violet-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-empathy-600"
+                    className="flex min-h-[44px] w-full items-center justify-between gap-2 px-3 py-2.5 text-left transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600"
                   >
                     <div className="min-w-0">
                       <span className="text-xs font-bold text-ink">
@@ -510,7 +511,7 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
                         {prereq.reasonTemplate}
                       </p>
                     </div>
-                    <span className="shrink-0 whitespace-nowrap rounded-full bg-empathy-50 px-2 py-0.5 text-[11px] font-bold text-empathy-700">
+                    <span className="shrink-0 whitespace-nowrap rounded bg-empathy-50 px-2 py-0.5 text-[11px] font-semibold text-empathy-700">
                       30秒おさらい
                     </span>
                   </button>
@@ -523,7 +524,7 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
             <button
               type="button"
               onClick={() => advanceTo(4)}
-              className="mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-4 text-sm font-bold text-white transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+              className="mt-5 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg bg-ink px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
             >
               次へ：次の一手ヒントを見る
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -537,28 +538,30 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
         />
       )}
 
-      {/* Card 4: 次の一手ヒント + 答えの道筋オンデマンド開示 */}
+      {/* Card 4: 次の一手ヒント */}
       {revealedStep >= 4 ? (
         <section
           ref={(el) => {
             cardRefs.current[4] = el;
           }}
-          className="whyly-card-enter scroll-mt-36 rounded-2xl border border-border-subtle border-l-4 border-l-hint-600 bg-surface p-5 shadow-[var(--shadow-card)]"
+          className="whyly-card-enter scroll-mt-36 rounded-xl border border-border-subtle border-t-2 border-t-hint-600 bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6"
         >
           <div className="flex items-center gap-2 text-hint-700">
-            <Lightbulb className="h-5 w-5 shrink-0" aria-hidden="true" />
-            <h2 className="text-base font-bold">4. 次の一手ヒント（まだ答えは秘密！）</h2>
+            <Lightbulb className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+            <h2 className="font-editorial text-[17px] font-bold text-ink">
+              4. 次の一手ヒント（まだ答えは秘密！）
+            </h2>
           </div>
 
-          <div className="mt-3 rounded-xl bg-hint-50 p-3.5 text-sm text-ink">
-            <p className="text-xs font-bold text-hint-700">まずはここからやってみよう</p>
+          <div className="mt-3.5 border-l-2 border-hint-600/60 bg-hint-50/75 px-3.5 py-3 text-sm text-ink">
+            <p className="text-[11px] font-bold text-hint-700">まずはここからやってみよう</p>
             <div className="mt-1">
               <MathMarkdown text={explanation.nextStepHint.firstAction} />
             </div>
           </div>
 
-          <div className="mt-2.5 rounded-xl border border-border-subtle bg-canvas p-3.5 text-sm text-ink-secondary">
-            <p className="text-xs font-bold text-ink">じぶんで確かめる小さな問い</p>
+          <div className="mt-3 border-l-2 border-border-strong bg-canvas px-3.5 py-3 text-sm text-ink-secondary">
+            <p className="text-[11px] font-bold text-ink">じぶんで確かめる小さな問い</p>
             <div className="mt-1">
               <MathMarkdown text={explanation.nextStepHint.checkQuestion} />
             </div>
@@ -628,7 +631,7 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
             <button
               type="button"
               onClick={() => advanceTo(5)}
-              className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-4 text-sm font-bold text-white transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+              className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg bg-ink px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
             >
               ラスト：ミニ先生チェックへ
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -645,11 +648,11 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
           ref={(el) => {
             cardRefs.current[5] = el;
           }}
-          className="whyly-card-enter scroll-mt-36 rounded-2xl border border-border-subtle border-l-4 border-l-brand-700 bg-surface p-5 shadow-[var(--shadow-card)]"
+          className="whyly-card-enter scroll-mt-36 rounded-xl border border-border-subtle border-t-2 border-t-ink bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6"
         >
-          <div className="flex items-center gap-2 text-brand-700">
-            <GraduationCap className="h-5 w-5 shrink-0" aria-hidden="true" />
-            <h2 className="text-base font-bold">5. ミニ先生チェック</h2>
+          <div className="flex items-center gap-2 text-ink">
+            <GraduationCap className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+            <h2 className="font-editorial text-[17px] font-bold">5. ミニ先生チェック</h2>
           </div>
           <p className="mt-2 text-sm text-ink-secondary">
             今日わかったことを、<strong className="text-ink">友達に一言で説明するなら</strong>
@@ -676,7 +679,7 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
                 disabled={
                   miniTeacherInput.trim().length < 3 || miniTeacherState.status === 'loading'
                 }
-                className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl bg-brand-600 px-5 text-sm font-bold text-white transition-colors hover:bg-brand-700 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+                className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-lg bg-ink px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-700 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
               >
                 {miniTeacherState.status === 'loading' ? (
                   <>
@@ -704,9 +707,9 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
 
           {miniTeacherState.status === 'success' ? (
             <div
-              className={`whyly-card-enter mt-4 space-y-3 rounded-2xl border p-4 ${
+              className={`whyly-card-enter mt-4 space-y-3 rounded-xl border p-4 ${
                 miniTeacherState.data.understandingLevel === 'mastered'
-                  ? 'border-emerald-200 bg-gradient-to-br from-insight-50/80 via-surface to-brand-50/40'
+                  ? 'border-insight-600/40 bg-insight-50/55'
                   : 'border-border-subtle bg-canvas'
               }`}
             >
@@ -778,13 +781,13 @@ function LockedCardPlaceholder({
     <button
       type="button"
       onClick={onUnlock}
-      className="flex min-h-[56px] w-full items-center justify-between rounded-2xl border border-dashed border-border-subtle bg-surface/50 px-5 py-3 text-left text-sm font-medium text-ink-muted transition-colors hover:border-brand-300 hover:bg-surface hover:text-ink-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+      className="flex min-h-[52px] w-full items-center justify-between rounded-xl border border-dashed border-border-strong bg-canvas px-5 py-3 text-left text-sm font-medium text-ink-muted transition-colors hover:border-ink hover:bg-surface hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
     >
       <span className="flex items-center gap-2">
         <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />
         {stepLabel}
       </span>
-      <span className="text-xs font-semibold text-brand-600">開く</span>
+      <span className="text-xs font-semibold text-brand-700">開く</span>
     </button>
   );
 }

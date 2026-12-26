@@ -38,7 +38,7 @@ function NumberLineSvg({
           refY="4"
           orient="auto"
         >
-          <path d="M0,1 L7,4 L0,7 Z" fill="#4338ca" />
+          <path d="M0,1 L7,4 L0,7 Z" fill="#1d4d77" />
         </marker>
         <marker
           id="whyly-arrow-amber"
@@ -48,14 +48,14 @@ function NumberLineSvg({
           refY="4"
           orient="auto"
         >
-          <path d="M0,1 L7,4 L0,7 Z" fill="#d97706" />
+          <path d="M0,1 L7,4 L0,7 Z" fill="#a66312" />
         </marker>
       </defs>
 
-      <line x1={14} y1={axisY} x2={width - 14} y2={axisY} stroke="#64748b" strokeWidth="2" />
+      <line x1={14} y1={axisY} x2={width - 14} y2={axisY} stroke="#706a5f" strokeWidth="1.75" />
       <polygon
         points={`${width - 14},${axisY - 4} ${width - 6},${axisY} ${width - 14},${axisY + 4}`}
-        fill="#64748b"
+        fill="#706a5f"
       />
 
       {ticks.map((t) => {
@@ -68,15 +68,15 @@ function NumberLineSvg({
               y1={axisY - (isZero ? 8 : 5)}
               x2={x}
               y2={axisY + (isZero ? 8 : 5)}
-              stroke={isZero ? '#0f172a' : '#94a3b8'}
-              strokeWidth={isZero ? 2.5 : 1.5}
+              stroke={isZero ? '#181715' : '#a8a194'}
+              strokeWidth={isZero ? 2.2 : 1.3}
             />
             <text
               x={x}
               y={axisY + 23}
               textAnchor="middle"
               fontSize="10"
-              fill={isZero ? '#0f172a' : '#64748b'}
+              fill={isZero ? '#181715' : '#706a5f'}
               fontWeight={isZero ? '700' : '400'}
             >
               {t}
@@ -91,7 +91,7 @@ function NumberLineSvg({
         const midX = (x1 + x2) / 2;
         const arcY = axisY - 26 - idx * 24;
         const isPrimary = idx === diagram.arrows.length - 1;
-        const color = isPrimary ? '#4338ca' : '#d97706';
+        const color = isPrimary ? '#1d4d77' : '#a66312';
         const marker = isPrimary ? 'url(#whyly-arrow-indigo)' : 'url(#whyly-arrow-amber)';
 
         return (
@@ -100,7 +100,7 @@ function NumberLineSvg({
               d={`M ${x1} ${axisY - 6} Q ${midX} ${arcY} ${x2} ${axisY - 6}`}
               fill="none"
               stroke={color}
-              strokeWidth="2.5"
+              strokeWidth="2.2"
               strokeDasharray={isPrimary ? undefined : '4 3'}
               markerEnd={marker}
             />
@@ -111,8 +111,8 @@ function NumberLineSvg({
                   y={arcY - 4}
                   width="92"
                   height="18"
-                  rx="9"
-                  fill={isPrimary ? '#eef2ff' : '#fffbeb'}
+                  rx="4"
+                  fill={isPrimary ? '#eef3f7' : '#fbf3e4'}
                   stroke={color}
                   strokeWidth="1"
                 />
@@ -136,14 +136,14 @@ function NumberLineSvg({
         const x = toX(pt.value);
         return (
           <g key={`pt-${pt.value}-${pt.label}`}>
-            <circle cx={x} cy={axisY} r="5.5" fill="#059669" stroke="#ffffff" strokeWidth="2" />
+            <circle cx={x} cy={axisY} r="5" fill="#1f6b53" stroke="#ffffff" strokeWidth="2" />
             <text
               x={x}
               y={axisY + 40}
               textAnchor="middle"
               fontSize="10"
               fontWeight="700"
-              fill="#047857"
+              fill="#175340"
               paintOrder="stroke"
               stroke="#ffffff"
               strokeWidth="3.5"
@@ -170,26 +170,26 @@ function BalanceScaleView({
       </div>
       <div className="grid w-full grid-cols-[1fr_auto_1fr] items-end gap-2">
         <div className="flex flex-col items-center">
-          <div className="flex min-h-[54px] w-full items-center justify-center rounded-xl border-2 border-brand-500 bg-brand-50 px-2 py-2 text-base font-bold text-ink shadow-sm">
+          <div className="flex min-h-[54px] w-full items-center justify-center rounded-lg border-2 border-brand-600 bg-brand-50 px-2 py-2 text-base font-bold text-ink">
             <MathInline tex={diagram.leftSideTex} />
           </div>
-          <div className="h-3 w-1 bg-slate-400" />
-          <div className="h-2 w-full rounded-b-full bg-slate-300" />
+          <div className="h-3 w-1 bg-stone-400" />
+          <div className="h-1.5 w-full rounded-b-sm bg-stone-300" />
         </div>
-        <div className="pb-5 text-lg font-extrabold text-brand-700" aria-hidden="true">
+        <div className="pb-5 text-lg font-bold text-brand-700" aria-hidden="true">
           =
         </div>
         <div className="flex flex-col items-center">
-          <div className="flex min-h-[54px] w-full items-center justify-center rounded-xl border-2 border-insight-600 bg-insight-50 px-2 py-2 text-base font-bold text-ink shadow-sm">
+          <div className="flex min-h-[54px] w-full items-center justify-center rounded-lg border-2 border-insight-600 bg-insight-50 px-2 py-2 text-base font-bold text-ink">
             <MathInline tex={diagram.rightSideTex} />
           </div>
-          <div className="h-3 w-1 bg-slate-400" />
-          <div className="h-2 w-full rounded-b-full bg-slate-300" />
+          <div className="h-3 w-1 bg-stone-400" />
+          <div className="h-1.5 w-full rounded-b-sm bg-stone-300" />
         </div>
       </div>
       <div className="flex flex-col items-center" aria-hidden="true">
-        <div className="h-1.5 w-3/4 rounded-full bg-slate-500" />
-        <div className="h-0 w-0 border-b-[18px] border-l-[14px] border-r-[14px] border-b-slate-600 border-l-transparent border-r-transparent" />
+        <div className="h-1.5 w-3/4 rounded-full bg-ink-secondary" />
+        <div className="h-0 w-0 border-b-[16px] border-l-[13px] border-r-[13px] border-b-ink border-l-transparent border-r-transparent" />
       </div>
     </div>
   );
@@ -234,7 +234,7 @@ function CoordinatePlaneSvg({
               y1={pad}
               x2={toX(g)}
               y2={size - pad}
-              stroke="#e2e8f0"
+              stroke="#e2ddd2"
               strokeWidth="1"
             />
             <line
@@ -242,7 +242,7 @@ function CoordinatePlaneSvg({
               y1={toY(g)}
               x2={size - pad}
               y2={toY(g)}
-              stroke="#e2e8f0"
+              stroke="#e2ddd2"
               strokeWidth="1"
             />
           </g>
@@ -253,21 +253,21 @@ function CoordinatePlaneSvg({
           y1={toY(0)}
           x2={size - pad + 8}
           y2={toY(0)}
-          stroke="#475569"
-          strokeWidth="1.75"
+          stroke="#4d4942"
+          strokeWidth="1.6"
         />
         <line
           x1={toX(0)}
           y1={size - pad + 6}
           x2={toX(0)}
           y2={pad - 8}
-          stroke="#475569"
-          strokeWidth="1.75"
+          stroke="#4d4942"
+          strokeWidth="1.6"
         />
-        <text x={size - pad + 10} y={toY(0) + 4} fontSize="11" fontWeight="700" fill="#475569">
+        <text x={size - pad + 10} y={toY(0) + 4} fontSize="11" fontWeight="700" fill="#4d4942">
           x
         </text>
-        <text x={toX(0) - 4} y={pad - 10} fontSize="11" fontWeight="700" fill="#475569">
+        <text x={toX(0) - 4} y={pad - 10} fontSize="11" fontWeight="700" fill="#4d4942">
           y
         </text>
 
@@ -278,8 +278,8 @@ function CoordinatePlaneSvg({
             y1={toY(lineStart.y)}
             x2={toX(lineEnd.x)}
             y2={toY(lineEnd.y)}
-            stroke="#4338ca"
-            strokeWidth="2.8"
+            stroke="#1d4d77"
+            strokeWidth="2.5"
             strokeLinecap="round"
           />
         ) : null}
@@ -295,8 +295,8 @@ function CoordinatePlaneSvg({
               <circle
                 cx={cx}
                 cy={cy}
-                r="5"
-                fill={idx === 0 ? '#d97706' : '#059669'}
+                r="4.5"
+                fill={idx === 0 ? '#a66312' : '#1f6b53'}
                 stroke="#ffffff"
                 strokeWidth="2"
               />
@@ -306,7 +306,7 @@ function CoordinatePlaneSvg({
                 textAnchor={anchor}
                 fontSize="10"
                 fontWeight="700"
-                fill={idx === 0 ? '#b45309' : '#047857'}
+                fill={idx === 0 ? '#854e0c' : '#175340'}
                 paintOrder="stroke"
                 stroke="#ffffff"
                 strokeWidth="3.5"
@@ -334,7 +334,7 @@ function StepFlowView({
           key={`sf-${step.title}-${idx}`}
           className="flex flex-1 flex-col items-center gap-2 sm:flex-row"
         >
-          <div className="flex h-full w-full flex-col rounded-xl border border-brand-100 bg-surface p-3 shadow-xs">
+          <div className="flex h-full w-full flex-col rounded-lg border border-border-subtle bg-surface p-3">
             <span className="text-xs font-bold text-brand-700">{step.title}</span>
             <span className="mt-1 text-xs leading-relaxed text-ink-secondary">{step.detail}</span>
           </div>
@@ -405,15 +405,15 @@ function TimelineView({
       {diagram.events.map((event, idx) => (
         <li key={`${event.marker}-${event.title}`} className="flex items-stretch gap-3">
           <div className="flex flex-col items-center">
-            <span className="mt-1 flex h-6 min-w-[24px] shrink-0 items-center justify-center rounded-full bg-brand-600 px-1.5 text-[10px] font-bold text-white">
+            <span className="mt-1 flex h-6 min-w-[24px] shrink-0 items-center justify-center rounded-md bg-ink px-1.5 text-[10px] font-bold tabular-nums text-white">
               {idx + 1}
             </span>
             {idx < diagram.events.length - 1 ? (
-              <span className="my-1 w-0.5 flex-1 bg-brand-200" aria-hidden="true" />
+              <span className="my-1 w-px flex-1 bg-border-strong" aria-hidden="true" />
             ) : null}
           </div>
-          <div className="min-w-0 flex-1 rounded-xl border border-brand-100 bg-surface p-3 shadow-xs">
-            <span className="inline-block rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-bold tabular-nums text-brand-700">
+          <div className="min-w-0 flex-1 rounded-lg border border-border-subtle bg-surface p-3">
+            <span className="inline-block rounded bg-surface-muted px-2 py-0.5 text-[10px] font-bold tabular-nums text-ink-secondary">
               {event.marker}
             </span>
             <p className="mt-1 text-xs font-bold text-ink">{event.title}</p>
@@ -427,7 +427,7 @@ function TimelineView({
 
 export function MathDiagramSvg({ diagram }: { diagram: MathDiagram }) {
   return (
-    <figure className="rounded-2xl border border-border-subtle bg-canvas/90 p-3.5 shadow-xs ring-1 ring-border-subtle/40">
+    <figure className="rounded-lg border border-border-subtle bg-canvas/70 p-3.5">
       {diagram.kind === 'number_line' ? <NumberLineSvg diagram={diagram} /> : null}
       {diagram.kind === 'balance_scale' ? <BalanceScaleView diagram={diagram} /> : null}
       {diagram.kind === 'coordinate_plane' ? <CoordinatePlaneSvg diagram={diagram} /> : null}

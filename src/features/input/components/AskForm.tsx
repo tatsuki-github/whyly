@@ -10,7 +10,7 @@ import { STUCK_TYPE_LABELS } from '@/features/explanation/domain/schema';
 import { MATH_SYMBOL_CHIPS } from '@/features/input/domain/math-chips';
 import { validateImageFile } from '@/features/input/domain/ocr-schema';
 import { compressImageToDataUrl } from '@/features/input/utils/compress-image';
-import { AlertCircle, Camera, Check, Loader2, PenLine, Sparkles, X } from 'lucide-react';
+import { AlertCircle, ArrowRight, Camera, Check, Loader2, PenLine, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
@@ -202,10 +202,10 @@ export function AskForm() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setSubjectId(subj.id)}
-                className={`min-h-[40px] shrink-0 whitespace-nowrap rounded-full border px-3 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 sm:px-4 ${
+                className={`min-h-[38px] shrink-0 whitespace-nowrap rounded-md border px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 sm:px-4 ${
                   active
-                    ? 'border-brand-600 bg-brand-600 text-white shadow-xs'
-                    : 'border-border-subtle bg-surface text-ink-secondary hover:border-brand-300 hover:text-ink'
+                    ? 'border-ink bg-ink text-white'
+                    : 'border-border-subtle bg-canvas text-ink-secondary hover:border-border-strong hover:text-ink'
                 }`}
               >
                 {subj.shortName}
@@ -219,15 +219,17 @@ export function AskForm() {
       <div
         role="tablist"
         aria-label="問題の入力方法"
-        className="grid grid-cols-2 gap-1.5 rounded-2xl bg-surface-muted p-1"
+        className="grid grid-cols-2 gap-1 rounded-lg bg-surface-muted p-1"
       >
         <button
           type="button"
           role="tab"
           aria-selected={inputMode === 'text'}
           onClick={() => setInputMode('text')}
-          className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl text-sm font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
-            inputMode === 'text' ? 'bg-surface text-brand-700 shadow-xs' : 'text-ink-secondary'
+          className={`flex min-h-[42px] items-center justify-center gap-1.5 rounded-md text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${
+            inputMode === 'text'
+              ? 'bg-surface text-ink shadow-[var(--shadow-card)]'
+              : 'text-ink-secondary hover:text-ink'
           }`}
         >
           <PenLine className="h-4 w-4" aria-hidden="true" />
@@ -238,8 +240,10 @@ export function AskForm() {
           role="tab"
           aria-selected={inputMode === 'image_ocr'}
           onClick={() => setInputMode('image_ocr')}
-          className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl text-sm font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
-            inputMode === 'image_ocr' ? 'bg-surface text-brand-700 shadow-xs' : 'text-ink-secondary'
+          className={`flex min-h-[42px] items-center justify-center gap-1.5 rounded-md text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${
+            inputMode === 'image_ocr'
+              ? 'bg-surface text-ink shadow-[var(--shadow-card)]'
+              : 'text-ink-secondary hover:text-ink'
           }`}
         >
           <Camera className="h-4 w-4" aria-hidden="true" />
@@ -372,10 +376,10 @@ export function AskForm() {
             return (
               <label
                 key={option}
-                className={`flex min-h-[58px] cursor-pointer items-start gap-3 rounded-2xl border p-3.5 shadow-[var(--shadow-card)] transition-all ${
+                className={`flex min-h-[56px] cursor-pointer items-start gap-3 rounded-lg border p-3.5 transition-colors ${
                   selected
-                    ? 'border-brand-500 bg-brand-50/75 ring-1 ring-brand-500'
-                    : 'border-border-subtle bg-surface hover:border-brand-200'
+                    ? 'border-ink bg-canvas ring-1 ring-ink'
+                    : 'border-border-subtle bg-surface hover:border-border-strong'
                 }`}
               >
                 <input
@@ -389,9 +393,7 @@ export function AskForm() {
                 <span
                   aria-hidden="true"
                   className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
-                    selected
-                      ? 'border-brand-600 bg-brand-600 text-white'
-                      : 'border-slate-300 bg-surface'
+                    selected ? 'border-ink bg-ink text-white' : 'border-border-strong bg-surface'
                   }`}
                 >
                   {selected ? <Check className="h-3 w-3" strokeWidth={3} /> : null}
@@ -437,7 +439,7 @@ export function AskForm() {
       <button
         type="submit"
         disabled={submitStatus === 'submitting'}
-        className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-brand-600 px-6 text-sm font-bold text-white shadow-sm transition-colors hover:bg-brand-700 disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 sm:text-base"
+        className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-lg bg-ink px-6 text-sm font-semibold text-white transition-colors hover:bg-brand-700 disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 sm:text-base"
       >
         {submitStatus === 'submitting' ? (
           <>
@@ -446,8 +448,8 @@ export function AskForm() {
           </>
         ) : (
           <>
-            <Sparkles className="h-5 w-5 shrink-0" aria-hidden="true" />
             段階的『なぜ』カードを作る
+            <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
           </>
         )}
       </button>

@@ -87,7 +87,7 @@ export function TwinChallengeCard({
 
   if (!twin) {
     return (
-      <div className="mt-4 rounded-2xl border border-emerald-200 bg-insight-50/70 p-4">
+      <div className="mt-4 rounded-xl border border-border-subtle border-t-2 border-t-insight-600 bg-insight-50/40 p-4">
         <div className="flex items-center gap-1.5 text-sm font-bold text-insight-700">
           <Target className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>仕上げに、もう1問チャレンジする？</span>
@@ -104,7 +104,7 @@ export function TwinChallengeCard({
           type="button"
           disabled={loadingCreate}
           onClick={() => void handleStartTwin()}
-          className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-insight-600 px-4 text-sm font-bold text-white transition-colors hover:bg-insight-700 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-insight-600 focus-visible:ring-offset-2"
+          className="mt-3 inline-flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-lg bg-insight-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-insight-700 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-insight-600 focus-visible:ring-offset-2"
         >
           {loadingCreate ? (
             <>
@@ -124,10 +124,10 @@ export function TwinChallengeCard({
 
   return (
     <div
-      className={`whyly-card-enter mt-4 space-y-3 rounded-2xl border p-4 shadow-[var(--shadow-card)] transition-colors ${
+      className={`whyly-card-enter mt-4 space-y-3 rounded-xl border p-4 transition-colors ${
         twin.selfCheck === 'solved'
-          ? 'border-emerald-300 bg-gradient-to-br from-insight-50/60 to-surface'
-          : 'border-emerald-200 bg-surface'
+          ? 'border-insight-600/50 bg-insight-50/45'
+          : 'border-border-subtle bg-surface'
       }`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -207,7 +207,7 @@ export function TwinChallengeCard({
                 className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-empathy-600 ${
                   twin.selfCheck === 'retry'
                     ? 'border-empathy-600 bg-empathy-600 text-white'
-                    : 'border-violet-200 bg-surface text-empathy-700 hover:bg-empathy-50'
+                    : 'border-border-strong bg-surface text-empathy-700 hover:bg-empathy-50'
                 }`}
               >
                 <RefreshCw className="h-4 w-4 shrink-0" aria-hidden="true" />

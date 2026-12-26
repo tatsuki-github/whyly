@@ -106,15 +106,17 @@ export function HistoryView({
   return (
     <div className="space-y-6">
       {trends.length > 0 ? (
-        <section className="rounded-2xl border border-violet-200 bg-empathy-50/60 p-5">
+        <section className="border-t border-b border-border-subtle py-5">
           <div className="flex items-center gap-2 text-empathy-700">
-            <BookOpen className="h-5 w-5" aria-hidden="true" />
-            <h2 className="text-base font-bold">よくさかのぼった土台単元 TOP3</h2>
+            <BookOpen className="h-4 w-4" aria-hidden="true" />
+            <h2 className="font-editorial text-[17px] font-bold text-ink">
+              よくさかのぼった土台単元 TOP3
+            </h2>
           </div>
           <p className="mt-1 text-xs text-ink-secondary">
-            カードをタップすると、その場で「30秒おさらい」を開けるよ。
+            カードをタップすると、その場で「30秒おさらい」を開けます。
           </p>
-          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+          <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-3">
             {trends.map((trend, idx) => {
               const subject = getSubjectMeta(trend.subjectId);
               return (
@@ -123,24 +125,24 @@ export function HistoryView({
                   type="button"
                   onClick={() => setOpenTrendUnitId(trend.unitId)}
                   aria-label={`${trend.unitTitle}の30秒おさらいを開く`}
-                  className="flex h-full w-full flex-col rounded-xl border border-violet-100 bg-surface p-3.5 text-left transition-all hover:border-empathy-600/40 hover:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                  className="flex h-full w-full flex-col rounded-lg border border-border-subtle bg-surface p-3.5 text-left transition-colors hover:border-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                 >
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="shrink-0 whitespace-nowrap text-[11px] font-bold text-empathy-700">
-                      #{idx + 1} ・ {formatGradeLabel(trend.gradeLevel)}
+                    <span className="shrink-0 whitespace-nowrap font-editorial text-[11px] font-bold tabular-nums text-ink-muted">
+                      0{idx + 1} · {formatGradeLabel(trend.gradeLevel)}
                     </span>
                     <span
-                      className={`shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-bold ${subject.badgeClassName}`}
+                      className={`shrink-0 whitespace-nowrap rounded px-1.5 py-0.5 text-[10px] font-semibold ${subject.badgeClassName}`}
                     >
                       {subject.shortName}
                     </span>
                   </div>
                   <p className="mt-1.5 flex-1 text-sm font-bold text-ink">{trend.unitTitle}</p>
-                  <div className="mt-2.5 flex items-center justify-between gap-2 text-xs">
-                    <span className="text-ink-muted">
+                  <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-border-subtle pt-2 text-[11px]">
+                    <span className="tabular-nums text-ink-muted">
                       出現 {trend.count}回 / 解決 {trend.resolvedCount}回
                     </span>
-                    <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap font-bold text-empathy-700">
+                    <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap font-semibold text-brand-700">
                       30秒おさらい
                       <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </span>
@@ -234,7 +236,7 @@ export function HistoryView({
                 <Link
                   key={item.id}
                   href={`/sessions/${item.id}`}
-                  className="block rounded-2xl border border-border-subtle bg-surface p-4 shadow-[var(--shadow-card)] transition-all hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-[var(--shadow-card-hover)] motion-reduce:hover:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                  className="block rounded-xl border border-border-subtle bg-surface p-4 shadow-[var(--shadow-card)] transition-colors hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex min-w-0 flex-wrap items-center gap-1.5">

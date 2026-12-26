@@ -575,64 +575,55 @@ export function SampleProblemGrid({
           const diagramBadge = DIAGRAM_BADGE_MAP[sample.id] ?? '図解つき';
           const subjectMeta = getSubjectMeta(sample.subjectId);
           const progressStatus = progressBySampleId?.[sample.id];
-          const aspectDotClass = sample.mextAspect === 'knowledge' ? 'bg-sky-500' : 'bg-violet-500';
           return (
             <article
               key={sample.id}
-              className="group relative flex h-full flex-col rounded-2xl border border-border-subtle bg-surface p-4 shadow-[var(--shadow-card)] transition-all hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-[var(--shadow-card-hover)] motion-reduce:hover:translate-y-0"
+              className="flex h-full flex-col rounded-xl border border-border-subtle bg-surface p-4 shadow-[var(--shadow-card)] transition-colors hover:border-border-strong sm:p-[18px]"
             >
-              {/* Top metadata row: subject/grade left, mastery badge right */}
+              {/* Calm metadata line */}
               <div className="flex items-center justify-between gap-2">
                 <span
-                  className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-bold ${subjectMeta.badgeClassName}`}
+                  className={`inline-flex shrink-0 items-center whitespace-nowrap rounded px-2 py-0.5 text-[11px] font-semibold ${subjectMeta.badgeClassName}`}
                 >
                   {subjectMeta.shortName}・{formatGradeLabel(sample.gradeLevel)}
                 </span>
                 {progressStatus === 'needs_review' ? (
-                  <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 ring-1 ring-rose-200/70">
+                  <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded bg-vermilion-50 px-2 py-0.5 text-[11px] font-semibold text-vermilion-700">
                     <RotateCcw className="h-3 w-3" aria-hidden="true" />
                     要復習
                   </span>
                 ) : progressStatus === 'completed' ? (
-                  <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200/70">
+                  <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded bg-insight-50 px-2 py-0.5 text-[11px] font-semibold text-insight-700">
                     <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                     クリア済
                   </span>
                 ) : progressStatus === 'in_progress' ? (
-                  <span className="shrink-0 whitespace-nowrap rounded-full bg-hint-50 px-2.5 py-0.5 text-[11px] font-bold text-hint-700 ring-1 ring-amber-200/70">
+                  <span className="shrink-0 whitespace-nowrap rounded bg-hint-50 px-2 py-0.5 text-[11px] font-semibold text-hint-700">
                     学習中
                   </span>
                 ) : (
-                  <span className="shrink-0 whitespace-nowrap text-[11px] font-medium text-ink-muted">
+                  <span className="shrink-0 whitespace-nowrap text-[11px] text-ink-muted">
                     {diagramBadge}
                   </span>
                 )}
               </div>
 
               {/* Dominant title + quiet unit subtitle */}
-              <h3 className="mt-2.5 text-[15px] font-extrabold leading-snug tracking-tight text-ink">
+              <h3 className="mt-3 text-[15px] font-bold leading-snug tracking-tight text-ink">
                 {sample.title}
               </h3>
-              <p className="mt-0.5 truncate text-[11px] font-medium text-ink-muted">
-                {sample.unitTitle}
-              </p>
+              <p className="mt-0.5 truncate text-[11px] text-ink-muted">{sample.unitTitle}</p>
 
-              {/* Calm notebook excerpt */}
-              <p className="mt-2.5 line-clamp-2 flex-1 whitespace-pre-line rounded-xl border-l-2 border-brand-200 bg-canvas px-3 py-2 text-xs leading-relaxed text-ink-secondary">
+              {/* Flat ruled-note excerpt */}
+              <p className="mt-3 line-clamp-2 flex-1 whitespace-pre-line border-l-2 border-border-strong bg-canvas/75 px-3 py-2 text-xs leading-relaxed text-ink-secondary">
                 <MathInlineText text={sample.problemText} />
               </p>
 
-              {/* Aligned footer */}
-              <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-border-subtle/60 pt-2.5">
+              {/* Clean hairline footer */}
+              <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-border-subtle pt-3">
                 <div className="min-w-0">
-                  <span className="inline-flex max-w-full items-center gap-1.5 text-[11px] font-semibold text-ink-secondary">
-                    <span
-                      aria-hidden="true"
-                      className={`h-1.5 w-1.5 shrink-0 rounded-full ${aspectDotClass}`}
-                    />
-                    <span className="truncate">
-                      {ASPECT_LABELS[sample.mextAspect]}・{DIFFICULTY_LABELS[sample.difficulty]}
-                    </span>
+                  <span className="block truncate text-[11px] font-medium text-ink-secondary">
+                    {ASPECT_LABELS[sample.mextAspect]}・{DIFFICULTY_LABELS[sample.difficulty]}
                   </span>
                   <span className="block truncate text-[10px] text-ink-muted">
                     {STUCK_TYPE_LABELS[sample.defaultStuckType].label}
@@ -642,12 +633,12 @@ export function SampleProblemGrid({
                   type="button"
                   disabled={loadingId !== null}
                   onClick={() => void handleStartSample(sample)}
-                  className={`inline-flex min-h-[42px] shrink-0 items-center gap-1 whitespace-nowrap rounded-xl px-4 text-xs font-bold shadow-xs transition-all disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 ${
+                  className={`inline-flex min-h-[38px] shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-3.5 text-xs font-semibold transition-colors disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-1 ${
                     progressStatus === 'needs_review'
-                      ? 'bg-rose-600 text-white hover:bg-rose-700'
+                      ? 'bg-vermilion-600 text-white hover:bg-vermilion-700'
                       : progressStatus === 'completed'
-                        ? 'border border-border-subtle bg-surface text-ink hover:border-brand-300 hover:bg-brand-50/40'
-                        : 'bg-brand-600 text-white hover:bg-brand-700'
+                        ? 'border border-border-strong bg-surface text-ink hover:bg-surface-muted'
+                        : 'bg-ink text-white hover:bg-brand-700'
                   }`}
                 >
                   {isLoading ? (

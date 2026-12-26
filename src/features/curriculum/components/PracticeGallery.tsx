@@ -29,7 +29,6 @@ import {
 import type { SampleProblemRecord } from '@/features/curriculum/repositories/unit-repository';
 import {
   ArrowUp,
-  CheckCircle2,
   ChevronDown,
   Compass,
   RotateCcw,
@@ -76,8 +75,6 @@ export function PracticeGallery({
   const [liveProgress, setLiveProgress] =
     useState<Readonly<Record<string, SampleProgressStatus>>>(progressBySampleId);
 
-  // Sync URL filters and refresh read-only mastery badges on mount/popstate/pageshow so
-  // browser back from a session always reflects the latest 学習中/要復習/クリア済 state.
   useEffect(() => {
     const controller = new AbortController();
 
@@ -132,7 +129,6 @@ export function PracticeGallery({
     };
   }, []);
 
-  // Derived values (never stored in useState)
   const currentFilters: PracticeFilterState = {
     subject,
     grade,
@@ -196,26 +192,23 @@ export function PracticeGallery({
   }
 
   return (
-    <div className="space-y-4">
-      {/* Overall mastery progress */}
-      <div className="rounded-2xl border border-brand-200/70 bg-gradient-to-r from-brand-50/80 to-surface p-4 shadow-[var(--shadow-card)]">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
-          <span className="inline-flex items-center gap-1.5 text-brand-700">
-            <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-            中学5教科コンプリート状況
-          </span>
-          <div className="flex flex-wrap items-center gap-2">
+    <div className="space-y-6">
+      {/* Quiet ruled progress meter directly on paper canvas */}
+      <div className="border-y border-border-subtle py-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="font-semibold text-ink-secondary">進捗</span>
+          <div className="flex flex-wrap items-center gap-3">
             {needsReviewCount > 0 ? (
               <button
                 type="button"
                 onClick={handleShowNeedsReview}
-                className="inline-flex min-h-[30px] shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-rose-200 bg-rose-50 px-2.5 text-[11px] font-bold text-rose-700 transition-colors hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                className="inline-flex min-h-[28px] shrink-0 items-center gap-1 whitespace-nowrap rounded bg-vermilion-50 px-2.5 text-[11px] font-semibold text-vermilion-700 transition-colors hover:bg-vermilion-600 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vermilion-600"
               >
                 <RotateCcw className="h-3 w-3" aria-hidden="true" />
                 要復習 {needsReviewCount}問
               </button>
             ) : null}
-            <span className="tabular-nums text-ink">
+            <span className="tabular-nums font-semibold text-ink">
               クリア済 {completedCount} / {items.length} 問（{unitCount}単元・{completionPct}%）
             </span>
           </div>
@@ -224,12 +217,12 @@ export function PracticeGallery({
           value={completionPct}
           max={100}
           aria-label="5教科ライブラリの進捗率"
-          className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-surface-muted accent-brand-600 [&::-webkit-progress-bar]:rounded-full [&::-webkit-progress-bar]:bg-surface-muted [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-brand-600 [&::-webkit-progress-value]:transition-all [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-brand-600"
+          className="mt-2 h-1 w-full overflow-hidden rounded-full bg-border-subtle accent-ink [&::-webkit-progress-bar]:rounded-full [&::-webkit-progress-bar]:bg-border-subtle [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-ink [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-ink"
         />
       </div>
 
-      {/* Filters & Search — streamlined primary row + collapsible advanced panel */}
-      <div className="space-y-3 rounded-2xl border border-border-subtle bg-surface p-3.5 shadow-[var(--shadow-card)] sm:p-4">
+      {/* Crisp flat filter surface */}
+      <div className="space-y-3 rounded-xl border border-border-subtle bg-surface p-3.5 sm:p-4">
         <form onSubmit={(e) => e.preventDefault()} className="relative">
           <label htmlFor="library-search" className="sr-only">
             単元名やキーワードで検索
@@ -244,26 +237,26 @@ export function PracticeGallery({
             value={query}
             onChange={(e) => applyFilters({ query: e.target.value })}
             placeholder="単元名・キーワード検索（例：一次関数・明治）"
-            className="min-h-[44px] w-full rounded-xl border border-border-subtle bg-canvas pl-10 pr-10 text-xs text-ink placeholder:text-ink-muted focus:border-brand-500 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand-100 sm:text-sm"
+            className="min-h-[42px] w-full rounded-lg border border-border-subtle bg-canvas pl-10 pr-10 text-xs text-ink placeholder:text-ink-muted focus:border-ink focus:bg-surface focus:outline-none focus:ring-1 focus:ring-ink sm:text-sm"
           />
           {query.length > 0 ? (
             <button
               type="button"
               onClick={() => applyFilters({ query: '' })}
               aria-label="検索キーワードをクリア"
-              className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+              className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded text-ink-muted hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
           ) : null}
         </form>
 
-        {/* Subject pills: crisp single scrollable row with fade cue on narrow mobile, wrapped on tablet+ */}
-        <div className="relative">
+        {/* Subject underline tabs with fade cue on narrow mobile */}
+        <div className="relative border-b border-border-subtle">
           <div
             role="tablist"
             aria-label="教科で絞り込み"
-            className="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5 pr-6 sm:flex-wrap sm:overflow-visible sm:pr-0"
+            className="no-scrollbar flex gap-4 overflow-x-auto pr-7 sm:flex-wrap sm:gap-5 sm:overflow-visible sm:pr-0"
           >
             {SUBJECT_FILTER_OPTIONS.map((opt) => {
               const selected = subject === opt.value;
@@ -274,18 +267,20 @@ export function PracticeGallery({
                   role="tab"
                   aria-selected={selected}
                   onClick={() => handleSelectSubject(opt.value)}
-                  className={`min-h-[38px] shrink-0 whitespace-nowrap rounded-full border px-3 text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
-                    selected
-                      ? 'border-brand-600 bg-brand-600 text-white shadow-xs'
-                      : 'border-border-subtle bg-canvas text-ink-secondary hover:border-brand-300 hover:text-ink'
+                  className={`relative min-h-[38px] shrink-0 whitespace-nowrap px-0.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${
+                    selected ? 'text-ink' : 'text-ink-muted hover:text-ink'
                   }`}
                 >
                   {opt.label}
-                  <span
-                    className={`ml-1 tabular-nums text-[11px] font-medium ${selected ? 'text-brand-100' : 'text-ink-muted'}`}
-                  >
+                  <span className="ml-1 tabular-nums text-[11px] font-normal text-ink-muted">
                     ({subjectCounts[opt.value]})
                   </span>
+                  {selected ? (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-0 bottom-0 h-[2px] bg-ink"
+                    />
+                  ) : null}
                 </button>
               );
             })}
@@ -296,11 +291,11 @@ export function PracticeGallery({
           />
         </div>
 
-        {/* Grade segmented control (uniform 2-line mobile, 1-line tablet+) */}
+        {/* Grade segmented bar */}
         <div
           role="tablist"
           aria-label="学年で絞り込み"
-          className="grid grid-cols-4 gap-1 rounded-xl bg-surface-muted p-1"
+          className="grid grid-cols-4 gap-1 rounded-lg bg-surface-muted p-1"
         >
           {GRADE_FILTER_OPTIONS.map((opt) => {
             const selected = grade === opt.value;
@@ -311,14 +306,14 @@ export function PracticeGallery({
                 role="tab"
                 aria-selected={selected}
                 onClick={() => applyFilters({ grade: opt.value })}
-                className={`flex min-h-[44px] flex-col items-center justify-center rounded-lg px-1 py-1 text-xs font-bold leading-tight transition-all sm:min-h-[40px] sm:flex-row sm:gap-1 sm:px-2 sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
+                className={`flex min-h-[42px] flex-col items-center justify-center rounded-md px-1 py-1 text-xs font-semibold leading-tight transition-colors sm:min-h-[38px] sm:flex-row sm:gap-1 sm:px-2 sm:text-[13px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${
                   selected
-                    ? 'bg-surface text-brand-700 shadow-xs'
+                    ? 'bg-surface text-ink shadow-[var(--shadow-card)]'
                     : 'text-ink-secondary hover:text-ink'
                 }`}
               >
                 <span className="whitespace-nowrap">{opt.label}</span>
-                <span className="tabular-nums text-[10px] font-medium text-ink-muted sm:text-[11px]">
+                <span className="tabular-nums text-[10px] font-normal text-ink-muted sm:text-[11px]">
                   ({gradeCounts[opt.value]})
                 </span>
               </button>
@@ -326,19 +321,19 @@ export function PracticeGallery({
           })}
         </div>
 
-        {/* Collapsible advanced filters toggle + active summary pills */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border-subtle/70 pt-2.5">
+        {/* Collapsible advanced filters */}
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
           <button
             type="button"
             aria-expanded={showAdvanced}
             aria-controls="library-advanced-filters"
             onClick={() => setShowAdvanced((prev) => !prev)}
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-2 text-xs font-bold text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+            className="inline-flex min-h-[34px] items-center gap-1.5 rounded-md px-1 text-xs font-semibold text-ink-secondary transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
           >
-            <SlidersHorizontal className="h-3.5 w-3.5 text-brand-600" aria-hidden="true" />
+            <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
             詳細絞り込み（分野・観点・進捗）
             {advancedActiveCount > 0 ? (
-              <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-brand-600 px-1.5 text-[10px] font-bold tabular-nums text-white">
+              <span className="inline-flex h-4 min-w-[16px] items-center justify-center rounded bg-ink px-1 text-[10px] font-semibold tabular-nums text-white">
                 {advancedActiveCount}
               </span>
             ) : null}
@@ -348,14 +343,13 @@ export function PracticeGallery({
             />
           </button>
 
-          {/* Removable chips when advanced filters are active while collapsed */}
           {!showAdvanced && advancedActiveCount > 0 ? (
             <div className="flex flex-wrap items-center gap-1.5">
               {category !== 'all' ? (
                 <button
                   type="button"
                   onClick={() => applyFilters({ category: 'all' })}
-                  className="inline-flex min-h-[28px] items-center gap-1 rounded-full bg-brand-50 px-2.5 text-[11px] font-bold text-brand-700"
+                  className="inline-flex min-h-[26px] items-center gap-1 rounded bg-surface-muted px-2 text-[11px] font-semibold text-ink"
                 >
                   {category}
                   <X className="h-3 w-3" aria-hidden="true" />
@@ -365,7 +359,7 @@ export function PracticeGallery({
                 <button
                   type="button"
                   onClick={() => applyFilters({ aspect: 'all' })}
-                  className="inline-flex min-h-[28px] items-center gap-1 rounded-full bg-violet-50 px-2.5 text-[11px] font-bold text-violet-800"
+                  className="inline-flex min-h-[26px] items-center gap-1 rounded bg-brand-50 px-2 text-[11px] font-semibold text-brand-700"
                 >
                   {ASPECT_LABELS[aspect]}
                   <X className="h-3 w-3" aria-hidden="true" />
@@ -375,7 +369,7 @@ export function PracticeGallery({
                 <button
                   type="button"
                   onClick={() => applyFilters({ progressFilter: 'all' })}
-                  className="inline-flex min-h-[28px] items-center gap-1 rounded-full bg-rose-50 px-2.5 text-[11px] font-bold text-rose-700"
+                  className="inline-flex min-h-[26px] items-center gap-1 rounded bg-vermilion-50 px-2 text-[11px] font-semibold text-vermilion-700"
                 >
                   {progressFilter === 'needs_review' ? '要復習' : 'クリア済'}
                   <X className="h-3 w-3" aria-hidden="true" />
@@ -386,8 +380,10 @@ export function PracticeGallery({
         </div>
 
         {showAdvanced ? (
-          <div id="library-advanced-filters" className="whyly-card-enter space-y-2.5 pt-1">
-            {/* Category chips */}
+          <div
+            id="library-advanced-filters"
+            className="whyly-card-enter space-y-2.5 border-t border-border-subtle pt-3"
+          >
             <fieldset className="flex flex-wrap items-center gap-1.5">
               <legend className="sr-only">分野で絞り込み</legend>
               {categoryOptions.map((cat) => {
@@ -398,10 +394,10 @@ export function PracticeGallery({
                     type="button"
                     aria-pressed={active}
                     onClick={() => applyFilters({ category: cat })}
-                    className={`min-h-[34px] shrink-0 whitespace-nowrap rounded-full border px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
+                    className={`min-h-[32px] shrink-0 whitespace-nowrap rounded-md border px-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${
                       active
-                        ? 'border-brand-500 bg-brand-50 text-brand-700'
-                        : 'border-border-subtle bg-surface text-ink-secondary hover:border-brand-200 hover:text-ink'
+                        ? 'border-ink bg-ink text-white'
+                        : 'border-border-subtle bg-canvas text-ink-secondary hover:border-border-strong hover:text-ink'
                     }`}
                   >
                     {cat === 'all' ? '全分野' : cat}
@@ -410,31 +406,26 @@ export function PracticeGallery({
               })}
             </fieldset>
 
-            {/* MEXT aspect chips (観点) */}
-            <fieldset className="flex flex-wrap items-center gap-1.5 border-t border-border-subtle/60 pt-2.5">
+            <fieldset className="flex flex-wrap items-center gap-1.5 border-t border-border-subtle/70 pt-2.5">
               <legend className="sr-only">観点で絞り込み</legend>
               {ASPECT_FILTER_OPTIONS.map((opt) => {
                 const active = aspect === opt.value;
-                const activeClass =
-                  opt.value === 'knowledge'
-                    ? 'border-sky-600 bg-sky-50 text-sky-800'
-                    : opt.value === 'thinking'
-                      ? 'border-violet-600 bg-violet-50 text-violet-800'
-                      : 'border-brand-500 bg-brand-50 text-brand-700';
                 return (
                   <button
                     key={opt.value}
                     type="button"
                     aria-pressed={active}
                     onClick={() => applyFilters({ aspect: opt.value })}
-                    className={`min-h-[34px] shrink-0 whitespace-nowrap rounded-full border px-3 text-[11px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
+                    className={`min-h-[32px] shrink-0 whitespace-nowrap rounded-md border px-2.5 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${
                       active
-                        ? activeClass
-                        : 'border-border-subtle bg-canvas text-ink-secondary hover:border-brand-300 hover:text-ink'
+                        ? 'border-brand-600 bg-brand-600 text-white'
+                        : 'border-border-subtle bg-canvas text-ink-secondary hover:border-border-strong hover:text-ink'
                     }`}
                   >
                     {opt.label}
-                    <span className="ml-1 tabular-nums font-medium text-ink-muted">
+                    <span
+                      className={`ml-1 tabular-nums font-normal ${active ? 'text-brand-100' : 'text-ink-muted'}`}
+                    >
                       ({aspectCounts[opt.value]})
                     </span>
                   </button>
@@ -442,26 +433,24 @@ export function PracticeGallery({
               })}
             </fieldset>
 
-            {/* Progress status chips */}
-            <fieldset className="flex flex-wrap items-center gap-1.5 border-t border-border-subtle/60 pt-2.5">
+            <fieldset className="flex flex-wrap items-center gap-1.5 border-t border-border-subtle/70 pt-2.5">
               <legend className="sr-only">学習状況で絞り込み</legend>
               {PROGRESS_FILTER_OPTIONS.map((opt) => {
                 const active = progressFilter === opt.value;
                 const isReview = opt.value === 'needs_review';
                 const activeClass = isReview
-                  ? 'border-rose-500 bg-rose-50 text-rose-700'
-                  : 'border-emerald-600 bg-emerald-50 text-emerald-700';
-                const idleClass = isReview
-                  ? 'border-border-subtle bg-canvas text-ink-muted hover:border-rose-300 hover:text-rose-700'
-                  : 'border-border-subtle bg-canvas text-ink-muted hover:border-emerald-300 hover:text-ink';
+                  ? 'border-vermilion-600 bg-vermilion-600 text-white'
+                  : 'border-insight-600 bg-insight-600 text-white';
                 return (
                   <button
                     key={opt.value}
                     type="button"
                     aria-pressed={active}
                     onClick={() => applyFilters({ progressFilter: opt.value })}
-                    className={`min-h-[34px] shrink-0 whitespace-nowrap rounded-full border px-3 text-[11px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
-                      active ? activeClass : idleClass
+                    className={`min-h-[32px] shrink-0 whitespace-nowrap rounded-md border px-2.5 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${
+                      active
+                        ? activeClass
+                        : 'border-border-subtle bg-canvas text-ink-secondary hover:border-border-strong hover:text-ink'
                     }`}
                   >
                     {opt.label}
@@ -483,7 +472,7 @@ export function PracticeGallery({
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex min-h-[32px] items-center gap-1 rounded-lg px-2 font-semibold text-brand-700 hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+            className="inline-flex min-h-[32px] items-center gap-1 rounded px-2 font-semibold text-brand-700 hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             絞り込みをリセット
@@ -492,18 +481,22 @@ export function PracticeGallery({
       </div>
 
       {filtered.length === 0 ? (
-        <output className="block rounded-2xl border border-dashed border-border-subtle bg-surface p-8 text-center shadow-[var(--shadow-card)]">
-          <Compass className="mx-auto h-9 w-9 text-brand-500" aria-hidden="true" />
+        <output className="block rounded-xl border border-dashed border-border-strong bg-surface p-8 text-center">
+          <Compass
+            className="mx-auto h-8 w-8 text-ink-muted"
+            strokeWidth={1.6}
+            aria-hidden="true"
+          />
           <p className="mt-3 text-sm font-bold text-ink">
             条件に一致する問題が見つかりませんでした
           </p>
           <p className="mt-1 text-xs text-ink-secondary">
-            検索キーワードや絞り込みをリセットするか、「質問する」から自由に入力してね。
+            検索キーワードや絞り込みをリセットするか、「質問する」から自由に入力できます。
           </p>
           <button
             type="button"
             onClick={handleReset}
-            className="mt-4 inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-brand-600 px-5 text-xs font-bold text-white hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+            className="mt-4 inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-ink px-5 text-xs font-semibold text-white hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             絞り込みをリセット
@@ -516,7 +509,7 @@ export function PracticeGallery({
             <button
               type="button"
               onClick={() => setVisibleLimit((prev) => prev + LOAD_MORE_STEP)}
-              className="flex min-h-[46px] w-full items-center justify-center rounded-xl border border-brand-200 bg-surface px-4 text-sm font-bold text-brand-700 shadow-xs transition-colors hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+              className="flex min-h-[44px] w-full items-center justify-center rounded-lg border border-border-strong bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:border-ink hover:bg-surface-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
             >
               さらに {Math.min(remainingCount, LOAD_MORE_STEP)} 問を表示（残り {remainingCount} 問）
             </button>
@@ -529,9 +522,9 @@ export function PracticeGallery({
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           aria-label="ページの先頭へ戻る"
-          className="fixed bottom-20 right-4 z-20 inline-flex h-11 w-11 items-center justify-center rounded-full border border-border-subtle bg-surface/95 text-brand-700 shadow-[var(--shadow-float)] backdrop-blur-md transition-all hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 sm:bottom-6 sm:right-6"
+          className="fixed bottom-20 right-4 z-20 inline-flex h-10 w-10 items-center justify-center rounded-full border border-border-strong bg-surface text-ink shadow-[var(--shadow-float)] transition-colors hover:bg-ink hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 sm:bottom-6 sm:right-6"
         >
-          <ArrowUp className="h-5 w-5" aria-hidden="true" />
+          <ArrowUp className="h-4 w-4" aria-hidden="true" />
         </button>
       ) : null}
     </div>
