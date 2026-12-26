@@ -1,9 +1,14 @@
 import { SUBJECT_IDS, SUBJECT_META, type SubjectId } from '@/features/curriculum/domain/subjects';
-import type { SampleProblemRecord } from '@/features/curriculum/repositories/unit-repository';
+import type {
+  MextAspect,
+  ProblemDifficulty,
+  SampleProblemRecord,
+} from '@/features/curriculum/repositories/unit-repository';
 
 export type SubjectFilter = 'all' | SubjectId;
 export type GradeFilter = 'all' | 7 | 8 | 9;
 export type DomainCategoryFilter = string;
+export type AspectFilter = 'all' | MextAspect;
 export type SampleProgressStatus = 'needs_review' | 'in_progress' | 'completed';
 export type ProgressFilter = 'all' | 'unstarted' | SampleProgressStatus;
 
@@ -11,6 +16,7 @@ export interface PracticeFilterState {
   readonly subject: SubjectFilter;
   readonly grade: GradeFilter;
   readonly category: DomainCategoryFilter;
+  readonly aspect: AspectFilter;
   readonly progressFilter: ProgressFilter;
   readonly query: string;
 }
@@ -19,9 +25,30 @@ export const DEFAULT_PRACTICE_FILTERS: PracticeFilterState = {
   subject: 'all',
   grade: 'all',
   category: 'all',
+  aspect: 'all',
   progressFilter: 'all',
   query: '',
 };
+
+export const ASPECT_LABELS: Readonly<Record<MextAspect, string>> = {
+  knowledge: '知識・技能',
+  thinking: '思考・判断・表現',
+};
+
+export const DIFFICULTY_LABELS: Readonly<Record<ProblemDifficulty, string>> = {
+  1: '基本',
+  2: '標準',
+  3: '応用',
+};
+
+export const ASPECT_FILTER_OPTIONS: readonly {
+  readonly value: AspectFilter;
+  readonly label: string;
+}[] = [
+  { value: 'all', label: '全観点' },
+  { value: 'knowledge', label: '知識・技能' },
+  { value: 'thinking', label: '思考・判断・表現' },
+];
 
 const ALL_DOMAIN_CATEGORIES: ReadonlySet<string> = new Set(
   SUBJECT_IDS.flatMap((id) => SUBJECT_META[id].domainCategories),
@@ -94,6 +121,10 @@ export function parsePracticeSearchParams(
   const category: DomainCategoryFilter =
     rawCategory && allowedCategories.has(rawCategory) ? rawCategory : 'all';
 
+  const rawAspect = firstParam(params.aspect);
+  const aspect: AspectFilter =
+    rawAspect === 'knowledge' || rawAspect === 'thinking' ? rawAspect : 'all';
+
   const rawStatus = firstParam(params.status);
   const progressFilter: ProgressFilter =
     rawStatus === 'review' || rawStatus === 'needs_review'
@@ -104,7 +135,7 @@ export function parsePracticeSearchParams(
 
   const query = (firstParam(params.q) ?? '').trim().slice(0, 100);
 
-  return { subject, grade, category, progressFilter, query };
+  return { subject, grade, category, aspect, progressFilter, query };
 }
 
 export function buildPracticeSearchParams(state: PracticeFilterState): URLSearchParams {
@@ -112,6 +143,7 @@ export function buildPracticeSearchParams(state: PracticeFilterState): URLSearch
   if (state.subject !== 'all') qs.set('subject', state.subject);
   if (state.grade !== 'all') qs.set('grade', String(state.grade));
   if (state.category !== 'all') qs.set('category', state.category);
+  if (state.aspect !== 'all') qs.set('aspect', state.aspect);
   if (state.progressFilter !== 'all') {
     qs.set('status', state.progressFilter === 'needs_review' ? 'review' : state.progressFilter);
   }
@@ -142,6 +174,7 @@ export function filterPracticeProblems(
   query = '',
   progressFilter: ProgressFilter = 'all',
   progressBySampleId: Readonly<Record<string, SampleProgressStatus>> = {},
+  aspectFilter: AspectFilter = 'all',
 ): readonly SampleProblemRecord[] {
   const normalizedQuery = query.trim().toLowerCase();
 
@@ -149,6 +182,7 @@ export function filterPracticeProblems(
     if (subject !== 'all' && item.subjectId !== subject) return false;
     if (grade !== 'all' && item.gradeLevel !== grade) return false;
     if (category !== 'all' && item.domainCategory !== category) return false;
+    if (aspectFilter !== 'all' && item.mextAspect !== aspectFilter) return false;
 
     if (progressFilter !== 'all') {
       const status = progressBySampleId[item.id];
@@ -197,6 +231,22 @@ export function countByGrade(
     else if (item.gradeLevel === 9) g9 += 1;
   }
   return { all: items.length, 7: g7, 8: g8, 9: g9 };
+}
+
+export function countByAspect(
+  items: readonly SampleProblemRecord[],
+): Readonly<Record<AspectFilter, number>> {
+  let knowledge = 0;
+  let thinking = 0;
+  for (const item of items) {
+    if (item.mextAspect === 'knowledge') knowledge += 1;
+    else thinking += 1;
+  }
+  return { all: items.length, knowledge, thinking };
+}
+
+export function countUniqueUnits(items: readonly SampleProblemRecord[]): number {
+  return new Set(items.map((item) => item.unitId)).size;
 }
 
 export function countCompletedSamples(

@@ -2,6 +2,9 @@ import { BATCH2_MATH_ENGLISH_SEED } from '@/features/curriculum/data/library/bat
 import { BATCH2_SCI_SOC_JPN_SEED } from '@/features/curriculum/data/library/batch2-science-social-japanese.seed';
 import { ENGLISH_LIBRARY_EXTRA_SEED } from '@/features/curriculum/data/library/english-extra.seed';
 import { JAPANESE_LIBRARY_EXTRA_SEED } from '@/features/curriculum/data/library/japanese-extra.seed';
+import { MATH_ASPECTS_J1_SEED } from '@/features/curriculum/data/library/math-aspects-j1.seed';
+import { MATH_ASPECTS_J2_SEED } from '@/features/curriculum/data/library/math-aspects-j2.seed';
+import { MATH_ASPECTS_J3_SEED } from '@/features/curriculum/data/library/math-aspects-j3.seed';
 import { MATH_LIBRARY_EXTRA_SEED } from '@/features/curriculum/data/library/math-extra.seed';
 import { SCIENCE_LIBRARY_EXTRA_SEED } from '@/features/curriculum/data/library/science-extra.seed';
 import { SOCIAL_LIBRARY_EXTRA_SEED } from '@/features/curriculum/data/library/social-extra.seed';
@@ -19,6 +22,8 @@ export interface SampleProblemSeed {
   readonly problemText: string;
   readonly defaultStuckType: StuckType;
   readonly sampleAttemptText: string | null;
+  readonly mextAspect?: 'knowledge' | 'thinking';
+  readonly difficulty?: 1 | 2 | 3;
   readonly explanation: WhylyExplanation;
 }
 
@@ -320,4 +325,7 @@ export const SAMPLE_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
   ...JAPANESE_LIBRARY_EXTRA_SEED,
   ...BATCH2_MATH_ENGLISH_SEED,
   ...BATCH2_SCI_SOC_JPN_SEED,
+  ...MATH_ASPECTS_J1_SEED,
+  ...MATH_ASPECTS_J2_SEED,
+  ...MATH_ASPECTS_J3_SEED,
 ];

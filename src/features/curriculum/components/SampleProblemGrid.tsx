@@ -1,7 +1,11 @@
 'use client';
 
 import { formatGradeLabel } from '@/features/curriculum/domain/dag';
-import type { SampleProgressStatus } from '@/features/curriculum/domain/practice-filter';
+import {
+  ASPECT_LABELS,
+  DIFFICULTY_LABELS,
+  type SampleProgressStatus,
+} from '@/features/curriculum/domain/practice-filter';
 import { getSubjectMeta } from '@/features/curriculum/domain/subjects';
 import type { SampleProblemRecord } from '@/features/curriculum/repositories/unit-repository';
 import { STUCK_TYPE_LABELS } from '@/features/explanation/domain/schema';
@@ -114,6 +118,73 @@ const DIAGRAM_BADGE_MAP: Readonly<Record<string, string>> = {
   sample_jpn_j2_particles_aux: '比較表図解',
   sample_jpn_j2_conjugation_forms: 'ステップ図解',
   sample_jpn_j3_classics_works: '年表図解',
+  // Math aspect expansion (+66 problems: 33 units × [knowledge basic + thinking applied])
+  sample_j1_signed_add_sub_kb: '数直線図解',
+  sample_j1_signed_add_sub_ta: '比較表図解',
+  sample_j1_signed_mul_div_kb: 'ステップ図解',
+  sample_j1_signed_mul_div_ta: '比較表図解',
+  sample_j1_algebraic_expr_kb: 'ステップ図解',
+  sample_j1_algebraic_expr_ta: '比較表図解',
+  sample_j1_linear_eq_kb: '天秤図解',
+  sample_j1_linear_eq_ta: 'ステップ図解',
+  sample_j1_eq_word_kb: 'ステップ図解',
+  sample_j1_eq_word_ta: '比較表図解',
+  sample_j1_proportion_kb: 'ステップ図解',
+  sample_j1_proportion_ta: 'グラフ図解',
+  sample_j1_inverse_prop_kb: 'ステップ図解',
+  sample_j1_inverse_prop_ta: '比較表図解',
+  sample_j1_plane_geometry_kb: 'ステップ図解',
+  sample_j1_plane_geometry_ta: '比較表図解',
+  sample_j1_solid_geometry_kb: 'ステップ図解',
+  sample_j1_solid_geometry_ta: '比較表図解',
+  sample_j1_data_basic_kb: 'ステップ図解',
+  sample_j1_data_basic_ta: '比較表図解',
+  sample_j1_prime_factors_kb: 'ステップ図解',
+  sample_j1_prime_factors_ta: '比較表図解',
+  sample_j2_polynomial_ops_kb: 'ステップ図解',
+  sample_j2_polynomial_ops_ta: 'ステップ図解',
+  sample_j2_literal_eq_kb: '天秤図解',
+  sample_j2_literal_eq_ta: '比較表図解',
+  sample_j2_simultaneous_eq_kb: 'ステップ図解',
+  sample_j2_simultaneous_eq_ta: '比較表図解',
+  sample_j2_simultaneous_word_kb: 'ステップ図解',
+  sample_j2_simultaneous_word_ta: '比較表図解',
+  sample_j2_linear_func_kb: 'グラフ図解',
+  sample_j2_linear_func_ta: 'ステップ図解',
+  sample_j2_linear_func_eq_kb: 'ステップ図解',
+  sample_j2_linear_func_eq_ta: '比較表図解',
+  sample_j2_parallel_angles_kb: 'ステップ図解',
+  sample_j2_parallel_angles_ta: 'ステップ図解',
+  sample_j2_congruence_proof_kb: '比較表図解',
+  sample_j2_congruence_proof_ta: 'ステップ図解',
+  sample_j2_triangles_quads_kb: 'ステップ図解',
+  sample_j2_triangles_quads_ta: '比較表図解',
+  sample_j2_probability_kb: 'ステップ図解',
+  sample_j2_probability_ta: '比較表図解',
+  sample_j2_parallelogram_cond_kb: 'ステップ図解',
+  sample_j2_parallelogram_cond_ta: '比較表図解',
+  sample_j3_expand_poly_kb: 'ステップ図解',
+  sample_j3_expand_poly_ta: '比較表図解',
+  sample_j3_factorization_kb: 'ステップ図解',
+  sample_j3_factorization_ta: '比較表図解',
+  sample_j3_square_roots_kb: 'ステップ図解',
+  sample_j3_square_roots_ta: '比較表図解',
+  sample_j3_quadratic_eq_kb: 'ステップ図解',
+  sample_j3_quadratic_eq_ta: '比較表図解',
+  sample_j3_quadratic_formula_kb: 'ステップ図解',
+  sample_j3_quadratic_formula_ta: '比較表図解',
+  sample_j3_quadratic_func_kb: 'ステップ図解',
+  sample_j3_quadratic_func_ta: '比較表図解',
+  sample_j3_similarity_kb: 'ステップ図解',
+  sample_j3_similarity_ta: '比較表図解',
+  sample_j3_circle_angles_kb: 'ステップ図解',
+  sample_j3_circle_angles_ta: '比較表図解',
+  sample_j3_pythagorean_kb: 'ステップ図解',
+  sample_j3_pythagorean_ta: '比較表図解',
+  sample_j3_pythagorean_space_kb: 'ステップ図解',
+  sample_j3_pythagorean_space_ta: '比較表図解',
+  sample_j3_sampling_kb: 'ステップ図解',
+  sample_j3_sampling_ta: '比較表図解',
 };
 
 export function SampleProblemGrid({
@@ -187,6 +258,15 @@ export function SampleProblemGrid({
                 </span>
                 <span className="shrink-0 whitespace-nowrap rounded-full bg-insight-50 px-2 py-0.5 text-xs font-medium text-insight-700">
                   {diagramBadge}
+                </span>
+                <span
+                  className={`shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                    sample.mextAspect === 'knowledge'
+                      ? 'bg-sky-50 text-sky-800'
+                      : 'bg-violet-50 text-violet-800'
+                  }`}
+                >
+                  {ASPECT_LABELS[sample.mextAspect]}・{DIFFICULTY_LABELS[sample.difficulty]}
                 </span>
                 {progressStatus === 'needs_review' ? (
                   <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-bold text-rose-700">

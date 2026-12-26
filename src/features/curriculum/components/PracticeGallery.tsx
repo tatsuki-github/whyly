@@ -2,6 +2,8 @@
 
 import { SampleProblemGrid } from '@/features/curriculum/components/SampleProblemGrid';
 import {
+  ASPECT_FILTER_OPTIONS,
+  type AspectFilter,
   DEFAULT_PRACTICE_FILTERS,
   type DomainCategoryFilter,
   GRADE_FILTER_OPTIONS,
@@ -13,10 +15,12 @@ import {
   type SampleProgressStatus,
   type SubjectFilter,
   buildPracticeSearchParams,
+  countByAspect,
   countByGrade,
   countBySubject,
   countCompletedSamples,
   countNeedsReviewSamples,
+  countUniqueUnits,
   filterPracticeProblems,
   getCategoryOptionsForSubject,
   parsePracticeSearchParams,
@@ -47,6 +51,7 @@ export function PracticeGallery({
   const [subject, setSubject] = useState<SubjectFilter>(initialFilters.subject);
   const [grade, setGrade] = useState<GradeFilter>(initialFilters.grade);
   const [category, setCategory] = useState<DomainCategoryFilter>(initialFilters.category);
+  const [aspect, setAspect] = useState<AspectFilter>(initialFilters.aspect);
   const [progressFilter, setProgressFilter] = useState<ProgressFilter>(
     initialFilters.progressFilter,
   );
@@ -66,6 +71,7 @@ export function PracticeGallery({
       setSubject(parsed.subject);
       setGrade(parsed.grade);
       setCategory(parsed.category);
+      setAspect(parsed.aspect);
       setProgressFilter(parsed.progressFilter);
       setQuery(parsed.query);
     };
@@ -100,10 +106,19 @@ export function PracticeGallery({
     };
   }, []);
 
-  const currentFilters: PracticeFilterState = { subject, grade, category, progressFilter, query };
+  const currentFilters: PracticeFilterState = {
+    subject,
+    grade,
+    category,
+    aspect,
+    progressFilter,
+    query,
+  };
   const subjectCounts = countBySubject(items);
   const subjectScoped = filterPracticeProblems(items, 'all', 'all', subject);
   const gradeCounts = countByGrade(subjectScoped);
+  const aspectScoped = filterPracticeProblems(items, grade, category, subject);
+  const aspectCounts = countByAspect(aspectScoped);
   const categoryOptions = getCategoryOptionsForSubject(items, subject);
   const filtered = filterPracticeProblems(
     items,
@@ -113,17 +128,20 @@ export function PracticeGallery({
     query,
     progressFilter,
     liveProgress,
+    aspect,
   );
   const visibleItems = filtered.slice(0, visibleLimit);
   const remainingCount = Math.max(filtered.length - visibleItems.length, 0);
   const completedCount = countCompletedSamples(items, liveProgress);
   const needsReviewCount = countNeedsReviewSamples(items, liveProgress);
+  const unitCount = countUniqueUnits(items);
   const completionPct = items.length > 0 ? Math.round((completedCount / items.length) * 100) : 0;
 
   const hasActiveFilter =
     subject !== 'all' ||
     grade !== 'all' ||
     category !== 'all' ||
+    aspect !== 'all' ||
     progressFilter !== 'all' ||
     query.trim().length > 0;
 
@@ -132,6 +150,7 @@ export function PracticeGallery({
     setSubject(next.subject);
     setGrade(next.grade);
     setCategory(next.category);
+    setAspect(next.aspect);
     setProgressFilter(next.progressFilter);
     setQuery(next.query);
     setVisibleLimit(INITIAL_VISIBLE_COUNT);
@@ -167,7 +186,7 @@ export function PracticeGallery({
               </button>
             ) : null}
             <span className="text-ink">
-              クリア済 {completedCount} / {items.length} 単元（{completionPct}%）
+              クリア済 {completedCount} / {items.length} 問（{unitCount}単元・{completionPct}%）
             </span>
           </div>
         </div>
@@ -285,6 +304,36 @@ export function PracticeGallery({
                 }`}
               >
                 {cat === 'all' ? '全分野' : cat}
+              </button>
+            );
+          })}
+        </fieldset>
+
+        {/* MEXT aspect chips (観点) */}
+        <fieldset className="flex flex-wrap items-center gap-1.5 border-t border-border-subtle/70 pt-2.5">
+          <legend className="sr-only">観点で絞り込み</legend>
+          {ASPECT_FILTER_OPTIONS.map((opt) => {
+            const active = aspect === opt.value;
+            const activeClass =
+              opt.value === 'knowledge'
+                ? 'border-sky-600 bg-sky-50 text-sky-800'
+                : opt.value === 'thinking'
+                  ? 'border-violet-600 bg-violet-50 text-violet-800'
+                  : 'border-brand-500 bg-brand-50 text-brand-700';
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                aria-pressed={active}
+                onClick={() => applyFilters({ aspect: opt.value })}
+                className={`min-h-[32px] shrink-0 whitespace-nowrap rounded-full border px-3 text-[11px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
+                  active
+                    ? activeClass
+                    : 'border-border-subtle bg-canvas text-ink-secondary hover:border-brand-300 hover:text-ink'
+                }`}
+              >
+                {opt.label}
+                <span className="ml-1 font-medium text-ink-muted">({aspectCounts[opt.value]})</span>
               </button>
             );
           })}

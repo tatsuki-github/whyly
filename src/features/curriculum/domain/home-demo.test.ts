@@ -14,6 +14,8 @@ function makeSample(id: string, subjectId: string, displayOrder: number): Sample
     problemText: `本文 ${id}`,
     defaultStuckType: 'stuck_midway',
     sampleAttemptText: null,
+    mextAspect: 'thinking',
+    difficulty: 2,
     displayOrder,
   };
 }

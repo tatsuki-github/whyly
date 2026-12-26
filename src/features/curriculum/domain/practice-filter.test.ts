@@ -2,10 +2,12 @@ import type { SampleProblemRecord } from '@/features/curriculum/repositories/uni
 import { describe, expect, it } from 'vitest';
 import {
   buildPracticeSearchParams,
+  countByAspect,
   countByGrade,
   countBySubject,
   countCompletedSamples,
   countNeedsReviewSamples,
+  countUniqueUnits,
   filterPracticeProblems,
   getCategoryOptionsForSubject,
   parsePracticeSearchParams,
@@ -24,6 +26,8 @@ const MOCK_ITEMS: readonly SampleProblemRecord[] = [
     problemText: '2x + 3 = 11',
     defaultStuckType: 'stuck_midway',
     sampleAttemptText: null,
+    mextAspect: 'knowledge',
+    difficulty: 1,
     displayOrder: 1,
   },
   {
@@ -37,6 +41,8 @@ const MOCK_ITEMS: readonly SampleProblemRecord[] = [
     problemText: 'I enjoy reading.',
     defaultStuckType: 'unconvinced_by_answer',
     sampleAttemptText: null,
+    mextAspect: 'thinking',
+    difficulty: 2,
     displayOrder: 2,
   },
   {
@@ -50,13 +56,30 @@ const MOCK_ITEMS: readonly SampleProblemRecord[] = [
     problemText: '廃藩置県の目的',
     defaultStuckType: 'dont_understand_problem',
     sampleAttemptText: null,
+    mextAspect: 'thinking',
+    difficulty: 3,
     displayOrder: 3,
+  },
+  {
+    id: 'p4',
+    subjectId: 'math',
+    unitId: 'j1_linear_equations',
+    unitTitle: '一次方程式と移項',
+    gradeLevel: 7,
+    domainCategory: '数と式',
+    title: '中1方程式・応用',
+    problemText: '2(x - 1) = 6',
+    defaultStuckType: 'unconvinced_by_answer',
+    sampleAttemptText: null,
+    mextAspect: 'thinking',
+    difficulty: 3,
+    displayOrder: 4,
   },
 ];
 
 describe('filterPracticeProblems', () => {
   it('returns all items when subject, grade, and category are all', () => {
-    expect(filterPracticeProblems(MOCK_ITEMS, 'all', 'all', 'all')).toHaveLength(3);
+    expect(filterPracticeProblems(MOCK_ITEMS, 'all', 'all', 'all')).toHaveLength(4);
   });
 
   it('filters by subject, grade, and category together', () => {
@@ -69,16 +92,31 @@ describe('filterPracticeProblems', () => {
     expect(filterPracticeProblems(MOCK_ITEMS, 7, '歴史', 'social')).toEqual([]);
   });
 
-  it('counts items per subject and grade level', () => {
+  it('counts items per subject, grade level, aspect, and unique units', () => {
     expect(countBySubject(MOCK_ITEMS)).toEqual({
-      all: 3,
-      math: 1,
+      all: 4,
+      math: 2,
       english: 1,
       science: 0,
       social: 1,
       japanese: 0,
     });
-    expect(countByGrade(MOCK_ITEMS)).toEqual({ all: 3, 7: 1, 8: 2, 9: 0 });
+    expect(countByGrade(MOCK_ITEMS)).toEqual({ all: 4, 7: 2, 8: 2, 9: 0 });
+    expect(countByAspect(MOCK_ITEMS)).toEqual({ all: 4, knowledge: 1, thinking: 3 });
+    expect(countUniqueUnits(MOCK_ITEMS)).toBe(3);
+  });
+
+  it('filters by MEXT aspect (knowledge / thinking)', () => {
+    expect(
+      filterPracticeProblems(MOCK_ITEMS, 'all', 'all', 'all', '', 'all', {}, 'knowledge').map(
+        (i) => i.id,
+      ),
+    ).toEqual(['p1']);
+    expect(
+      filterPracticeProblems(MOCK_ITEMS, 'all', 'all', 'math', '', 'all', {}, 'thinking').map(
+        (i) => i.id,
+      ),
+    ).toEqual(['p4']);
   });
 
   it('returns dynamic category options for selected subject', () => {
@@ -101,11 +139,11 @@ describe('filterPracticeProblems', () => {
     ).toEqual(['p2']);
     expect(
       filterPracticeProblems(MOCK_ITEMS, 'all', 'all', 'all', '移項').map((i) => i.id),
-    ).toEqual(['p1']);
+    ).toEqual(['p1', 'p4']);
     expect(
       filterPracticeProblems(MOCK_ITEMS, 'all', 'all', 'all', '歴史').map((i) => i.id),
     ).toEqual(['p3']);
-    expect(filterPracticeProblems(MOCK_ITEMS, 'all', 'all', 'all', '   ')).toHaveLength(3);
+    expect(filterPracticeProblems(MOCK_ITEMS, 'all', 'all', 'all', '   ')).toHaveLength(4);
     expect(filterPracticeProblems(MOCK_ITEMS, 'all', 'all', 'all', '存在しない語')).toEqual([]);
   });
 
@@ -116,8 +154,10 @@ describe('filterPracticeProblems', () => {
       p3: 'needs_review',
     };
     expect(
-      filterPracticeProblems(MOCK_ITEMS, 'all', 'all', 'all', '', 'unstarted', progress),
-    ).toEqual([]);
+      filterPracticeProblems(MOCK_ITEMS, 'all', 'all', 'all', '', 'unstarted', progress).map(
+        (i) => i.id,
+      ),
+    ).toEqual(['p4']);
     expect(
       filterPracticeProblems(MOCK_ITEMS, 'all', 'all', 'all', '', 'needs_review', progress).map(
         (i) => i.id,
@@ -180,6 +220,7 @@ describe('filterPracticeProblems', () => {
       subject: 'english',
       grade: '8',
       category: '文法',
+      aspect: 'knowledge',
       status: 'review',
       q: '  不定詞  ',
     });
@@ -187,13 +228,14 @@ describe('filterPracticeProblems', () => {
       subject: 'english',
       grade: 8,
       category: '文法',
+      aspect: 'knowledge',
       progressFilter: 'needs_review',
       query: '不定詞',
     });
 
     const qs = buildPracticeSearchParams(parsed);
     expect(qs.toString()).toBe(
-      'subject=english&grade=8&category=%E6%96%87%E6%B3%95&status=review&q=%E4%B8%8D%E5%AE%9A%E8%A9%9E',
+      'subject=english&grade=8&category=%E6%96%87%E6%B3%95&aspect=knowledge&status=review&q=%E4%B8%8D%E5%AE%9A%E8%A9%9E',
     );
 
     // Invalid params and mismatched category fall back cleanly
@@ -202,12 +244,14 @@ describe('filterPracticeProblems', () => {
         subject: 'invalid',
         grade: '99',
         category: '存在しない',
+        aspect: 'bogus',
         status: 'bad',
       }),
     ).toEqual({
       subject: 'all',
       grade: 'all',
       category: 'all',
+      aspect: 'all',
       progressFilter: 'all',
       query: '',
     });
@@ -222,6 +266,7 @@ describe('filterPracticeProblems', () => {
         subject: 'all',
         grade: 'all',
         category: 'all',
+        aspect: 'all',
         progressFilter: 'all',
         query: '   ',
       }).toString(),

@@ -1,6 +1,9 @@
 import { env } from 'cloudflare:workers';
 import { PracticeGallery } from '@/features/curriculum/components/PracticeGallery';
-import { parsePracticeSearchParams } from '@/features/curriculum/domain/practice-filter';
+import {
+  countUniqueUnits,
+  parsePracticeSearchParams,
+} from '@/features/curriculum/domain/practice-filter';
 import { listActiveSampleProblems } from '@/features/curriculum/repositories/unit-repository';
 import { getLearnerSampleProgressMap } from '@/features/history/repositories/history-repository';
 import { findGuestLearnerIdReadOnly } from '@/shared/auth/resolve-learner';
@@ -26,6 +29,7 @@ export default async function PracticePage({
     listActiveSampleProblems(db),
   ]);
   const initialFilters = parsePracticeSearchParams(resolvedParams);
+  const unitCount = countUniqueUnits(problems);
   const progressBySampleId = learnerId ? await getLearnerSampleProgressMap(env.DB, learnerId) : {};
 
   return (
@@ -41,8 +45,8 @@ export default async function PracticePage({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <span className="inline-flex items-center gap-1 rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />全{problems.length}
-              単元100%網羅・類題つき
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />全{unitCount}単元・
+              {problems.length}問収録（類題つき）
             </span>
             <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-ink">
               5教科 学習ライブラリ

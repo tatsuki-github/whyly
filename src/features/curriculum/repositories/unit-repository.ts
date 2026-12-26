@@ -14,6 +14,9 @@ export interface UnitSummary {
   readonly keyFormulaTex: string | null;
 }
 
+export type MextAspect = 'knowledge' | 'thinking';
+export type ProblemDifficulty = 1 | 2 | 3;
+
 export interface SampleProblemRecord {
   readonly id: string;
   readonly subjectId: string;
@@ -25,6 +28,8 @@ export interface SampleProblemRecord {
   readonly problemText: string;
   readonly defaultStuckType: 'dont_understand_problem' | 'stuck_midway' | 'unconvinced_by_answer';
   readonly sampleAttemptText: string | null;
+  readonly mextAspect: MextAspect;
+  readonly difficulty: ProblemDifficulty;
   readonly displayOrder: number;
 }
 
@@ -82,6 +87,8 @@ export async function listActiveSampleProblems(
       problemText: sampleProblems.problemText,
       defaultStuckType: sampleProblems.defaultStuckType,
       sampleAttemptText: sampleProblems.sampleAttemptText,
+      mextAspect: sampleProblems.mextAspect,
+      difficulty: sampleProblems.difficulty,
       displayOrder: sampleProblems.displayOrder,
     })
     .from(sampleProblems)
@@ -92,7 +99,14 @@ export async function listActiveSampleProblems(
     : selectQuery;
   const orderedQuery = filteredQuery.orderBy(asc(sampleProblems.displayOrder));
 
-  return limit !== undefined ? orderedQuery.limit(limit).all() : orderedQuery.all();
+  const rows =
+    limit !== undefined ? await orderedQuery.limit(limit).all() : await orderedQuery.all();
+  return rows.map((row) => ({
+    ...row,
+    difficulty: (row.difficulty === 1 || row.difficulty === 3
+      ? row.difficulty
+      : 2) as ProblemDifficulty,
+  }));
 }
 
 /**

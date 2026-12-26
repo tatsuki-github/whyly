@@ -64,8 +64,10 @@ async function main(): Promise<void> {
       stuckType: sp.defaultStuckType,
       promptVersion: PROMPT_VERSION,
     });
+    const mextAspect = sp.mextAspect ?? 'thinking';
+    const difficulty = sp.difficulty ?? 2;
     lines.push(
-      `INSERT INTO sample_problems (id, subject_id, unit_id, title, problem_text, default_stuck_type, sample_attempt_text, precomputed_cache_key, display_order, is_active) VALUES (${sqlString(sp.id)}, ${sqlString(sp.subjectId)}, ${sqlString(sp.unitId)}, ${sqlString(sp.title)}, ${sqlString(sp.problemText)}, ${sqlString(sp.defaultStuckType)}, ${sqlString(sp.sampleAttemptText)}, ${sqlString(cacheKey)}, ${idx}, 1) ON CONFLICT(id) DO UPDATE SET title = excluded.title, problem_text = excluded.problem_text, default_stuck_type = excluded.default_stuck_type, sample_attempt_text = excluded.sample_attempt_text, precomputed_cache_key = excluded.precomputed_cache_key, display_order = excluded.display_order, is_active = 1;`,
+      `INSERT INTO sample_problems (id, subject_id, unit_id, title, problem_text, default_stuck_type, sample_attempt_text, precomputed_cache_key, mext_aspect, difficulty, display_order, is_active) VALUES (${sqlString(sp.id)}, ${sqlString(sp.subjectId)}, ${sqlString(sp.unitId)}, ${sqlString(sp.title)}, ${sqlString(sp.problemText)}, ${sqlString(sp.defaultStuckType)}, ${sqlString(sp.sampleAttemptText)}, ${sqlString(cacheKey)}, ${sqlString(mextAspect)}, ${difficulty}, ${idx}, 1) ON CONFLICT(id) DO UPDATE SET title = excluded.title, problem_text = excluded.problem_text, default_stuck_type = excluded.default_stuck_type, sample_attempt_text = excluded.sample_attempt_text, precomputed_cache_key = excluded.precomputed_cache_key, mext_aspect = excluded.mext_aspect, difficulty = excluded.difficulty, display_order = excluded.display_order, is_active = 1;`,
     );
     idx += 1;
   }

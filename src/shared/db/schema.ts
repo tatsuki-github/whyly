@@ -62,6 +62,10 @@ export const sampleProblems = sqliteTable('sample_problems', {
   }).notNull(),
   sampleAttemptText: text('sample_attempt_text'),
   precomputedCacheKey: text('precomputed_cache_key'),
+  mextAspect: text('mext_aspect', { enum: ['knowledge', 'thinking'] })
+    .notNull()
+    .default('thinking'),
+  difficulty: integer('difficulty').notNull().default(2),
   displayOrder: integer('display_order').notNull().default(0),
   isActive: integer('is_active').notNull().default(1),
 });
