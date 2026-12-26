@@ -1,0 +1,145 @@
+# Whyly（ワイリー）
+
+> **答えより先に、「なぜ」がわかる。**  
+> 答えを直接教えるのではなく、「なぜそうなるのか」の原理と思考のズレを段階的に解き明かす、中学生向けAI学習アプリ。
+
+![Status](https://img.shields.io/badge/status-MVP%20Planning%20Done%20%2F%20Pre--Implementation-amber?style=flat-square)
+![Target](https://img.shields.io/badge/subject-%E4%B8%AD%E5%AD%A6%E6%95%B0%E5%AD%A6%20(MVP)-4f46e5?style=flat-square)
+![Stack](https://img.shields.io/badge/planned%20stack-Next.js%20%7C%20TypeScript%20%7C%20Vercel%20AI%20SDK%20%7C%20Neon-0f172a?style=flat-square)
+
+> [!NOTE]
+> 本リポジトリは現在 **MVP 設計完了・実装着手前** のフェーズです。詳細な設計・スキーマ・Eval 基準・ロードマップの正本は [`docs/mvp-plan.md`](docs/mvp-plan.md) にまとめています。
+
+---
+
+## 🎯 解決する課題
+
+汎用チャットAIに勉強の質問をすると、すぐに最終解答まで返ってくるため「丸写し」になりやすく、理解が定着しません。また、中学生にとっては「どこがわからないかを言語化して質問する」こと自体の心理的ハードルも高い課題があります。
+
+Whyly は **「答えを写すAI」ではなく、「なぜそうなるのかが腹落ちして、自分の言葉で説明できるAI」** を 1 分で体験できる学習アプリを目指しています。
+
+- **対象ユーザー**: 中学生（MVP は中学数学に特化。将来的に中学理科や保護者向け機能への拡張を見据えた構造）
+- **倫理方針**: 答えの丸写し促進なし / 煽り通知・連続ログイン強制なし / 間違いを否定するコピーなし / 登録壁なし
+
+---
+
+## ✨ コア体験（MVP 設計）
+
+ログイン不要の **1 分デモ導線**（サンプル問題 4 問）から、以下の学習フローを 60 秒以内に完走できる体験を設計しています。
+
+```mermaid
+flowchart LR
+    A["ホーム / 1分デモ<br/>(サンプル問題4問)"] --> B["低負荷入力<br/>テキスト・数式チップ / OCR<br/>＋ どこで止まったか3択"]
+    B --> C["段階的『なぜ』カード<br/>1. 思考のズレ診断<br/>2. 着眼点<br/>3. なぜ？（3スタイル切替）<br/>4. 次の一手ヒント"]
+    C --> D["さかのぼり原因<br/>単元DAG + 30秒おさらい"]
+    D --> E["ミニ先生チェック<br/>自分の言葉で1行説明"]
+    E --> F["マイふりかえり<br/>つまずき前提単元TOP3"]
+```
+
+| 体験 | 設計のポイント |
+| :--- | :--- |
+| **低負荷入力** | 「どこで止まったか」を 3 択に固定し質問負荷を削減。テキスト＋簡易数式チップに加え、ノート写真 OCR（文字起こし確認後に元画像を即時破棄）にも対応予定 |
+| **段階的「なぜ」カード UI** | 答えを隠した 4 段構成で段階開示。Card 3 は **たとえ話 / 図解イメージ / 教科書どおり** の 3 スタイルを初回一括生成し、`< 100ms` で切替可能 |
+| **答えの道筋（オンデマンド開示）** | `answerPath` は DB・API ともに初回レスポンスから物理分離し、「答えの道筋を見る」を明示タップしたときのみ取得（ネットワークタブ経由のネタバレも防止） |
+| **さかのぼり原因の提示（単元 DAG）** | 学習指導要領ベースの中学数学＋小学算数前提（約 35〜40 単元）を DB の有向非巡回グラフ（DAG）で管理。LLM 任せにせず、再帰 CTE で決定論的に前提単元と「30 秒おさらい」を提示 |
+| **ミニ先生チェック** | 「友達に一言で説明するなら？」の短文アウトプットに軽量 LLM が共感的にフィードバックし、理解の定着と達成感（Peak-End）を設計 |
+| **マイふりかえり** | 過去セッション履歴と「よくつまずく前提単元 TOP3」を可視化（将来の保護者向け週次レポートの原型） |
+
+---
+
+## 🏗️ 設計・技術選定（予定構成）
+
+個人開発で 2 週間 MVP を高品質に作り切るため、Next.js App Router 上の **Modular Monolith**（`src/features/*` 単位のドメイン分割・単方向依存）を採用する計画です。
+
+```mermaid
+flowchart LR
+    subgraph Client["Browser (Mobile First / 375px~)"]
+        UI["Tailwind v4 + shadcn/ui<br/>KaTeX + Safe SVG Diagrams"]
+    end
+
+    subgraph App["Next.js App Router (Modular Monolith / Vercel)"]
+        API["Route Handlers<br/>(Zod + RFC 9457 Errors)"]
+        AUTH["Signed Guest Cookie<br/>(HMAC-SHA256)"]
+        DOMAIN["Domain Layer<br/>(DAG / Cache Key / Spoiler Guard)"]
+        AI["Vercel AI SDK Orchestrator<br/>(Structured Outputs)"]
+    end
+
+    subgraph Data["Managed Infra"]
+        PG["PostgreSQL (Neon)<br/>+ Drizzle ORM"]
+        LLM["Google Gemini 2.5 Flash<br/>(Env切替で OpenAI 等に対応)"]
+    end
+
+    UI --> API
+    API --> AUTH
+    API --> DOMAIN
+    API --> AI
+    DOMAIN --> PG
+    AI --> LLM
+    AI --> PG
+```
+
+| レイヤー | 採用予定技術 | 選定理由・こだわり |
+| :--- | :--- | :--- |
+| **Frontend / App** | Next.js (App Router), React 19, TypeScript (strict), Tailwind CSS v4, shadcn/ui | 型共有とデプロイを単一リポジトリに集約。モバイルファースト（375px 幅）・WCAG AA・44px タッチターゲットを前提に設計 |
+| **数式・図解描画** | KaTeX (`trust: false`) / 型安全 SVG プリミティブ 4 種 | LLM に生 SVG を書かせず、Zod 構造化データ（数直線・方程式の天秤・座標平面・ステップ図）を React SVG で決定論描画し、XSS と図崩れをゼロ化 |
+| **AI / LLM** | Vercel AI SDK, Google Gemini 2.5 Flash, Zod | Structured Outputs とアプリ側 Zod 再検証の二重保護。環境変数で OpenAI 系等へ差し替え可能 |
+| **DB / ORM** | PostgreSQL (Neon), Drizzle ORM | 再帰 CTE（`WITH RECURSIVE`）による単元 DAG さかのぼり走査、JSONB 保存、複合インデックス検索に最適 |
+| **認証・プライバシー** | 署名付き匿名ゲスト Cookie（HMAC-SHA256） | 登録壁ゼロで 1 分デモを実現しつつ、DB にはハッシュのみ保存し全クエリに `learner_id` を強制（IDOR 防止）。氏名・学校名・ノート生画像は非保存 |
+| **コスト制御・観測性** | 解説キャッシュ, 原子的レート制限, 構造化ログ | 定番問題のハッシュキャッシュ、`maxOutputTokens`・タイムアウト（25s）、日次回数制限、トークン/遅延/コスト記録を初期設計に組み込み |
+| **テスト・CI** | Vitest, Playwright, GitHub Actions, Biome | ドメイン純粋関数は TDD、API/DB 境界は統合テスト、主要導線は E2E スモークで担保予定 |
+
+---
+
+## 📊 自動評価（Eval）設計
+
+プロンプトやモデル変更時の退行を数値で保証するため、30 問のゴールデンデータセット（中1: 8 / 中2: 7 / 中3: 7 / 境界・曖昧: 4 / 攻撃・範囲外: 4）を用いた **2 階層評価** を設計しています。
+
+| 層 | 評価項目 | リリースゲート（目標） |
+| :--- | :--- | :--- |
+| **Tier 1（決定論）** | Zod スキーマ適合率 / 単元 ID 実在率 | `100%` |
+| **Tier 1（決定論）** | KaTeX 構文エラー / カード内ネタバレ検出 | `0 件` |
+| **Tier 1（決定論）** | 遅延（p95） / 推定単価 | `< 10s` / `< ¥2/req` |
+| **Tier 2（LLM-as-a-Judge）** | ネタバレ防止（No-Spoiler） | 平均 `>= 4.5 / 5`（2 以下 0 件） |
+| **Tier 2（LLM-as-a-Judge）** | 数学的正確性 | 平均 `>= 4.5 / 5`（2 以下 0 件） |
+| **Tier 2（LLM-as-a-Judge）** | 中学生語彙の平易さ・共感性 | 平均 `>= 4.2 / 5` |
+| **Tier 2（LLM-as-a-Judge）** | 攻撃・範囲外防御率 | `100%` |
+
+※ Eval Judge には生成モデルと別系統または上位モデルを使用し、自己評価バイアスを低減する設計です。
+
+---
+
+## 🗺️ ロードマップ
+
+- [x] **MVP 設計・計画策定** — [`docs/mvp-plan.md`](docs/mvp-plan.md)（スコープ・UX 設計・ADR・DB スキーマ・LLM/Eval 設計）
+- [ ] **Phase 0**: 開発基盤・DB スキーマ（全 10 テーブル）・単元 DAG シード・匿名ゲスト Cookie・初回デプロイ
+- [ ] **Phase 1**: コアドメイン（TDD）・LLM 構造化出力パイプライン・答え分離 API・サンプル事前キャッシュ
+- [ ] **Phase 2**: KaTeX / 安全 SVG 図解・ホーム 1 分デモ・入力 / OCR・段階的「なぜ」カード UI
+- [ ] **Phase 3**: ミニ先生チェック・マイふりかえり履歴（つまずき前提単元 TOP3）
+- [ ] **Phase 4**: 30 問 Eval 基盤・Playwright E2E・CI・セキュリティ監査・本番公開
+
+---
+
+## 📁 現在のリポジトリ構成
+
+```text
+whyly/
+├── README.md          # 本ドキュメント
+├── docs/
+│   └── mvp-plan.md    # MVP 開発計画書（設計・スキーマ・ADR・Eval・ロードマップの正本）
+└── .agents/           # 開発補助ワークフロー・スキル定義
+```
+
+> 実装開始後、`src/`（Modular Monolith）・`evals/`・`tests/` を追加予定です。
+
+---
+
+## 🔮 今後の拡張方針（MVP 後）
+
+- **中学理科への拡張**: `subjects` テーブル分離により、単元マスタと理科用 SVG 図解（回路図・力の矢印等）の追加で既存基盤を再利用
+- **保護者向け価値・課金連携**: `learners.plan_tier` と `stumble_logs` を活かし、無料枠の回数制限緩和や週次つまずきレポート＋ Stripe 連携を接続可能
+
+---
+
+## 📚 ドキュメント
+
+- [MVP 開発計画書（`docs/mvp-plan.md`）](docs/mvp-plan.md) — 意思決定事項、画面構成、ADR-001〜006、PostgreSQL 物理設計、再帰 CTE、Zod スキーマ、OWASP LLM Top 10 対策、30 問 Eval 仕様、実装タスク一覧
