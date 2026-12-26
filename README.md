@@ -7,8 +7,8 @@
 ![Target](https://img.shields.io/badge/subject-%E4%B8%AD%E5%AD%A65%E6%95%99%E7%A7%91%20(%E4%B8%AD1%E3%80%9C%E4%B8%AD3)-4f46e5?style=flat-square)
 ![Stack](https://img.shields.io/badge/stack-vinext%20%7C%20TypeScript%20%7C%20Cloudflare%20D1%20%7C%20Workers%20AI-0f172a?style=flat-square)
 
-- **本番デモ**: https://whyly.tatsuki-tsuchiyama.workers.dev
-- **ヘルスチェック**: https://whyly.tatsuki-tsuchiyama.workers.dev/api/health
+- **本番デモ**: https://whyly.dev
+- **ヘルスチェック**: https://whyly.dev/api/health
 - **設計ドキュメント**: [`docs/mvp-plan.md`](docs/mvp-plan.md) / [`docs/adr/001-cloudflare-vinext-d1.md`](docs/adr/001-cloudflare-vinext-d1.md)
 
 ## 📱 画面イメージ（375px モバイルファースト）

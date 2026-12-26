@@ -4,6 +4,12 @@
   "compatibility_date": "2026-12-26",
   "compatibility_flags": ["nodejs_compat"],
   "main": "vinext/server/fetch-handler",
+  "routes": [
+    {
+      "pattern": "whyly.dev",
+      "custom_domain": true
+    }
+  ],
   "assets": {
     "directory": "dist/client",
     "html_handling": "none",
