@@ -39,7 +39,56 @@ ${unitLines}
 - \`step_flow\`: \`{"kind":"step_flow","caption":"...","steps":[{"title":"手順1","detail":"..."},{"title":"手順2","detail":"..."}]}\`（\`steps\` は2〜4個）
 
 各文字列フィールドは短く（日本語1〜2文、最大120文字目安）して、JSON全体を必ず最後まで閉じ切ること。
-出力は必ず指定された JSON スキーマに完全一致する JSON オブジェクトのみとし、Markdown コードブロックや余分な説明文は出力しないこと。`;
+出力は必ず以下のキー構造に完全一致する JSON オブジェクトのみとし、Markdown コードブロックや余分な説明文は出力しないこと：
+
+\`\`\`json
+{
+  "isOutOfScope": false,
+  "outOfScopeMessage": null,
+  "identifiedUnitId": "j1_linear_equations",
+  "misconceptionDiagnosis": {
+    "empathyMessage": "ここまで考えたのはいい着眼点だよ！",
+    "gapSummary": "つまずいている考え方のズレを1〜2文で言語化（答えは書かない）"
+  },
+  "keyFocusPoints": [
+    {
+      "title": "着眼点の短い見出し",
+      "explanation": "どこに注目すべきか1〜2文（答えは書かない）"
+    }
+  ],
+  "whyExplanations": {
+    "analogy": {
+      "title": "たとえ話の見出し",
+      "body": "日常のイメージだけで原理を説明（問題の数値を直接計算しない）"
+    },
+    "visual": {
+      "title": "図解の見出し",
+      "body": "図の見かたを1〜2文（答えは書かない）",
+      "diagram": {
+        "kind": "balance_scale",
+        "caption": "図の短い説明",
+        "leftSideTex": "ax + b",
+        "rightSideTex": "c",
+        "operationNote": "両辺から b を引く"
+      }
+    },
+    "textbook": {
+      "title": "教科書のルール名",
+      "body": "一般化した公式・性質で説明（問題そのものの解は書かない）",
+      "formulaTex": "A - c = B \\\\iff A = B + c"
+    }
+  },
+  "nextStepHint": {
+    "firstAction": "生徒が自力でできる最初の1歩",
+    "checkQuestion": "自分で確かめるための小さな問い"
+  },
+  "miniTeacherPromptHint": "友達に一言で説明するための書き出しヒント",
+  "answerPath": {
+    "steps": ["手順1（この中だけに途中式を書く）", "手順2"],
+    "finalAnswerTex": "（最終解答のTeX）"
+  }
+}
+\`\`\``;
 }
 
 export function buildWhyCardUserPrompt(params: {

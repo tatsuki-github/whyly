@@ -239,10 +239,12 @@ export function formatEvalMarkdown(report: EvalReport, baseline?: EvalReport | n
     '',
     '## 2. 参考メトリクス',
     '',
+    `- 生成成功率: ${pct(report.summary.generationSuccessRate)}`,
     `- 単元 ID 期待値一致率: ${pct(report.summary.unitIdMatchRate)}`,
     `- 範囲外 / 通常分類整合率: ${pct(report.summary.outOfScopeAccuracy)}`,
     `- レイテンシ p50 / p95: ${report.summary.latencyP50Ms}ms / ${report.summary.latencyP95Ms}ms`,
     `- 推定単価（平均）: ¥${report.summary.avgCostJpy} (${report.summary.avgCostMicrousd} µUSD)`,
+    `- Judge 採点完了数: ${report.summary.judgeCount} / ${report.summary.totalItems}`,
   );
 
   if (baseline) {

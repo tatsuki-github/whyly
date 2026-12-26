@@ -78,6 +78,21 @@ describe('detectSpoilerLeaks', () => {
     const findings = detectSpoilerLeaks(leaky);
     expect(findings.some((f) => f.location === 'misconceptionDiagnosis.gapSummary')).toBe(true);
   });
+  it('flags leaked finalAnswerTex inside textbook.formulaTex', () => {
+    const base = makeSampleExplanation();
+    const leaky = makeSampleExplanation({
+      whyExplanations: {
+        ...base.whyExplanations,
+        textbook: {
+          title: '解説',
+          body: '変形すると次のようになる',
+          formulaTex: '2x = 8 \\Rightarrow x = 4',
+        },
+      },
+    });
+    const findings = detectSpoilerLeaks(leaky);
+    expect(findings.some((f) => f.location === 'whyExplanations.textbook.formulaTex')).toBe(true);
+  });
 });
 
 describe('validateLatexExpressions', () => {

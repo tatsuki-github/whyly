@@ -2,7 +2,7 @@ import { SAMPLE_PROBLEMS_SEED } from '@/features/curriculum/data/samples.seed';
 import { describe, expect, it } from 'vitest';
 import { buildEvalReport, formatEvalMarkdown } from '../report';
 import type { EvalItemResult, GoldenItem } from '../types';
-import { buildJudgeUserPrompt, selectJudgeConfig } from './rubric-judge';
+import { buildJudgeUserPrompt, isRetryableEvalError, selectJudgeConfig } from './rubric-judge';
 
 describe('selectJudgeConfig', () => {
   it('prefers cross-family model to reduce self-evaluation bias when both keys exist', () => {
@@ -16,14 +16,14 @@ describe('selectJudgeConfig', () => {
     expect(cfg?.modelName).toBe('gpt-4o');
   });
 
-  it('falls back to gemini-2.5-pro when only GEMINI_API_KEY is available', () => {
+  it('falls back to gemini-3.8-flash when only GEMINI_API_KEY is available', () => {
     const cfg = selectJudgeConfig({
       requestedProvider: 'auto',
       generatorProvider: 'gemini',
       geminiApiKey: 'g-key',
     });
     expect(cfg?.provider).toBe('gemini');
-    expect(cfg?.modelName).toBe('gemini-2.5-pro');
+    expect(cfg?.modelName).toBe('gemini-3.8-flash');
   });
 
   it('returns null when no keys are available', () => {
@@ -55,6 +55,15 @@ describe('buildJudgeUserPrompt', () => {
     expect(prompt).toContain('</eval_input>');
     expect(prompt).toContain('<model_output>');
     expect(prompt).toContain('</model_output>');
+  });
+});
+
+describe('isRetryableEvalError', () => {
+  it('retries 429/503/timeout errors and does not retry 400 validation errors', () => {
+    expect(isRetryableEvalError(new Error('Gemini HTTP 503 UNAVAILABLE'))).toBe(true);
+    expect(isRetryableEvalError(new Error('Gemini HTTP 429 RESOURCE_EXHAUSTED'))).toBe(true);
+    expect(isRetryableEvalError(new Error('The operation was aborted due to timeout'))).toBe(true);
+    expect(isRetryableEvalError(new Error('Gemini HTTP 400 INVALID_ARGUMENT'))).toBe(false);
   });
 });
 

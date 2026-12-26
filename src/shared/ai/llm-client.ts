@@ -1,5 +1,6 @@
 import { env } from 'cloudflare:workers';
 import {
+  DEFAULT_GEMINI_JUDGE_MODEL,
   DEFAULT_GEMINI_MODEL,
   DEFAULT_OPENAI_MODEL,
   type ProviderCallResult,
@@ -75,6 +76,11 @@ async function callWorkersAiJson(params: {
   };
 }
 
+interface ProviderAttempt {
+  readonly label: string;
+  readonly run: (userPrompt: string) => Promise<ProviderCallResult>;
+}
+
 export async function generateStructuredObject<T>(params: {
   readonly systemPrompt: string;
   readonly userPrompt: string;
@@ -88,7 +94,6 @@ export async function generateStructuredObject<T>(params: {
   const secrets = getOptionalSecrets();
   const geminiKey = secrets.GEMINI_API_KEY ?? secrets.GOOGLE_GENERATIVE_AI_API_KEY;
   const openAiKey = secrets.OPENAI_API_KEY;
-  // Extra headroom for Gemini 2.5 Flash Japanese structured JSON
   const maxOutputTokens = params.maxOutputTokens ?? 2500;
   const timeoutMs = params.timeoutMs ?? 25_000;
 
@@ -100,57 +105,105 @@ export async function generateStructuredObject<T>(params: {
     }
   }
 
-  // Bounded retry (max 2 attempts total) on schema mismatch
-  let lastError: unknown;
-  for (let attempt = 0; attempt < 2; attempt += 1) {
-    try {
-      const promptForAttempt =
-        attempt === 0
-          ? params.userPrompt
-          : `${params.userPrompt}\n\n[重要] 前回の出力はJSONスキーマ不一致でした。必ず必須フィールドを全て満たし、余分なテキストなしで有効なJSONオブジェクトのみ返してください。`;
+  const attempts: ProviderAttempt[] = [];
 
-      let result: ProviderCallResult;
-
-      if (geminiKey) {
-        result = await callGeminiJson({
+  if (geminiKey) {
+    const primaryModel: string = env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
+    attempts.push({
+      label: `gemini:${primaryModel}`,
+      run: (userPrompt) =>
+        callGeminiJson({
           apiKey: geminiKey,
-          modelName: DEFAULT_GEMINI_MODEL,
+          modelName: primaryModel,
           systemPrompt: params.systemPrompt,
-          userPrompt: promptForAttempt,
+          userPrompt,
           maxOutputTokens,
-          // Disable thinking tokens for fast, predictable JSON card/OCR generation
+          thinkingLevel: 'MINIMAL',
           thinkingBudget: 0,
           timeoutMs,
           imageBase64,
-        });
-      } else if (openAiKey) {
-        result = await callOpenAiJson({
+        }),
+    });
+
+    if (primaryModel !== DEFAULT_GEMINI_JUDGE_MODEL) {
+      attempts.push({
+        label: `gemini:${DEFAULT_GEMINI_JUDGE_MODEL}`,
+        run: (userPrompt) =>
+          callGeminiJson({
+            apiKey: geminiKey,
+            modelName: DEFAULT_GEMINI_JUDGE_MODEL,
+            systemPrompt: params.systemPrompt,
+            userPrompt,
+            maxOutputTokens,
+            thinkingLevel: 'LOW',
+            timeoutMs,
+            imageBase64,
+          }),
+      });
+    }
+  }
+
+  if (openAiKey) {
+    attempts.push({
+      label: `openai:${DEFAULT_OPENAI_MODEL}`,
+      run: (userPrompt) =>
+        callOpenAiJson({
           apiKey: openAiKey,
           modelName: DEFAULT_OPENAI_MODEL,
           systemPrompt: params.systemPrompt,
-          userPrompt: promptForAttempt,
+          userPrompt,
           maxOutputTokens,
           timeoutMs,
           imageDataUrl: params.imageDataUrl,
-        });
-      } else if (params.imageDataUrl) {
-        throw new AppError({
-          code: 'EXTERNAL_ERROR',
-          status: 503,
-          title: '画像読み取り機能は準備中です',
-          detail:
-            '現在、マルチモーダルAPIキー（GEMINI_API_KEY または OPENAI_API_KEY）が未設定のため、テキストで問題を入力してね！',
-        });
-      } else {
-        result = await callWorkersAiJson({
+        }),
+    });
+  }
+
+  if (!params.imageDataUrl) {
+    attempts.push({
+      label: 'workers-ai:json_schema',
+      run: (userPrompt) =>
+        callWorkersAiJson({
           systemPrompt: params.systemPrompt,
-          userPrompt: promptForAttempt,
+          userPrompt,
           jsonSchema: params.jsonSchema,
           maxOutputTokens,
-          useLooseJsonObject: attempt > 0,
-        });
-      }
+          useLooseJsonObject: false,
+        }),
+    });
+    attempts.push({
+      label: 'workers-ai:json_object',
+      run: (userPrompt) =>
+        callWorkersAiJson({
+          systemPrompt: params.systemPrompt,
+          userPrompt,
+          jsonSchema: params.jsonSchema,
+          maxOutputTokens,
+          useLooseJsonObject: true,
+        }),
+    });
+  } else if (attempts.length === 0) {
+    throw new AppError({
+      code: 'EXTERNAL_ERROR',
+      status: 503,
+      title: '画像読み取り機能は準備中です',
+      detail:
+        '現在、マルチモーダルAPIキー（GEMINI_API_KEY または OPENAI_API_KEY）が未設定のため、テキストで問題を入力してね！',
+    });
+  }
 
+  let lastError: unknown;
+  for (let i = 0; i < attempts.length; i += 1) {
+    const step = attempts[i];
+    if (!step) continue;
+
+    try {
+      const promptForAttempt =
+        i === 0
+          ? params.userPrompt
+          : `${params.userPrompt}\n\n[重要] 必ず必須フィールドを全て満たし、余分なテキストなしで有効なJSONオブジェクトのみ返してください。`;
+
+      const result = await step.run(promptForAttempt);
       const rawJson = extractJsonObject(result.text);
       const parsed = params.schema.parse(rawJson);
       const latencyMs = Date.now() - startedAt;
@@ -171,25 +224,27 @@ export async function generateStructuredObject<T>(params: {
       if (err instanceof AppError && (err.status === 503 || err.status === 429)) {
         throw err;
       }
-      if (err instanceof DOMException && err.name === 'TimeoutError') {
-        throw new AppError({
-          code: 'LLM_TIMEOUT',
-          status: 504,
-          title: '解説の作成に時間がかかりすぎました',
-          detail: '少しだけ時間をおいてもう一度試してね。サンプル問題はすぐに体験できるよ！',
-        });
-      }
       console.warn(
         JSON.stringify({
           level: 'warn',
           event: 'llm_attempt_failed',
-          attempt,
+          attempt: i,
+          provider: step.label,
           errorMessage:
             err instanceof Error ? err.message.slice(0, 400) : String(err).slice(0, 400),
         }),
       );
       lastError = err;
     }
+  }
+
+  if (lastError instanceof DOMException && lastError.name === 'TimeoutError') {
+    throw new AppError({
+      code: 'LLM_TIMEOUT',
+      status: 504,
+      title: '解説の作成に時間がかかりすぎました',
+      detail: '少しだけ時間をおいてもう一度試してね。サンプル問題はすぐに体験できるよ！',
+    });
   }
 
   throw new AppError({

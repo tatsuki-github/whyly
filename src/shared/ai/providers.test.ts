@@ -24,9 +24,9 @@ describe('extractJsonObject', () => {
 });
 
 describe('estimateCostMicrousd', () => {
-  it('estimates Gemini 2.5 Flash and Pro costs accurately without floating drift', () => {
-    expect(estimateCostMicrousd('gemini-2.5-flash', 1000, 1000)).toBe(2800);
-    expect(estimateCostMicrousd('gemini-2.5-pro', 1000, 1000)).toBe(11250);
+  it('estimates Gemini 3.5/3.8 and OpenAI costs accurately without floating drift', () => {
+    expect(estimateCostMicrousd('gemini-3.5-flash-lite', 1000, 1000)).toBe(2800);
+    expect(estimateCostMicrousd('gemini-3.8-flash', 1000, 1000)).toBe(4500);
     expect(estimateCostMicrousd('gpt-4o-mini', 1000, 1000)).toBe(750);
   });
 });
@@ -86,20 +86,20 @@ describe('callGeminiJson', () => {
       systemPrompt: 'sys',
       userPrompt: 'usr',
       maxOutputTokens: 2500,
-      thinkingBudget: 0,
+      thinkingLevel: 'MINIMAL',
       timeoutMs: 10_000,
     });
 
     expect(res.text).toBe('{"ok":true}');
-    expect(res.modelName).toBe('gemini-2.5-flash');
+    expect(res.modelName).toBe('gemini-3.5-flash-lite');
     expect(res.inputTokens).toBe(120);
     expect(res.outputTokens).toBe(80);
 
     const [, init] = fetchMock.mock.calls[0] ?? [];
     const body = JSON.parse(String(init?.body)) as {
-      generationConfig: { thinkingConfig?: { thinkingBudget: number }; responseMimeType: string };
+      generationConfig: { thinkingConfig?: { thinkingLevel: string }; responseMimeType: string };
     };
     expect(body.generationConfig.responseMimeType).toBe('application/json');
-    expect(body.generationConfig.thinkingConfig).toEqual({ thinkingBudget: 0 });
+    expect(body.generationConfig.thinkingConfig).toEqual({ thinkingLevel: 'MINIMAL' });
   });
 });

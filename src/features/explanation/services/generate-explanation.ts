@@ -59,20 +59,55 @@ function sanitizeSpoilersIfNeeded(
 
   // Safe deterministic softening for card fields flagged by the guard
   const leakedLocations = new Set(leaks.map((l) => l.location));
+  const hasLeak = (prefix: string): boolean =>
+    [...leakedLocations].some((loc) => loc === prefix || loc.startsWith(`${prefix}.`));
+
   return {
     ...explanation,
-    nextStepHint: leakedLocations.has('nextStepHint.firstAction')
-      ? {
-          firstAction: '上の「なぜ？」の考え方を使って、自分で最初の1行を書いてみよう。',
-          checkQuestion: '元の式に当てはめたとき、左右が同じになるか確かめてみてね。',
-        }
-      : explanation.nextStepHint,
-    misconceptionDiagnosis: leakedLocations.has('misconceptionDiagnosis.gapSummary')
+    misconceptionDiagnosis: hasLeak('misconceptionDiagnosis')
       ? {
           ...explanation.misconceptionDiagnosis,
           gapSummary: '途中での符号や関係の捉え方を、次のカードで一緒に確認してみよう。',
         }
       : explanation.misconceptionDiagnosis,
+    keyFocusPoints: explanation.keyFocusPoints.map((pt, idx) =>
+      leakedLocations.has(`keyFocusPoints[${idx}].explanation`) ||
+      leakedLocations.has(`keyFocusPoints[${idx}].title`)
+        ? {
+            title: '式のしくみを見直そう',
+            explanation: '答えを先に追わず、どのルールが使われているかを1つ確かめよう。',
+          }
+        : pt,
+    ),
+    whyExplanations: {
+      analogy: hasLeak('whyExplanations.analogy')
+        ? {
+            title: '身近なイメージで考えてみよう',
+            body: '天秤のように左右のつり合いを保ちながら、同じ操作をくり返すと見通しがよくなるよ。',
+          }
+        : explanation.whyExplanations.analogy,
+      visual: hasLeak('whyExplanations.visual')
+        ? {
+            ...explanation.whyExplanations.visual,
+            body: '下の図を見ながら、最初にどこを動かすかイメージしてみよう。',
+          }
+        : explanation.whyExplanations.visual,
+      textbook: {
+        ...explanation.whyExplanations.textbook,
+        body: leakedLocations.has('whyExplanations.textbook.body')
+          ? '等式の性質や基本の定義を一般的な形で確認してから、自分の問題にあてはめてみよう。'
+          : explanation.whyExplanations.textbook.body,
+        formulaTex: leakedLocations.has('whyExplanations.textbook.formulaTex')
+          ? null
+          : explanation.whyExplanations.textbook.formulaTex,
+      },
+    },
+    nextStepHint: hasLeak('nextStepHint')
+      ? {
+          firstAction: '上の「なぜ？」の考え方を使って、自分で最初の1行を書いてみよう。',
+          checkQuestion: '元の式に当てはめたとき、左右が同じになるか確かめてみてね。',
+        }
+      : explanation.nextStepHint,
   };
 }
 

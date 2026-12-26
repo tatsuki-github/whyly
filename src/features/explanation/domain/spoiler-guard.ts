@@ -46,6 +46,13 @@ function collectPublicCardTexts(
     { location: 'nextStepHint.checkQuestion', text: explanation.nextStepHint.checkQuestion },
   ];
 
+  if (explanation.whyExplanations.textbook.formulaTex) {
+    items.push({
+      location: 'whyExplanations.textbook.formulaTex',
+      text: explanation.whyExplanations.textbook.formulaTex,
+    });
+  }
+
   explanation.keyFocusPoints.forEach((pt, idx) => {
     items.push({ location: `keyFocusPoints[${idx}].title`, text: pt.title });
     items.push({ location: `keyFocusPoints[${idx}].explanation`, text: pt.explanation });

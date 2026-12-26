@@ -67,7 +67,7 @@ flowchart LR
 
     subgraph Data["Cloudflare Bindings & External LLM"]
         D1["Cloudflare D1 (SQLite)<br/>+ Drizzle ORM"]
-        WAI["Workers AI (env.AI)<br/>/ Gemini 2.5 Flash / OpenAI"]
+        WAI["Gemini 3.5 Flash-Lite<br/>→ 3.8 Flash → Workers AI"]
     end
 
     UI --> API
@@ -83,7 +83,7 @@ flowchart LR
 | :--- | :--- | :--- |
 | **Frontend / Runtime** | Cloudflare Workers, [vinext](https://github.com/cloudflare/vinext), React 19, TypeScript (strict), Tailwind CSS v4 | 単一リポジトリで型共有・エッジ配信。モバイルファースト（375px 幅）・WCAG AA・44px タッチターゲット・ネイティブ `<dialog>`/`<progress>`/`<output>` を適用 |
 | **数式・図解描画** | KaTeX (`trust: false`) / 型安全 SVG プリミティブ 4 種 | LLM に生 SVG を書かせず、Zod 構造化データ（数直線・方程式の天秤・座標平面・ステップ図）を React SVG で決定論描画し、XSS と図崩れをゼロ化 |
-| **AI / LLM** | Zod + JSON Schema Structured Outputs（自動切替） | `GEMINI_API_KEY` → `OPENAI_API_KEY` → Cloudflare Workers AI（`@cf/meta/llama-3.3-70b-instruct-fp8-fast`）の順で自動選択。`anyOf` 厳密スキーマ＋限定リトライ＋アプリ側 Zod 再検証で保護 |
+| **AI / LLM** | Zod + JSON Schema Structured Outputs（多段フォールバック） | `gemini-3.5-flash-lite` → `gemini-3.8-flash` → `OPENAI_API_KEY` → Cloudflare Workers AI（`@cf/meta/llama-3.3-70b-instruct-fp8-fast`）の順で自動フォールバック。完全 JSON テンプレート・`formulaTex` ネタバレ検知・破損アーティファクト自動サニタイズで保護 |
 | **DB / ORM** | Cloudflare D1（SQLite）, Drizzle ORM | 再帰 CTE（`WITH RECURSIVE`）による単元 DAG 走査、FK/CHECK 制約、`learner_id` 先頭の複合インデックス設計 |
 | **認証・プライバシー** | 署名付き匿名ゲスト Cookie（HMAC-SHA256） | 登録壁ゼロで 1 分デモを実現しつつ、DB には SHA-256 ハッシュのみ保存し全クエリに `learner_id` を強制（IDOR 404）。氏名・学校名・ノート生画像は非保存 |
 | **コスト制御・観測性** | 解説キャッシュ, 原子的レート制限, Workers Logs/Traces | 定番問題のハッシュキャッシュ（ライブ実測 14〜17ms）、タイムアウト、日次回数制限、構造化 JSON ログ（トークン/遅延/コスト記録） |
@@ -131,8 +131,8 @@ pnpm db:migrate:remote
 pnpm db:seed:remote
 pnpm deploy
 
-# 任意: Gemini 2.5 Flash とマルチモーダル画像 OCR を有効化
-pnpm wrangler secret put GEMINI_API_KEY --config dist/server/wrangler.json
+# 任意: OpenAI キーを追加すると Eval Judge が異系列（gpt-4o）へ自動切替
+pnpm wrangler secret put OPENAI_API_KEY --config dist/server/wrangler.json
 ```
 
 ---

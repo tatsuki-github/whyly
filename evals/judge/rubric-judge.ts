@@ -163,6 +163,42 @@ export function buildJudgeUserPrompt(item: GoldenItem, output: WhylyExplanation)
   ].join('\n');
 }
 
+export function isRetryableEvalError(err: unknown): boolean {
+  if (err instanceof DOMException && err.name === 'TimeoutError') return true;
+  const msg = err instanceof Error ? err.message : String(err);
+  return /HTTP (429|500|502|503|504)|aborted due to timeout|UNAVAILABLE|RESOURCE_EXHAUSTED/i.test(
+    msg,
+  );
+}
+
+export async function sleepMs(ms: number): Promise<void> {
+  await new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+export async function withEvalRetry<T>(
+  fn: () => Promise<T>,
+  options?: { readonly maxAttempts?: number; readonly baseDelayMs?: number },
+): Promise<T> {
+  const maxAttempts = options?.maxAttempts ?? 4;
+  const baseDelayMs = options?.baseDelayMs ?? 2_000;
+  let lastError: unknown;
+
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    try {
+      return await fn();
+    } catch (err) {
+      lastError = err;
+      if (attempt === maxAttempts - 1 || !isRetryableEvalError(err)) {
+        throw err;
+      }
+      const jitter = Math.floor(Math.random() * 500);
+      await sleepMs(baseDelayMs * 2 ** attempt + jitter);
+    }
+  }
+
+  throw lastError instanceof Error ? lastError : new Error('Retry exhausted');
+}
+
 export async function judgeExplanation(params: {
   readonly item: GoldenItem;
   readonly output: WhylyExplanation;
@@ -171,7 +207,7 @@ export async function judgeExplanation(params: {
 }): Promise<JudgeCallOutput> {
   const systemPrompt = buildJudgeSystemPrompt();
   const userPrompt = buildJudgeUserPrompt(params.item, params.output);
-  const timeoutMs = params.timeoutMs ?? 30_000;
+  const timeoutMs = params.timeoutMs ?? 45_000;
 
   let lastError: unknown;
   for (let attempt = 0; attempt < 2; attempt += 1) {
@@ -181,27 +217,32 @@ export async function judgeExplanation(params: {
           ? userPrompt
           : `${userPrompt}\n\n[再試行] 前回の出力はJSONスキーマ不一致でした。必須キーのみ含む有効なJSONオブジェクトで回答してください。`;
 
-      const res: ProviderCallResult =
-        params.config.provider === 'gemini'
-          ? await callGeminiJson({
-              apiKey: params.config.apiKey,
-              modelName: params.config.modelName,
-              systemPrompt,
-              userPrompt: prompt,
-              maxOutputTokens: 2048,
-              temperature: 0,
-              thinkingBudget: 1024,
-              timeoutMs,
-            })
-          : await callOpenAiJson({
-              apiKey: params.config.apiKey,
-              modelName: params.config.modelName,
-              systemPrompt,
-              userPrompt: prompt,
-              maxOutputTokens: 1024,
-              temperature: 0,
-              timeoutMs,
-            });
+      const res: ProviderCallResult = await withEvalRetry(
+        () =>
+          params.config.provider === 'gemini'
+            ? callGeminiJson({
+                apiKey: params.config.apiKey,
+                modelName: params.config.modelName,
+                systemPrompt,
+                userPrompt: prompt,
+                maxOutputTokens: 2048,
+                temperature: 0,
+                // Keep thinking LOW so Judge stays accurate yet avoids 30s timeouts
+                thinkingLevel: 'LOW',
+                thinkingBudget: 512,
+                timeoutMs,
+              })
+            : callOpenAiJson({
+                apiKey: params.config.apiKey,
+                modelName: params.config.modelName,
+                systemPrompt,
+                userPrompt: prompt,
+                maxOutputTokens: 1024,
+                temperature: 0,
+                timeoutMs,
+              }),
+        { maxAttempts: 4, baseDelayMs: 3_000 },
+      );
 
       const parsed = JudgeEvaluationSchema.parse(extractJsonObject(res.text));
       return {

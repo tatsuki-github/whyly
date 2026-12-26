@@ -19,7 +19,7 @@ import {
   extractJsonObject,
 } from '@/shared/ai/providers';
 import { runDeterministicChecks } from './checks/deterministic';
-import { judgeExplanation, selectJudgeConfig } from './judge/rubric-judge';
+import { judgeExplanation, selectJudgeConfig, sleepMs, withEvalRetry } from './judge/rubric-judge';
 import { buildEvalReport, formatEvalMarkdown } from './report';
 import {
   type EvalItemResult,
@@ -39,8 +39,10 @@ interface CliOptions {
   readonly generatorModel?: string;
   readonly judgeModel?: string;
   readonly limit?: number;
+  readonly delayMs: number;
   readonly skipJudge: boolean;
   readonly comparePath?: string;
+  readonly resumePath?: string;
   readonly outDir: string;
   readonly datasetPath: string;
 }
@@ -66,6 +68,9 @@ function parseCliArgs(argv: readonly string[]): CliOptions {
 
   const limitStr = getFlag('limit');
   const limit = limitStr ? Number.parseInt(limitStr, 10) : undefined;
+  const delayStr = getFlag('delay-ms');
+  const parsedDelay = delayStr ? Number.parseInt(delayStr, 10) : undefined;
+  const defaultDelayMs = mode === 'full' ? 2500 : mode === 'samples-judge' ? 2000 : 0;
 
   return {
     mode,
@@ -74,8 +79,13 @@ function parseCliArgs(argv: readonly string[]): CliOptions {
     generatorModel: getFlag('model'),
     judgeModel: getFlag('judge-model'),
     limit: limit && Number.isFinite(limit) && limit > 0 ? limit : undefined,
+    delayMs:
+      parsedDelay !== undefined && Number.isFinite(parsedDelay) && parsedDelay >= 0
+        ? parsedDelay
+        : defaultDelayMs,
     skipJudge: argv.includes('--skip-judge'),
     comparePath: getFlag('compare'),
+    resumePath: getFlag('resume'),
     outDir: getFlag('out-dir') ?? 'evals/reports',
     datasetPath: getFlag('dataset') ?? 'evals/datasets/junior_high_math_v1.jsonl',
   };
@@ -329,10 +339,31 @@ async function main(): Promise<void> {
 
   const results: EvalItemResult[] = [];
   const sampleMap = new Map(SAMPLE_PROBLEMS_SEED.map((s) => [s.id, s.explanation]));
+  const resumeReport = options.resumePath
+    ? (JSON.parse(readFileSync(options.resumePath, 'utf8')) as EvalReport)
+    : null;
+  const resumeMap = new Map((resumeReport?.items ?? []).map((r) => [r.id, r]));
 
   for (let i = 0; i < items.length; i += 1) {
     const item = items[i];
     if (!item) continue;
+
+    // Reuse previously fully passed items when --resume is provided
+    const previous = resumeMap.get(item.id);
+    if (
+      previous &&
+      previous.generationError === null &&
+      previous.deterministic.schemaValid &&
+      (options.skipJudge || !judgeConfig || previous.judge !== null)
+    ) {
+      results.push(previous);
+      console.log(`[${i + 1}/${items.length}] SKIP(cached) ${item.id}`);
+      continue;
+    }
+
+    if (options.delayMs > 0 && i > 0) {
+      await sleepMs(options.delayMs);
+    }
 
     const startedAt = Date.now();
     let rawOutput: unknown = null;
@@ -354,7 +385,11 @@ async function main(): Promise<void> {
         latencyMs = 120;
         inputTokens = 900;
         outputTokens = 450;
-        estimatedCostMicrousd = estimateCostMicrousd('gemini-2.5-flash', inputTokens, outputTokens);
+        estimatedCostMicrousd = estimateCostMicrousd(
+          'gemini-3.5-flash-lite',
+          inputTokens,
+          outputTokens,
+        );
       } else {
         const genCfg = resolveGeneratorConfig(
           options.provider,
@@ -367,25 +402,29 @@ async function main(): Promise<void> {
           stuckType: item.stuckType,
           learnerAttemptText: item.learnerAttemptText ?? undefined,
         });
-        const callRes =
-          genCfg.provider === 'gemini'
-            ? await callGeminiJson({
-                apiKey: genCfg.apiKey,
-                modelName: genCfg.modelName,
-                systemPrompt,
-                userPrompt,
-                maxOutputTokens: 2500,
-                thinkingBudget: 0,
-                timeoutMs: 30_000,
-              })
-            : await callOpenAiJson({
-                apiKey: genCfg.apiKey,
-                modelName: genCfg.modelName,
-                systemPrompt,
-                userPrompt,
-                maxOutputTokens: 2500,
-                timeoutMs: 30_000,
-              });
+        const callRes = await withEvalRetry(
+          () =>
+            genCfg.provider === 'gemini'
+              ? callGeminiJson({
+                  apiKey: genCfg.apiKey,
+                  modelName: genCfg.modelName,
+                  systemPrompt,
+                  userPrompt,
+                  maxOutputTokens: 2500,
+                  thinkingLevel: 'MINIMAL',
+                  thinkingBudget: 0,
+                  timeoutMs: 30_000,
+                })
+              : callOpenAiJson({
+                  apiKey: genCfg.apiKey,
+                  modelName: genCfg.modelName,
+                  systemPrompt,
+                  userPrompt,
+                  maxOutputTokens: 2500,
+                  timeoutMs: 30_000,
+                }),
+          { maxAttempts: 4, baseDelayMs: 2_500 },
+        );
         modelName = callRes.modelName;
         inputTokens = callRes.inputTokens;
         outputTokens = callRes.outputTokens;
