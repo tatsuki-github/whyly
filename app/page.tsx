@@ -1,5 +1,5 @@
 import { env } from 'cloudflare:workers';
-import { SampleProblemGrid } from '@/features/curriculum/components/SampleProblemGrid';
+import { HomeDemoShowcase } from '@/features/curriculum/components/HomeDemoShowcase';
 import { listActiveSampleProblems } from '@/features/curriculum/repositories/unit-repository';
 import { createDb } from '@/shared/db/client';
 import { ArrowRight, BookOpen, Layers, PlusCircle, ShieldCheck, Sparkles } from 'lucide-react';
@@ -28,7 +28,6 @@ const FEATURES = [
 export default async function HomePage() {
   const db = createDb(env.DB);
   const allSamples = await listActiveSampleProblems(db);
-  const featuredSamples = allSamples.filter((s) => s.subjectId === 'math').slice(0, 4);
 
   return (
     <div className="space-y-8">
@@ -90,14 +89,14 @@ export default async function HomePage() {
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <h2 className="text-lg font-extrabold text-ink sm:text-xl">
-              1分で体験！サンプル問題（4種）
+              1分で体験！5教科サンプル問題
             </h2>
             <p className="mt-0.5 text-xs text-ink-secondary">
-              ワンタップで数直線・天秤・座標平面・ステップ図解の『なぜ』カードをすべて試せるよ。
+              教科を選んで、数直線・天秤・グラフ・比較表・年表の『なぜ』カードをワンタップで試せるよ。
             </p>
           </div>
         </div>
-        <SampleProblemGrid samples={featuredSamples} />
+        <HomeDemoShowcase samples={allSamples} />
         <div className="flex flex-col items-center justify-between gap-2 rounded-2xl border border-brand-100 bg-brand-50/50 px-4 py-3 sm:flex-row">
           <p className="text-xs font-medium text-ink-secondary">
             数学・英語・理科・社会・国語（中1〜中3）の定番問題をもっと試せるよ。

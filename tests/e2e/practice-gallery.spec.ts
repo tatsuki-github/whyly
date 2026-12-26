@@ -8,7 +8,20 @@ test.describe('Whyly mobile (375px) 5-subject practice gallery & /ask', () => {
     page.on('pageerror', (err) => pageErrors.push(err.message));
 
     await page.goto('/');
+    await expect(page.getByRole('heading', { name: '1分で体験！5教科サンプル問題' })).toBeVisible();
     await expect(page.getByRole('article')).toHaveCount(4);
+
+    // Switch home 1-min demo tabs across all 5 subjects (no API fetch, zero overflow)
+    const homeTabs = page.getByRole('tablist', { name: '体験する教科を選ぶ' });
+    await homeTabs.getByRole('tab', { name: '英語' }).click();
+    await expect(page.getByRole('article')).toHaveCount(3);
+    await expect(page.getByRole('article').first()).toContainText('英語');
+    await homeTabs.getByRole('tab', { name: '社会' }).click();
+    await expect(page.getByRole('article')).toHaveCount(3);
+    await expect(page.getByRole('article').first()).toContainText('社会');
+    await homeTabs.getByRole('tab', { name: '数学' }).click();
+    await expect(page.getByRole('article')).toHaveCount(4);
+
     await page.getByRole('link', { name: /全30問（5教科）を見る/ }).click();
 
     await expect(page).toHaveURL(/\/practice$/);
