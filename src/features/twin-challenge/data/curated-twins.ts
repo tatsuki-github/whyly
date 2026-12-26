@@ -1,5 +1,9 @@
 import { LIBRARY_EXTRA_TWINS_BY_SAMPLE_ID } from '@/features/twin-challenge/data/library-twins';
 import { LIBRARY_BATCH2_TWINS_BY_SAMPLE_ID } from '@/features/twin-challenge/data/library-twins-batch2';
+import { LIBRARY_BATCH3_ENGLISH_TWINS_BY_SAMPLE_ID } from '@/features/twin-challenge/data/library-twins-batch3-english';
+import { LIBRARY_BATCH3_JAPANESE_TWINS_BY_SAMPLE_ID } from '@/features/twin-challenge/data/library-twins-batch3-japanese';
+import { LIBRARY_BATCH3_SCIENCE_TWINS_BY_SAMPLE_ID } from '@/features/twin-challenge/data/library-twins-batch3-science';
+import { LIBRARY_BATCH3_SOCIAL_TWINS_BY_SAMPLE_ID } from '@/features/twin-challenge/data/library-twins-batch3-social';
 import { LIBRARY_ENGLISH_ASPECTS_TWINS_BY_SAMPLE_ID } from '@/features/twin-challenge/data/library-twins-english-aspects';
 import { LIBRARY_JAPANESE_ASPECTS_TWINS_BY_SAMPLE_ID } from '@/features/twin-challenge/data/library-twins-japanese-aspects';
 import { LIBRARY_MATH_ASPECTS_TWINS_BY_SAMPLE_ID } from '@/features/twin-challenge/data/library-twins-math-aspects';
@@ -222,4 +226,8 @@ export const CURATED_TWINS_BY_SAMPLE_ID: Readonly<Record<string, TwinChallengeGe
   ...LIBRARY_SCIENCE_ASPECTS_TWINS_BY_SAMPLE_ID,
   ...LIBRARY_SOCIAL_ASPECTS_TWINS_BY_SAMPLE_ID,
   ...LIBRARY_JAPANESE_ASPECTS_TWINS_BY_SAMPLE_ID,
+  ...LIBRARY_BATCH3_ENGLISH_TWINS_BY_SAMPLE_ID,
+  ...LIBRARY_BATCH3_SCIENCE_TWINS_BY_SAMPLE_ID,
+  ...LIBRARY_BATCH3_SOCIAL_TWINS_BY_SAMPLE_ID,
+  ...LIBRARY_BATCH3_JAPANESE_TWINS_BY_SAMPLE_ID,
 };

@@ -1,5 +1,9 @@
 import { BATCH2_MATH_ENGLISH_SEED } from '@/features/curriculum/data/library/batch2-math-english.seed';
 import { BATCH2_SCI_SOC_JPN_SEED } from '@/features/curriculum/data/library/batch2-science-social-japanese.seed';
+import { BATCH3_ENGLISH_SEED } from '@/features/curriculum/data/library/batch3-english.seed';
+import { BATCH3_JAPANESE_SEED } from '@/features/curriculum/data/library/batch3-japanese.seed';
+import { BATCH3_SCIENCE_SEED } from '@/features/curriculum/data/library/batch3-science.seed';
+import { BATCH3_SOCIAL_SEED } from '@/features/curriculum/data/library/batch3-social.seed';
 import { ENGLISH_ASPECTS_SEED } from '@/features/curriculum/data/library/english-aspects.seed';
 import { ENGLISH_LIBRARY_EXTRA_SEED } from '@/features/curriculum/data/library/english-extra.seed';
 import { JAPANESE_ASPECTS_SEED } from '@/features/curriculum/data/library/japanese-aspects.seed';
@@ -336,4 +340,8 @@ export const SAMPLE_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
   ...SCIENCE_ASPECTS_SEED,
   ...SOCIAL_ASPECTS_SEED,
   ...JAPANESE_ASPECTS_SEED,
+  ...BATCH3_ENGLISH_SEED,
+  ...BATCH3_SCIENCE_SEED,
+  ...BATCH3_SOCIAL_SEED,
+  ...BATCH3_JAPANESE_SEED,
 ];

@@ -14,7 +14,7 @@ function extractMathExpressions(text: string): string[] {
 }
 
 describe('CURATED_TWINS_BY_SAMPLE_ID quality gate', () => {
-  it('covers every single curated library problem (303/303)', () => {
+  it('covers every single curated library problem (495/495)', () => {
     for (const sp of SAMPLE_PROBLEMS_SEED) {
       expect(CURATED_TWINS_BY_SAMPLE_ID[sp.id], `Missing twin for ${sp.id}`).toBeDefined();
     }

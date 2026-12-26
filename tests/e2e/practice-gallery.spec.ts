@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('Whyly mobile (375px) 5-subject library & /ask', () => {
-  test('5教科101単元・303問ライブラリの検索・教科/学年/分野/観点/進捗絞り込み・Empty State・社会timeline即起動（375px）', async ({
+  test('5教科165単元・495問ライブラリの検索・教科/学年/分野/観点/進捗絞り込み・Empty State・社会timeline即起動（375px）', async ({
     page,
   }) => {
     const pageErrors: string[] = [];
@@ -33,11 +33,11 @@ test.describe('Whyly mobile (375px) 5-subject library & /ask', () => {
     await homeTabs.getByRole('tab', { name: '数学' }).click();
     await expect(page.getByRole('article')).toHaveCount(4);
 
-    await page.getByRole('link', { name: /101単元・全303問ライブラリを開く/ }).click();
+    await page.getByRole('link', { name: /165単元・全495問ライブラリを開く/ }).click();
 
     await expect(page).toHaveURL(/\/practice$/);
     await expect(page.getByRole('heading', { name: '5教科 学習ライブラリ' })).toBeVisible();
-    await expect(page.getByText('クリア済 0 / 303 問（101単元・0%）')).toBeVisible();
+    await expect(page.getByText('クリア済 0 / 495 問（165単元・0%）')).toBeVisible();
     // Initial pagination renders 18 cards for crisp mobile scrolling
     await expect(page.getByRole('article')).toHaveCount(18);
     await page.getByRole('button', { name: /さらに 24 問を表示/ }).click();
@@ -75,11 +75,14 @@ test.describe('Whyly mobile (375px) 5-subject library & /ask', () => {
     await expect(page.getByRole('article')).toHaveCount(1);
     await page.getByRole('button', { name: '絞り込みをリセット' }).click();
 
-    // Switch to 社会 (51) -> 中2 (18), verify URL query sync persists across card open + browser back
+    // Switch to 社会 (99) -> 中2 (33), verify URL query sync persists across card open + browser back
     await page.getByRole('tab', { name: /社会/ }).click();
+    await expect(page.getByRole('tab', { name: /社会\s*\(99\)/ })).toBeVisible();
     await page.getByRole('tab', { name: /中2/ }).click();
     await expect(page).toHaveURL(/\/practice\?subject=social&grade=8$/);
     await expect(page.getByRole('article')).toHaveCount(18);
+    await page.getByRole('button', { name: /さらに 15 問を表示/ }).click();
+    await expect(page.getByRole('article')).toHaveCount(33);
 
     const postPromise = page.waitForResponse(
       (res) => res.request().method() === 'POST' && new URL(res.url()).pathname === '/api/sessions',
@@ -146,18 +149,20 @@ test.describe('Whyly mobile (375px) 5-subject library & /ask', () => {
 
     // Reload preserves URL and surfaces 要復習 shortcut pill + status=review filter
     await page.reload();
-    await expect(page.getByText('クリア済 0 / 303 問（101単元・0%）')).toBeVisible();
+    await expect(page.getByText('クリア済 0 / 495 問（165単元・0%）')).toBeVisible();
     await page.getByRole('button', { name: '要復習 1問' }).click();
     await expect(page).toHaveURL(/status=review/);
     await expect(page.getByRole('article')).toHaveCount(1);
     await expect(page.getByRole('article').first()).toContainText('要復習');
     await expect(page.getByRole('article').first()).toContainText('解き直す');
 
-    // Direct shared URL renders filtered on first paint
+    // Direct shared URL renders filtered on first paint (英語 中2 = 33問, 初期18問表示)
     await page.goto('/practice?subject=english&grade=8');
     await expect(page.getByRole('tab', { name: /英語/ })).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByRole('tab', { name: /中2/ })).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByRole('article')).toHaveCount(18);
+    await page.getByRole('button', { name: /さらに 15 問を表示/ }).click();
+    await expect(page.getByRole('article')).toHaveCount(33);
 
     // /ask subject chip toggles math symbol chips cleanly
     await page.goto('/ask');

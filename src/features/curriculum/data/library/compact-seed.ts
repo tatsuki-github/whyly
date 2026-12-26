@@ -6,7 +6,7 @@ export interface CompactProblemInput {
   readonly id: string;
   readonly unitId: string;
   readonly mextAspect: 'knowledge' | 'thinking';
-  readonly difficulty: 1 | 3;
+  readonly difficulty: 1 | 2 | 3;
   readonly title: string;
   readonly badge: string;
   readonly problemText: string;
