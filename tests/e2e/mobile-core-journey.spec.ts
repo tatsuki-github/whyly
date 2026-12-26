@@ -61,7 +61,13 @@ test.describe('Whyly mobile (375px) critical user journeys', () => {
         /\/api\/sessions\/[^/?]+$/.test(new URL(res.url()).pathname),
     );
     const linearFuncCard = page.getByRole('article').filter({ hasText: SAMPLE_LINEAR_FUNC_TITLE });
-    await linearFuncCard.getByRole('button', { name: /1分で(試す|学ぶ)/ }).click();
+    const startBtn = linearFuncCard.getByRole('button', { name: /1分で(試す|学ぶ)/ });
+    await expect(async () => {
+      if (new URL(page.url()).pathname === '/' && !(await startBtn.isDisabled())) {
+        await startBtn.click();
+      }
+      await expect(page).toHaveURL(/\/sessions\/[^/?]+$/, { timeout: 2000 });
+    }).toPass();
 
     const sessionGetRes = await sessionGetPromise;
     expect(sessionGetRes.ok()).toBe(true);

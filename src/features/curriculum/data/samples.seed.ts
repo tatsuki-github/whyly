@@ -1,12 +1,16 @@
 import { BATCH2_MATH_ENGLISH_SEED } from '@/features/curriculum/data/library/batch2-math-english.seed';
 import { BATCH2_SCI_SOC_JPN_SEED } from '@/features/curriculum/data/library/batch2-science-social-japanese.seed';
+import { ENGLISH_ASPECTS_SEED } from '@/features/curriculum/data/library/english-aspects.seed';
 import { ENGLISH_LIBRARY_EXTRA_SEED } from '@/features/curriculum/data/library/english-extra.seed';
+import { JAPANESE_ASPECTS_SEED } from '@/features/curriculum/data/library/japanese-aspects.seed';
 import { JAPANESE_LIBRARY_EXTRA_SEED } from '@/features/curriculum/data/library/japanese-extra.seed';
 import { MATH_ASPECTS_J1_SEED } from '@/features/curriculum/data/library/math-aspects-j1.seed';
 import { MATH_ASPECTS_J2_SEED } from '@/features/curriculum/data/library/math-aspects-j2.seed';
 import { MATH_ASPECTS_J3_SEED } from '@/features/curriculum/data/library/math-aspects-j3.seed';
 import { MATH_LIBRARY_EXTRA_SEED } from '@/features/curriculum/data/library/math-extra.seed';
+import { SCIENCE_ASPECTS_SEED } from '@/features/curriculum/data/library/science-aspects.seed';
 import { SCIENCE_LIBRARY_EXTRA_SEED } from '@/features/curriculum/data/library/science-extra.seed';
+import { SOCIAL_ASPECTS_SEED } from '@/features/curriculum/data/library/social-aspects.seed';
 import { SOCIAL_LIBRARY_EXTRA_SEED } from '@/features/curriculum/data/library/social-extra.seed';
 import { OTHER_SUBJECTS_PROBLEMS_SEED } from '@/features/curriculum/data/other-subjects-problems.seed';
 import { EXTRA_PRACTICE_PROBLEMS_SEED } from '@/features/curriculum/data/practice-problems.seed';
@@ -328,4 +332,8 @@ export const SAMPLE_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
   ...MATH_ASPECTS_J1_SEED,
   ...MATH_ASPECTS_J2_SEED,
   ...MATH_ASPECTS_J3_SEED,
+  ...ENGLISH_ASPECTS_SEED,
+  ...SCIENCE_ASPECTS_SEED,
+  ...SOCIAL_ASPECTS_SEED,
+  ...JAPANESE_ASPECTS_SEED,
 ];
