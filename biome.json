@@ -11,7 +11,9 @@
       "worker-configuration.d.ts",
       "next-env.d.ts",
       "src/shared/db/migrations",
-      "evals/reports"
+      "evals/reports",
+      "playwright-report",
+      "test-results"
     ]
   },
   "formatter": {

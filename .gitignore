@@ -7,3 +7,6 @@ next-env.d.ts
 .wrangler/
 evals/reports/*.json
 evals/reports/*.md
+playwright-report/
+test-results/
+.dev.vars

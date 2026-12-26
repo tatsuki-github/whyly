@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { renderSafeKatexHtml, tokenizeMathAndBold } from './MathMarkdown';
+import { renderSafeKatexHtml, tokenizeInlineMath, tokenizeMathAndBold } from './MathMarkdown';
 
 describe('tokenizeMathAndBold', () => {
   it('parses inline dollar math in Japanese empathy messages', () => {
@@ -31,6 +31,22 @@ describe('tokenizeMathAndBold', () => {
       { kind: 'text', value: '：' },
       { kind: 'math', value: 'x + 1 = 3' },
       { kind: 'text', value: ' だよ' },
+    ]);
+  });
+
+  it('parses inline math nested inside bold text', () => {
+    const outer = tokenizeMathAndBold('建物の**地下3階（$-3$）からスタート**するよ');
+    expect(outer).toEqual([
+      { kind: 'text', value: '建物の' },
+      { kind: 'bold', value: '地下3階（$-3$）からスタート' },
+      { kind: 'text', value: 'するよ' },
+    ]);
+    expect(tokenizeInlineMath('地下3階（$-3$）と \\(x\\) の式')).toEqual([
+      { kind: 'text', value: '地下3階（' },
+      { kind: 'math', value: '-3' },
+      { kind: 'text', value: '）と ' },
+      { kind: 'math', value: 'x' },
+      { kind: 'text', value: ' の式' },
     ]);
   });
 

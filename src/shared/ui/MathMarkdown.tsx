@@ -73,6 +73,34 @@ export function MathBlock({ tex, className = '' }: { tex: string; className?: st
 }
 
 /**
+ * Tokenizes inline LaTeX ($...$ or \(...\)) only, used inside bold segments so
+ * nested math like **地下3階（$-3$）** renders with KaTeX without leaking dollar signs.
+ */
+export function tokenizeInlineMath(
+  input: string,
+): readonly { readonly kind: 'text' | 'math'; readonly value: string }[] {
+  const tokens: { readonly kind: 'text' | 'math'; readonly value: string }[] = [];
+  const regex = /\$([^$\n]+)\$|\\\(([^)]+)\\\)/g;
+  let lastIndex = 0;
+
+  for (let match = regex.exec(input); match !== null; match = regex.exec(input)) {
+    if (match.index > lastIndex) {
+      tokens.push({ kind: 'text', value: input.slice(lastIndex, match.index) });
+    }
+    const mathValue = match[1] ?? match[2];
+    if (mathValue !== undefined) {
+      tokens.push({ kind: 'math', value: mathValue.trim() });
+    }
+    lastIndex = match.index + match[0].length;
+  }
+
+  if (lastIndex < input.length) {
+    tokens.push({ kind: 'text', value: input.slice(lastIndex) });
+  }
+  return tokens;
+}
+
+/**
  * Renders inline math ($...$ / \(...\)) and **bold** inside headings, badges, and single-line labels.
  */
 export function MathInlineText({ text, className = '' }: { text: string; className?: string }) {
@@ -87,7 +115,14 @@ export function MathInlineText({ text, className = '' }: { text: string; classNa
         if (tok.kind === 'bold') {
           return (
             <strong key={tokKey} className="font-bold">
-              {tok.value}
+              {tokenizeInlineMath(tok.value).map((inner, innerIdx) => {
+                const innerKey = `${inner.kind}-${innerIdx}-${inner.value.slice(0, 8)}`;
+                return inner.kind === 'math' ? (
+                  <MathInline key={innerKey} tex={inner.value} className="px-[0.06em]" />
+                ) : (
+                  <span key={innerKey}>{inner.value}</span>
+                );
+              })}
             </strong>
           );
         }

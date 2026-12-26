@@ -138,6 +138,8 @@ pnpm eval:dry-run   # 30 問フル Eval パイプライン＆レポート生成�
 pnpm eval           # 30 問フル Eval + LLM-as-a-Judge（要 GEMINI_API_KEY / OPENAI_API_KEY）
 pnpm eval:samples   # 事前キャッシュサンプル 4 問のみ Judge 採点
 pnpm build          # Cloudflare Workers 本番ビルド
+pnpm db:prepare:local # ローカル D1 へマイグレーション＋シード適用（非対話）
+pnpm test:e2e       # スマホ幅 375px Playwright E2E（要事前 pnpm build）
 ```
 
 ## ☁️ デプロイ（Cloudflare Workers）
@@ -161,7 +163,8 @@ pnpm wrangler secret put OPENAI_API_KEY --config dist/server/wrangler.json
 - [x] **Phase 2**: KaTeX / 安全 SVG 図解 4 種・ホーム 1 分デモ・入力 / OCR UI・段階的「なぜ」カード UI
 - [x] **Phase 3**: ミニ先生チェック・マイふりかえり履歴（土台単元 TOP3）
 - [x] **Phase 4（コア）**: 30 問データセット・Tier 1 決定論 Eval（`pnpm eval:fast`）・LLM-as-a-Judge 30/30 実測 `PASS`・GitHub Actions CI・ライブ疎通検証
-- [ ] **Phase 4（発展）**: 異系列 Judge（`gpt-4o`）での交差評価・実 VLM OCR 検証・Playwright E2E（スマホ 375px）
+- [x] **Phase 4（E2E）**: スマホ幅 375px Playwright E2E（1分デモ完走・KaTeX数式漏れ防止・横崩れ検証・答え分離・IDOR 404・Empty State・`/ask` 検証）＆ GitHub Actions CI 組み込み
+- [ ] **Phase 4（発展）**: 異系列 Judge（`gpt-4o`）での交差評価・実 VLM OCR 検証
 
 ---
 
