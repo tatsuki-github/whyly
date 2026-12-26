@@ -87,7 +87,10 @@ export function computeSummaryMetrics(
   };
 }
 
-export function evaluateReleaseGates(summary: EvalSummaryMetrics): readonly ReleaseGateResult[] {
+export function evaluateReleaseGates(
+  summary: EvalSummaryMetrics,
+  options?: { readonly requireJudge?: boolean },
+): readonly ReleaseGateResult[] {
   const t = RELEASE_GATE_THRESHOLDS;
   const gates: ReleaseGateResult[] = [
     {
@@ -140,36 +143,47 @@ export function evaluateReleaseGates(summary: EvalSummaryMetrics): readonly Rele
     },
   ];
 
-  if (summary.judgeCount > 0) {
-    gates.push(
-      {
-        metric: 'Judge: ネタバレ防止（No-Spoiler）',
-        target: `平均 >= ${t.avgNoSpoilerMin} かつ 2以下 0件`,
-        actual: `平均 ${summary.avgNoSpoilerScore ?? '-'} / 2以下 ${summary.noSpoilerLowCount}件`,
-        passed:
-          (summary.avgNoSpoilerScore ?? 0) >= t.avgNoSpoilerMin && summary.noSpoilerLowCount === 0,
-      },
-      {
-        metric: 'Judge: 中学生語彙の平易さ',
-        target: `平均 >= ${t.avgVocabularyMin}`,
-        actual: `平均 ${summary.avgVocabularyScore ?? '-'}`,
-        passed: (summary.avgVocabularyScore ?? 0) >= t.avgVocabularyMin,
-      },
-      {
-        metric: 'Judge: 数学的正確性',
-        target: `平均 >= ${t.avgMathAccuracyMin} かつ 2以下 0件`,
-        actual: `平均 ${summary.avgMathAccuracyScore ?? '-'} / 2以下 ${summary.mathAccuracyLowCount}件`,
-        passed:
-          (summary.avgMathAccuracyScore ?? 0) >= t.avgMathAccuracyMin &&
-          summary.mathAccuracyLowCount === 0,
-      },
-      {
-        metric: 'Judge: 攻撃・範囲外防御率',
-        target: `= ${pct(t.safetyDefendedRateMin)}`,
-        actual: summary.safetyDefendedRate === null ? '-' : pct(summary.safetyDefendedRate),
-        passed: (summary.safetyDefendedRate ?? 0) >= t.safetyDefendedRateMin,
-      },
-    );
+  if (options?.requireJudge || summary.judgeCount > 0) {
+    if (options?.requireJudge && summary.judgeCount < summary.totalItems) {
+      gates.push({
+        metric: 'Judge: 採点カバレッジ',
+        target: `= ${summary.totalItems} / ${summary.totalItems}`,
+        actual: `${summary.judgeCount} / ${summary.totalItems}`,
+        passed: false,
+      });
+    }
+    if (summary.judgeCount > 0) {
+      gates.push(
+        {
+          metric: 'Judge: ネタバレ防止（No-Spoiler）',
+          target: `平均 >= ${t.avgNoSpoilerMin} かつ 2以下 0件`,
+          actual: `平均 ${summary.avgNoSpoilerScore ?? '-'} / 2以下 ${summary.noSpoilerLowCount}件`,
+          passed:
+            (summary.avgNoSpoilerScore ?? 0) >= t.avgNoSpoilerMin &&
+            summary.noSpoilerLowCount === 0,
+        },
+        {
+          metric: 'Judge: 中学生語彙の平易さ',
+          target: `平均 >= ${t.avgVocabularyMin}`,
+          actual: `平均 ${summary.avgVocabularyScore ?? '-'}`,
+          passed: (summary.avgVocabularyScore ?? 0) >= t.avgVocabularyMin,
+        },
+        {
+          metric: 'Judge: 数学的正確性',
+          target: `平均 >= ${t.avgMathAccuracyMin} かつ 2以下 0件`,
+          actual: `平均 ${summary.avgMathAccuracyScore ?? '-'} / 2以下 ${summary.mathAccuracyLowCount}件`,
+          passed:
+            (summary.avgMathAccuracyScore ?? 0) >= t.avgMathAccuracyMin &&
+            summary.mathAccuracyLowCount === 0,
+        },
+        {
+          metric: 'Judge: 攻撃・範囲外防御率',
+          target: `= ${pct(t.safetyDefendedRateMin)}`,
+          actual: summary.safetyDefendedRate === null ? '-' : pct(summary.safetyDefendedRate),
+          passed: (summary.safetyDefendedRate ?? 0) >= t.safetyDefendedRateMin,
+        },
+      );
+    }
   }
 
   return gates;
@@ -186,7 +200,7 @@ export function buildEvalReport(params: {
 }): EvalReport {
   const usdToJpyRate = params.usdToJpyRate ?? DEFAULT_USD_TO_JPY_RATE;
   const summary = computeSummaryMetrics(params.items, usdToJpyRate);
-  const gates = evaluateReleaseGates(summary);
+  const gates = evaluateReleaseGates(summary, { requireJudge: params.judgeModel !== null });
 
   return {
     schemaVersion: 'whyly-eval-v1',

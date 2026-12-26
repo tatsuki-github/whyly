@@ -104,26 +104,30 @@ function NumberLineSvg({
               strokeDasharray={isPrimary ? undefined : '4 3'}
               markerEnd={marker}
             />
-            <rect
-              x={Math.max(6, Math.min(width - 98, midX - 46))}
-              y={arcY - 4}
-              width="92"
-              height="18"
-              rx="9"
-              fill={isPrimary ? '#eef2ff' : '#fffbeb'}
-              stroke={color}
-              strokeWidth="1"
-            />
-            <text
-              x={Math.max(52, Math.min(width - 52, midX))}
-              y={arcY + 9}
-              textAnchor="middle"
-              fontSize="9.5"
-              fontWeight="700"
-              fill={color}
-            >
-              {arrow.label}
-            </text>
+            {arrow.label.trim().length > 0 ? (
+              <>
+                <rect
+                  x={Math.max(6, Math.min(width - 98, midX - 46))}
+                  y={arcY - 4}
+                  width="92"
+                  height="18"
+                  rx="9"
+                  fill={isPrimary ? '#eef2ff' : '#fffbeb'}
+                  stroke={color}
+                  strokeWidth="1"
+                />
+                <text
+                  x={Math.max(52, Math.min(width - 52, midX))}
+                  y={arcY + 9}
+                  textAnchor="middle"
+                  fontSize="9.5"
+                  fontWeight="700"
+                  fill={color}
+                >
+                  {arrow.label}
+                </text>
+              </>
+            ) : null}
           </g>
         );
       })}

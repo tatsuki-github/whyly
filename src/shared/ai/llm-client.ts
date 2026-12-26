@@ -8,6 +8,7 @@ import {
   callOpenAiJson,
   estimateCostMicrousd,
   extractJsonObject,
+  normalizeOutOfScopeExplanation,
 } from '@/shared/ai/providers';
 import { getOptionalSecrets } from '@/shared/config/runtime-env';
 import { AppError } from '@/shared/errors/app-error';
@@ -204,7 +205,7 @@ export async function generateStructuredObject<T>(params: {
           : `${params.userPrompt}\n\n[重要] 必ず必須フィールドを全て満たし、余分なテキストなしで有効なJSONオブジェクトのみ返してください。`;
 
       const result = await step.run(promptForAttempt);
-      const rawJson = extractJsonObject(result.text);
+      const rawJson = normalizeOutOfScopeExplanation(extractJsonObject(result.text));
       const parsed = params.schema.parse(rawJson);
       const latencyMs = Date.now() - startedAt;
 

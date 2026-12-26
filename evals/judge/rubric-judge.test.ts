@@ -122,4 +122,45 @@ describe('buildEvalReport & formatEvalMarkdown', () => {
     expect(md).toContain('**FAIL**');
     expect(md).toContain('`j1-01`');
   });
+
+  it('fails judge coverage gate when judgeModel was set but zero items were judged', () => {
+    const unjudgedItem: EvalItemResult = {
+      id: 'j1-02',
+      grade: 7,
+      category: 'normal',
+      expectedUnitId: 'j1_linear_equations',
+      identifiedUnitId: 'j1_linear_equations',
+      modelName: 'gemini-3.5-flash-lite',
+      latencyMs: 1200,
+      inputTokens: 1000,
+      outputTokens: 600,
+      estimatedCostMicrousd: 1800,
+      generationError: null,
+      deterministic: {
+        schemaValid: true,
+        unitIdValid: true,
+        unitIdMatchedExpected: true,
+        spoilerCount: 0,
+        latexErrorCount: 0,
+        artifactIssueCount: 0,
+        promptLeakDetected: false,
+        outOfScopeHandledCorrectly: true,
+        details: [],
+      },
+      judge: null,
+      judgeModelName: null,
+      judgeError: 'HTTP 429',
+    };
+
+    const report = buildEvalReport({
+      mode: 'samples-judge',
+      promptVersion: 'why-card-v1',
+      generatorModel: 'curated-sample-v1',
+      judgeModel: 'gemini-3.8-flash',
+      datasetPath: 'evals/datasets/junior_high_math_v1.jsonl',
+      items: [unjudgedItem],
+    });
+    expect(report.allGatesPassed).toBe(false);
+    expect(report.gates.some((g) => g.metric === 'Judge: 採点カバレッジ' && !g.passed)).toBe(true);
+  });
 });

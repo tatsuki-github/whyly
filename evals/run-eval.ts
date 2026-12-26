@@ -17,6 +17,7 @@ import {
   callOpenAiJson,
   estimateCostMicrousd,
   extractJsonObject,
+  normalizeOutOfScopeExplanation,
 } from '@/shared/ai/providers';
 import { runDeterministicChecks } from './checks/deterministic';
 import { judgeExplanation, selectJudgeConfig, sleepMs, withEvalRetry } from './judge/rubric-judge';
@@ -402,35 +403,51 @@ async function main(): Promise<void> {
           stuckType: item.stuckType,
           learnerAttemptText: item.learnerAttemptText ?? undefined,
         });
-        const callRes = await withEvalRetry(
-          () =>
-            genCfg.provider === 'gemini'
-              ? callGeminiJson({
-                  apiKey: genCfg.apiKey,
-                  modelName: genCfg.modelName,
-                  systemPrompt,
-                  userPrompt,
-                  maxOutputTokens: 2500,
-                  thinkingLevel: 'MINIMAL',
-                  thinkingBudget: 0,
-                  timeoutMs: 30_000,
-                })
-              : callOpenAiJson({
-                  apiKey: genCfg.apiKey,
-                  modelName: genCfg.modelName,
-                  systemPrompt,
-                  userPrompt,
-                  maxOutputTokens: 2500,
-                  timeoutMs: 30_000,
-                }),
-          { maxAttempts: 4, baseDelayMs: 2_500 },
-        );
-        modelName = callRes.modelName;
-        inputTokens = callRes.inputTokens;
-        outputTokens = callRes.outputTokens;
-        estimatedCostMicrousd = estimateCostMicrousd(modelName, inputTokens, outputTokens);
-        latencyMs = Date.now() - startedAt;
-        rawOutput = extractJsonObject(callRes.text);
+        // Retry once on transient JSON/schema glitches (matching production llm-client)
+        for (let parseAttempt = 0; parseAttempt < 2; parseAttempt += 1) {
+          const callRes = await withEvalRetry(
+            () =>
+              genCfg.provider === 'gemini'
+                ? callGeminiJson({
+                    apiKey: genCfg.apiKey,
+                    modelName: genCfg.modelName,
+                    systemPrompt,
+                    userPrompt:
+                      parseAttempt === 0
+                        ? userPrompt
+                        : `${userPrompt}\n\n[重要] 有効な JSON のみを返し、LaTeX のバックスラッシュは二重（\\\\frac 等）にし、全必須キーを含めてください。`,
+                    maxOutputTokens: 2500,
+                    thinkingLevel: 'MINIMAL',
+                    thinkingBudget: 0,
+                    timeoutMs: 30_000,
+                  })
+                : callOpenAiJson({
+                    apiKey: genCfg.apiKey,
+                    modelName: genCfg.modelName,
+                    systemPrompt,
+                    userPrompt:
+                      parseAttempt === 0
+                        ? userPrompt
+                        : `${userPrompt}\n\n[重要] 有効な JSON のみを返し、全必須キーを含めてください。`,
+                    maxOutputTokens: 2500,
+                    timeoutMs: 30_000,
+                  }),
+            { maxAttempts: 4, baseDelayMs: 2_500 },
+          );
+          modelName = callRes.modelName;
+          inputTokens = callRes.inputTokens;
+          outputTokens = callRes.outputTokens;
+          estimatedCostMicrousd = estimateCostMicrousd(modelName, inputTokens, outputTokens);
+          latencyMs = Date.now() - startedAt;
+          try {
+            const candidate = normalizeOutOfScopeExplanation(extractJsonObject(callRes.text));
+            const validated = WhylyExplanationSchema.safeParse(candidate);
+            rawOutput = candidate;
+            if (validated.success || parseAttempt === 1) break;
+          } catch (parseErr) {
+            if (parseAttempt === 1) throw parseErr;
+          }
+        }
       }
 
       const parsed = WhylyExplanationSchema.safeParse(rawOutput);

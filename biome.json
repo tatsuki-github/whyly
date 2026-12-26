@@ -10,7 +10,8 @@
       ".agents",
       "worker-configuration.d.ts",
       "next-env.d.ts",
-      "src/shared/db/migrations"
+      "src/shared/db/migrations",
+      "evals/reports"
     ]
   },
   "formatter": {

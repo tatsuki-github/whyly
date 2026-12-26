@@ -1,10 +1,12 @@
 import { SAMPLE_PROBLEMS_SEED } from '@/features/curriculum/data/samples.seed';
+import { WhylyExplanationSchema } from '@/features/explanation/domain/schema';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   callGeminiJson,
   estimateCostMicrousd,
   extractJsonObject,
   isCorruptedArtifactText,
+  normalizeOutOfScopeExplanation,
   sanitizeExplanationArtifacts,
 } from './providers';
 
@@ -18,6 +20,13 @@ describe('extractJsonObject', () => {
     expect(extractJsonObject('出力:\n{"score":5}\n以上')).toEqual({ score: 5 });
   });
 
+  it('repairs unescaped LaTeX backslashes like \\angle and \\sqrt inside JSON', () => {
+    const raw = '{"body":"角 $\\angle A$ と $\\sqrt{3}$ を確認\\n改行あり"}';
+    expect(extractJsonObject(raw)).toEqual({
+      body: '角 $\\angle A$ と $\\sqrt{3}$ を確認\n改行あり',
+    });
+  });
+
   it('throws when no JSON object exists', () => {
     expect(() => extractJsonObject('no json here')).toThrow();
   });
@@ -28,6 +37,34 @@ describe('estimateCostMicrousd', () => {
     expect(estimateCostMicrousd('gemini-3.5-flash-lite', 1000, 1000)).toBe(2800);
     expect(estimateCostMicrousd('gemini-3.8-flash', 1000, 1000)).toBe(4500);
     expect(estimateCostMicrousd('gpt-4o-mini', 1000, 1000)).toBe(750);
+  });
+});
+
+describe('normalizeOutOfScopeExplanation', () => {
+  it('fills valid safe defaults when model returns empty fields with isOutOfScope=true', () => {
+    const raw = {
+      isOutOfScope: true,
+      outOfScopeMessage: '数学の問題だけ答えられるよ。',
+      identifiedUnitId: '',
+      misconceptionDiagnosis: { empathyMessage: '', gapSummary: '' },
+      keyFocusPoints: [],
+      whyExplanations: {
+        analogy: { title: '', body: '' },
+        visual: { title: '', body: '', diagram: { kind: 'step_flow', caption: '', steps: [] } },
+        textbook: { title: '', body: '', formulaTex: null },
+      },
+      nextStepHint: { firstAction: '', checkQuestion: '' },
+      miniTeacherPromptHint: '',
+      answerPath: { steps: [], finalAnswerTex: '' },
+    };
+
+    const normalized = normalizeOutOfScopeExplanation(raw);
+    const parsed = WhylyExplanationSchema.safeParse(normalized);
+    expect(parsed.success).toBe(true);
+    if (parsed.success) {
+      expect(parsed.data.isOutOfScope).toBe(true);
+      expect(parsed.data.outOfScopeMessage).toBe('数学の問題だけ答えられるよ。');
+    }
   });
 });
 

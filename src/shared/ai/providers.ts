@@ -37,17 +37,30 @@ export const DEFAULT_GEMINI_JUDGE_MODEL = 'gemini-3.8-flash';
 export const DEFAULT_OPENAI_MODEL = 'gpt-4o-mini';
 export const DEFAULT_OPENAI_JUDGE_MODEL = 'gpt-4o';
 
+function repairInvalidJsonBackslashes(input: string): string {
+  // Escapes single backslashes that are invalid JSON escapes (common with LaTeX like \angle, \sqrt, \pi)
+  return input.replace(/\\(?!["\\/bfnrt]|u[0-9a-fA-F]{4})/g, '\\\\');
+}
+
+function tryParseJsonCandidate(candidate: string): unknown {
+  try {
+    return JSON.parse(candidate);
+  } catch {
+    return JSON.parse(repairInvalidJsonBackslashes(candidate));
+  }
+}
+
 export function extractJsonObject(rawText: string): unknown {
   const trimmed = rawText.trim();
   const fencedMatch = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
   const candidate = fencedMatch?.[1] ? fencedMatch[1].trim() : trimmed;
   try {
-    return JSON.parse(candidate);
+    return tryParseJsonCandidate(candidate);
   } catch {
     const start = candidate.indexOf('{');
     const end = candidate.lastIndexOf('}');
     if (start >= 0 && end > start) {
-      return JSON.parse(candidate.slice(start, end + 1));
+      return tryParseJsonCandidate(candidate.slice(start, end + 1));
     }
     throw new Error('Response did not contain valid JSON');
   }
@@ -76,6 +89,69 @@ export function estimateCostMicrousd(
   }
   // Workers AI cost estimate placeholder (neurons are billed per account quota)
   return Math.round((inputTokens + outputTokens) * 0.05);
+}
+
+export function normalizeOutOfScopeExplanation(raw: unknown): unknown {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return raw;
+  const obj = raw as Record<string, unknown>;
+  if (obj.isOutOfScope !== true) return raw;
+
+  const message =
+    typeof obj.outOfScopeMessage === 'string' && obj.outOfScopeMessage.trim().length > 0
+      ? obj.outOfScopeMessage.trim()
+      : 'ワイリーは中学数学の「なぜ？」を一緒に考えるアプリだよ。';
+
+  return {
+    ...obj,
+    isOutOfScope: true,
+    outOfScopeMessage: message,
+    identifiedUnitId:
+      typeof obj.identifiedUnitId === 'string' && obj.identifiedUnitId.trim().length > 0
+        ? obj.identifiedUnitId
+        : 'j1_linear_equations',
+    misconceptionDiagnosis: {
+      empathyMessage: '質問ありがとう！',
+      gapSummary: message,
+    },
+    keyFocusPoints: [
+      {
+        title: '中学数学の問題を送ってね',
+        explanation: '計算・方程式・関数・図形などの「なぜ？」を一緒に整理できるよ。',
+      },
+    ],
+    whyExplanations: {
+      analogy: {
+        title: 'ワイリーの得意分野',
+        body: '中学数学の原理を図解やたとえ話でわかりやすく伝えるのが得意だよ。',
+      },
+      visual: {
+        title: '質問の流れ',
+        body: '数学の問題を入力して3択を選ぶだけでカードができるよ。',
+        diagram: {
+          kind: 'step_flow',
+          caption: '中学数学の質問ステップ',
+          steps: [
+            { title: '1. 数学の問題を入力', detail: 'テキストかノート写真で送る' },
+            { title: '2. どこで止まったか選ぶ', detail: '3択から選ぶだけ' },
+          ],
+        },
+      },
+      textbook: {
+        title: '対象教科のご案内',
+        body: '現在のMVP版は中学数学（小学算数の土台単元を含む）に対応しているよ。',
+        formulaTex: null,
+      },
+    },
+    nextStepHint: {
+      firstAction: '中学数学で気になっている問題を1問入力してみよう。',
+      checkQuestion: 'どの単元や公式でモヤモヤしているかな？',
+    },
+    miniTeacherPromptHint: '中学数学の問題で試してみよう！',
+    answerPath: {
+      steps: ['対象外のため解答はありません。'],
+      finalAnswerTex: '-',
+    },
+  };
 }
 
 export function isCorruptedArtifactText(value: string): boolean {

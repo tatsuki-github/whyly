@@ -49,7 +49,7 @@ export const NumberLineDiagramSchema = z.object({
       z.object({
         from: z.number().finite(),
         to: z.number().finite(),
-        label: z.string().min(1).max(24),
+        label: z.string().max(24),
       }),
     )
     .max(3),
