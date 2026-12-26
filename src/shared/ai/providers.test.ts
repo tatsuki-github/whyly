@@ -6,6 +6,7 @@ import {
   estimateCostMicrousd,
   extractJsonObject,
   isCorruptedArtifactText,
+  normalizeCompareTablePayload,
   normalizeOutOfScopeExplanation,
   sanitizeExplanationArtifacts,
 } from './providers';
@@ -37,6 +38,105 @@ describe('estimateCostMicrousd', () => {
     expect(estimateCostMicrousd('gemini-3.5-flash-lite', 1000, 1000)).toBe(2800);
     expect(estimateCostMicrousd('gemini-3.8-flash', 1000, 1000)).toBe(4500);
     expect(estimateCostMicrousd('gpt-4o-mini', 1000, 1000)).toBe(750);
+  });
+});
+
+describe('normalizeCompareTablePayload', () => {
+  it('drops redundant left header column when model emits 3 columns and 2 row values', () => {
+    const base = SAMPLE_PROBLEMS_SEED[0]?.explanation;
+    if (!base) throw new Error('missing sample');
+
+    const raw = {
+      ...base,
+      whyExplanations: {
+        ...base.whyExplanations,
+        visual: {
+          ...base.whyExplanations.visual,
+          diagram: {
+            kind: 'compare_table',
+            caption: '光合成と呼吸の比較',
+            columns: ['項目', '光合成', '呼吸'],
+            rows: [
+              { label: '働く時間', values: ['光があるとき', '昼も夜も'] },
+              { label: '出す気体', values: ['酸素', '二酸化炭素'] },
+            ],
+          },
+        },
+      },
+    };
+
+    const parsed = WhylyExplanationSchema.safeParse(normalizeCompareTablePayload(raw));
+    expect(parsed.success).toBe(true);
+    if (parsed.success && parsed.data.whyExplanations.visual.diagram.kind === 'compare_table') {
+      expect(parsed.data.whyExplanations.visual.diagram.columns).toEqual(['光合成', '呼吸']);
+      expect(parsed.data.whyExplanations.visual.diagram.rows[0]?.values).toEqual([
+        '光があるとき',
+        '昼も夜も',
+      ]);
+    }
+  });
+
+  it('converts 2-column label/value compare_table into step_flow losslessly', () => {
+    const base = SAMPLE_PROBLEMS_SEED[0]?.explanation;
+    if (!base) throw new Error('missing sample');
+
+    const raw = {
+      ...base,
+      whyExplanations: {
+        ...base.whyExplanations,
+        visual: {
+          ...base.whyExplanations.visual,
+          diagram: {
+            kind: 'compare_table',
+            caption: 'for と since の使い分け',
+            columns: ['表現', '後ろにくるもの'],
+            rows: [
+              { label: 'for', values: ['期間（どれくらい）'] },
+              { label: 'since', values: ['開始時点（いつから）'] },
+            ],
+          },
+        },
+      },
+    };
+
+    const parsed = WhylyExplanationSchema.safeParse(normalizeCompareTablePayload(raw));
+    expect(parsed.success).toBe(true);
+    if (parsed.success) {
+      expect(parsed.data.whyExplanations.visual.diagram).toEqual({
+        kind: 'step_flow',
+        caption: 'for と since の使い分け',
+        steps: [
+          { title: 'for', detail: '期間（どれくらい）' },
+          { title: 'since', detail: '開始時点（いつから）' },
+        ],
+      });
+    }
+  });
+
+  it('leaves already valid compare_table diagrams untouched', () => {
+    const base = SAMPLE_PROBLEMS_SEED[0]?.explanation;
+    if (!base) throw new Error('missing sample');
+
+    const raw = {
+      ...base,
+      whyExplanations: {
+        ...base.whyExplanations,
+        visual: {
+          ...base.whyExplanations.visual,
+          diagram: {
+            kind: 'compare_table',
+            caption: '比較',
+            columns: ['A', 'B'],
+            rows: [
+              { label: '特徴', values: ['x', 'y'] },
+              { label: '例', values: ['1', '2'] },
+            ],
+          },
+        },
+      },
+    };
+
+    expect(normalizeCompareTablePayload(raw)).toBe(raw);
   });
 });
 

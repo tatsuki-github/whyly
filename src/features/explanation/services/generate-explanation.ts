@@ -1,5 +1,5 @@
 import type { PrerequisiteTraceItem } from '@/features/curriculum/domain/dag';
-import { getDefaultUnitIdForSubject } from '@/features/curriculum/domain/subjects';
+import { type SubjectId, getDefaultUnitIdForSubject } from '@/features/curriculum/domain/subjects';
 import {
   getPrerequisiteTrace,
   getUnitById,
@@ -47,6 +47,7 @@ export interface CreatedSessionResult {
 function sanitizeSpoilersIfNeeded(
   explanation: WhylyExplanation,
   requestId: string,
+  subjectId: SubjectId = 'math',
 ): WhylyExplanation {
   const leaks = detectSpoilerLeaks(explanation);
   if (leaks.length === 0) return explanation;
@@ -62,21 +63,24 @@ function sanitizeSpoilersIfNeeded(
   const leakedLocations = new Set(leaks.map((l) => l.location));
   const hasLeak = (prefix: string): boolean =>
     [...leakedLocations].some((loc) => loc === prefix || loc.startsWith(`${prefix}.`));
+  const isMath = subjectId === 'math';
 
   return {
     ...explanation,
     misconceptionDiagnosis: hasLeak('misconceptionDiagnosis')
       ? {
           ...explanation.misconceptionDiagnosis,
-          gapSummary: '途中での符号や関係の捉え方を、次のカードで一緒に確認してみよう。',
+          gapSummary: isMath
+            ? '途中での符号や関係の捉え方を、次のカードで一緒に確認してみよう。'
+            : 'ポイントの整理や条件の見分け方を、次のカードで一緒に確認してみよう。',
         }
       : explanation.misconceptionDiagnosis,
     keyFocusPoints: explanation.keyFocusPoints.map((pt, idx) =>
       leakedLocations.has(`keyFocusPoints[${idx}].explanation`) ||
       leakedLocations.has(`keyFocusPoints[${idx}].title`)
         ? {
-            title: '式のしくみを見直そう',
-            explanation: '答えを先に追わず、どのルールが使われているかを1つ確かめよう。',
+            title: 'ルールやしくみを見直そう',
+            explanation: '答えを先に追わず、どのルールや背景が関わっているかを1つ確かめよう。',
           }
         : pt,
     ),
@@ -84,19 +88,21 @@ function sanitizeSpoilersIfNeeded(
       analogy: hasLeak('whyExplanations.analogy')
         ? {
             title: '身近なイメージで考えてみよう',
-            body: '天秤のように左右のつり合いを保ちながら、同じ操作をくり返すと見通しがよくなるよ。',
+            body: isMath
+              ? '天秤のように左右のつり合いを保ちながら、同じ操作をくり返すと見通しがよくなるよ。'
+              : '身近な場面や役割分担に置き換えてみると、仕組みがつながりやすくなるよ。',
           }
         : explanation.whyExplanations.analogy,
       visual: hasLeak('whyExplanations.visual')
         ? {
             ...explanation.whyExplanations.visual,
-            body: '下の図を見ながら、最初にどこを動かすかイメージしてみよう。',
+            body: '下の図や表を見ながら、ポイントの違いをイメージしてみよう。',
           }
         : explanation.whyExplanations.visual,
       textbook: {
         ...explanation.whyExplanations.textbook,
         body: leakedLocations.has('whyExplanations.textbook.body')
-          ? '等式の性質や基本の定義を一般的な形で確認してから、自分の問題にあてはめてみよう。'
+          ? '基本のルールや定義を一般的な形で確認してから、自分の問題にあてはめてみよう。'
           : explanation.whyExplanations.textbook.body,
         formulaTex: leakedLocations.has('whyExplanations.textbook.formulaTex')
           ? null
@@ -105,8 +111,8 @@ function sanitizeSpoilersIfNeeded(
     },
     nextStepHint: hasLeak('nextStepHint')
       ? {
-          firstAction: '上の「なぜ？」の考え方を使って、自分で最初の1行を書いてみよう。',
-          checkQuestion: '元の式に当てはめたとき、左右が同じになるか確かめてみてね。',
+          firstAction: '上の「なぜ？」の考え方を使って、自分で最初のポイントを選んでみよう。',
+          checkQuestion: '問題文の条件に合っているか、もう1回確かめてみない？',
         }
       : explanation.nextStepHint,
   };
@@ -188,6 +194,7 @@ export async function createExplanationSession(params: {
       jsonSchema: WHYLY_EXPLANATION_JSON_SCHEMA as unknown as Record<string, unknown>,
       maxOutputTokens: 2500,
       timeoutMs: 25_000,
+      subjectId: params.input.subjectId,
     });
 
     // Guard: ensure identifiedUnitId exists in DB units catalog for the selected subject
@@ -209,7 +216,11 @@ export async function createExplanationSession(params: {
       });
     }
 
-    fullExplanation = sanitizeSpoilersIfNeeded(artifactClean.explanation, params.requestId);
+    fullExplanation = sanitizeSpoilersIfNeeded(
+      artifactClean.explanation,
+      params.requestId,
+      params.input.subjectId,
+    );
     modelName = generated.modelName;
     latencyMs = generated.latencyMs;
     estimatedCostMicrousd = generated.estimatedCostMicrousd;

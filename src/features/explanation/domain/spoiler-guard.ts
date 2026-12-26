@@ -16,6 +16,9 @@ const EXPLICIT_SPOILER_PATTERNS: readonly RegExp[] = [
   /答えは\s*[^\s。！？、]{1,20}(です|になる|だよ)/,
   /正解は\s*[^\s。！？、]{1,20}(です|になる|だよ)/,
   /最終的な答えは/,
+  /正解の(?:選択肢|語句|単語|敬語|品詞)は/,
+  /選ぶべき(?:形|答え|選択肢|語)は/,
+  /正しい(?:形|答え|選択肢|語)は\s*[「『"']?[^\s。！？、]{1,20}(?:です|だよ|になる)/,
 ];
 
 function stripLatexFormatting(tex: string): string {
@@ -25,6 +28,17 @@ function stripLatexFormatting(tex: string): string {
     .replace(/\s+/g, '')
     .normalize('NFKC')
     .toLowerCase();
+}
+
+function escapeRegExp(input: string): string {
+  return input.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function extractPlainAnswerToken(finalAnswerTex: string): string | null {
+  const stripped = stripLatexFormatting(finalAnswerTex).trim();
+  if (stripped.length < 2 || stripped.length > 24) return null;
+  if (/[（）()／/,]/.test(stripped)) return null;
+  return stripped;
 }
 
 function collectPublicCardTexts(
@@ -71,6 +85,15 @@ export function detectSpoilerLeaks(explanation: WhylyExplanation): readonly Spoi
   const checkExactAnswer =
     normalizedAnswer.length >= 3 &&
     (/[=<>]/.test(normalizedAnswer) || /\\frac/.test(explanation.answerPath.finalAnswerTex));
+  const plainToken = !checkExactAnswer
+    ? extractPlainAnswerToken(explanation.answerPath.finalAnswerTex)
+    : null;
+  const declarativeChoicePattern = plainToken
+    ? new RegExp(
+        `[「『"']?${escapeRegExp(plainToken)}[」』"']?(?:が正しい|を選ぶ|を選ぼう|にしよう|が正解|を使おう|が答え)`,
+        'i',
+      )
+    : null;
 
   for (const field of collectPublicCardTexts(explanation)) {
     for (const pattern of EXPLICIT_SPOILER_PATTERNS) {
@@ -91,6 +114,14 @@ export function detectSpoilerLeaks(explanation: WhylyExplanation): readonly Spoi
         findings.push({
           location: field.location,
           reason: `Final answer expression "${explanation.answerPath.finalAnswerTex}" leaked in public card`,
+        });
+      }
+    } else if (declarativeChoicePattern) {
+      const normalizedField = field.text.normalize('NFKC').replace(/\s+/g, '').replace(/\$/g, '');
+      if (declarativeChoicePattern.test(normalizedField)) {
+        findings.push({
+          location: field.location,
+          reason: `Declarative non-math answer leak detected for "${plainToken}"`,
         });
       }
     }

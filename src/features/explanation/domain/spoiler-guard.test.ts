@@ -93,6 +93,46 @@ describe('detectSpoilerLeaks', () => {
     const findings = detectSpoilerLeaks(leaky);
     expect(findings.some((f) => f.location === 'whyExplanations.textbook.formulaTex')).toBe(true);
   });
+
+  it('flags declarative non-math choice spoilers (English/Japanese) without false positives', () => {
+    const base = makeSampleExplanation();
+    const leakyEnglish = makeSampleExplanation({
+      identifiedUnitId: 'eng_j1_third_singular',
+      nextStepHint: {
+        firstAction: 'この場合は「play」を選ぼう。',
+        checkQuestion: 'どうして原形になるのかな？',
+      },
+      answerPath: {
+        steps: ['Doesが三単現のsを引き受けている'],
+        finalAnswerTex: '\\text{play}',
+      },
+    });
+    expect(
+      detectSpoilerLeaks(leakyEnglish).some((f) => f.location === 'nextStepHint.firstAction'),
+    ).toBe(true);
+
+    const safeEnglish = makeSampleExplanation({
+      identifiedUnitId: 'eng_j1_third_singular',
+      nextStepHint: {
+        firstAction: 'play と plays のどちらがたすきを渡したあとの形か見比べよう。',
+        checkQuestion: 'Does があるとき、動詞はどんな形になるかな？',
+      },
+      answerPath: {
+        steps: ['Doesが三単現のsを引き受けている'],
+        finalAnswerTex: '\\text{play}',
+      },
+    });
+    expect(detectSpoilerLeaks(safeEnglish)).toEqual([]);
+
+    const leakyPhrase = makeSampleExplanation({
+      ...base,
+      nextStepHint: {
+        firstAction: '正解の敬語は「いらっしゃる」です。',
+        checkQuestion: '主語は誰かな？',
+      },
+    });
+    expect(detectSpoilerLeaks(leakyPhrase).length).toBeGreaterThan(0);
+  });
 });
 
 describe('validateLatexExpressions', () => {

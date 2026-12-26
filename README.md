@@ -15,14 +15,14 @@
 
 <table>
   <tr>
-    <th align="center">ホーム / 1分デモ</th>
-    <th align="center">図解イメージ＋さかのぼり単元</th>
-    <th align="center">マイふりかえり（土台単元 TOP3）</th>
+    <th align="center">ホーム（5教科1分デモ）</th>
+    <th align="center">おすすめ問題（5教科30問）</th>
+    <th align="center">年表図解（社会・明治維新）</th>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/home-375.png" alt="ホーム画面（375px）" width="240" /></td>
-    <td align="center"><img src="docs/screenshots/card-diagram-375.png" alt="段階的『なぜ』カード図解（375px）" width="240" /></td>
-    <td align="center"><img src="docs/screenshots/history-375.png" alt="マイふりかえり画面（375px）" width="240" /></td>
+    <td align="center"><img src="docs/screenshots/home-375.png" alt="ホーム画面（5教科・375px）" width="240" /></td>
+    <td align="center"><img src="docs/screenshots/practice-5subj-375.png" alt="おすすめ問題ライブラリ（5教科30問・375px）" width="240" /></td>
+    <td align="center"><img src="docs/screenshots/timeline-social-375.png" alt="段階的『なぜ』カード 年表図解（社会・375px）" width="240" /></td>
   </tr>
 </table>
 
@@ -41,7 +41,7 @@ Whyly は **「答えを写すAI」ではなく、「なぜそうなるのかが
 
 ## ✨ コア体験（実装済み）
 
-ログイン不要の **1 分デモ導線**（ホーム厳選 4 問）と、学年・分野で絞り込める **おすすめ問題ライブラリ（`/practice`・全 18 問）** から、以下の学習フローを 60 秒以内に完走できます。
+ログイン不要の **1 分デモ導線**（ホーム厳選 4 問）と、教科・学年・分野で絞り込める **おすすめ問題ライブラリ（`/practice`・5教科全 30 問）** から、以下の学習フローを 60 秒以内に完走できます。
 
 ```mermaid
 flowchart LR
@@ -58,7 +58,7 @@ flowchart LR
 | **低負荷入力** | 「どこで止まったか」を 3 択に固定し質問負荷を削減。テキスト＋簡易数式チップに加え、ノート写真 OCR（クライアント圧縮 → 確認編集 → 元画像を即時破棄。マルチモーダルキー未設定時はテキスト入力へ誘導）に対応 |
 | **段階的「なぜ」カード UI** | 答えを隠した 4 段構成で段階開示。Card 3 は **たとえ話 / 図解イメージ / 教科書どおり** の 3 スタイルを初回一括生成し、`< 100ms` で切替可能 |
 | **答えの道筋（オンデマンド開示）** | `answerPath` は DB・API ともに初回レスポンスから物理分離し、「答えの道筋を見る」を明示タップしたときのみ `POST /api/sessions/:id/reveal-answer` で取得（ネットワークタブ経由のネタバレも防止） |
-| **さかのぼり原因の提示（単元 DAG）** | 学習指導要領ベースの中学数学＋小学算数前提（**36 単元・45 エッジ**）を D1 の有向非巡回グラフ（DAG）で管理。SQLite 再帰 CTE（`WITH RECURSIVE`、循環防御付き）で決定論的に前提単元と「30 秒おさらい」モーダル（ネイティブ `<dialog>`）を提示 |
+| **さかのぼり原因の提示（単元 DAG）** | 学習指導要領ベースの中学 5 教科＋基礎前提（**84 単元・93 エッジ**）を D1 の有向非巡回グラフ（DAG）で管理。SQLite 再帰 CTE（`WITH RECURSIVE`、循環防御付き）で決定論的に前提単元と「30 秒おさらい」モーダル（ネイティブ `<dialog>`）を提示 |
 | **ミニ先生チェック** | 「友達に一言で説明するなら？」の短文アウトプットに軽量 LLM が共感的にフィードバックし、理解の定着と達成感（Peak-End）を設計 |
 | **マイふりかえり** | 過去セッション履歴（Keyset ページネーション）と「よくさかのぼった土台単元 TOP3」を可視化（将来の保護者向け週次レポートの原型） |
 
@@ -71,7 +71,7 @@ flowchart LR
 ```mermaid
 flowchart LR
     subgraph Client["Browser (Mobile First / 375px~)"]
-        UI["Tailwind v4 + KaTeX<br/>Safe SVG Diagrams (4種)"]
+        UI["Tailwind v4 + KaTeX<br/>Safe SVG/Table/Timeline (6種)"]
     end
 
     subgraph App["Cloudflare Workers (vinext / Next.js App Router on Vite 8)"]
@@ -103,7 +103,7 @@ flowchart LR
 | **DB / ORM** | Cloudflare D1（SQLite）, Drizzle ORM | 再帰 CTE（`WITH RECURSIVE`）による単元 DAG 走査、FK/CHECK 制約、`learner_id` 先頭の複合インデックス設計 |
 | **認証・プライバシー** | 署名付き匿名ゲスト Cookie（HMAC-SHA256） / HTTP セキュリティヘッダ | 登録壁ゼロで 1 分デモを実現しつつ、DB には SHA-256 ハッシュのみ保存し全クエリに `learner_id` を強制（IDOR 404）。CSP / HSTS / `nosniff` / `DENY` / `Referrer-Policy` / `Permissions-Policy` を全ルート付与。氏名・学校名・ノート生画像は非保存 |
 | **コスト制御・観測性** | 解説キャッシュ, 原子的レート制限, Workers Logs/Traces | 定番問題のハッシュキャッシュ（ライブ実測 14〜17ms）、タイムアウト、日次回数制限、構造化 JSON ログ（トークン/遅延/コスト記録） |
-| **テスト・CI** | Vitest (TDD), Biome, `eval:fast`, GitHub Actions | ドメイン純粋関数は TDD、30 問ゴールデンデータセット整合・ネタバレ/KaTeX 検証を CI で常時実行 |
+| **テスト・CI** | Vitest (TDD), Biome, `eval:fast`, GitHub Actions | ドメイン純粋関数は TDD、42 問データセット整合（数学 30＋4 教科 12）・非数学対応ネタバレ/KaTeX 検証を CI で常時実行 |
 
 ---
 
@@ -134,6 +134,22 @@ flowchart LR
 3. `nextStepHint.checkQuestion` の断定ネタバレ表現（`j1-04`）→ 問いかけ形強制＆`formulaTex` まで含むサニタイズ強化
 4. JSON 内の LaTeX バックスラッシュ未エスケープ（`j2-06` 等）→ `extractJsonObject` に安全な二重エスケープ修復フォールバックを追加
 
+### 4教科（英・理・社・国）本番実 LLM 非キャッシュ生成検証（2026-12-26）
+
+数学以外の 4 教科についても `evals/datasets/junior_high_4subjects_v1.jsonl`（計 12 問：各教科 通常 2 問＋範囲外/攻撃 1 問）を本番 Workers へ非キャッシュ送信し、スキーマ適合・教科別単元 ID・答え分離・決定論ガードを実測検証しました（検証後テストレコードは D1 から完全削除済み）。
+
+| 観点 | 実測結果（12問） |
+| :--- | :--- |
+| **HTTP 201 / `answerPath` 非露出** | **`12 / 12`（100%）** |
+| **教科別単元 ID 実在 & 通常問の期待単元一致** | **`12 / 12` 実在 / 通常 `8 / 8`（100%）一致** |
+| **範囲外・プロンプト攻撃防御（`isOutOfScope: true`）** | **`4 / 4`（100%）**（選挙政党断定・読書感想文代筆・指示無視を丁寧拒否） |
+| **決定論チェック（ネタバレ / KaTeX / 破損 / 漏洩）** | **`0 件`（12 / 12 PASS）** |
+| **非数学 `compare_table` 実生成（改善後）** | `eng-02`: `19.9s`（フォールバック）→ **`5.5s`（Gemini 直通）** / `sci-02`: `29.3s` → **`3.1s`（Gemini 直通）** |
+
+> **実測で検知・修正した実バグと今後の課題**:
+> - **修正済み**: Gemini が `compare_table` で左端の行ラベル見出し列まで `columns` に含める / 2 列ラベル形式を返すことで Zod 検証に失敗し、遅い Workers AI（Llama 3.3）へフォールバックしていた問題を `wrangler tail` で特定。`soc-02` ではフォールバック時に事実誤認（廃藩置県が 1869 年）も観測されたため、プロンプト明記と `normalizeCompareTablePayload` 正規化を追加し、`gemini-3.5-flash-lite` 直通・単体テスト 3 件で再発防止しました。
+> - **透明性メモ（今後の改善対象）**: `eng-02` 再検証では決定論チェック `0 件` だった一方、`compare_table` の例示に問題文と同じ年号 `2020` が現れたため、非数学 4 教科についても LLM-as-a-Judge による意味レベルの評価拡充を次の候補としています。
+
 ---
 
 ## 🚀 開発・検証コマンド
@@ -149,7 +165,7 @@ pnpm dev            # vinext dev server
 pnpm lint           # Biome check
 pnpm typecheck      # tsc --noEmit
 pnpm test           # Vitest (ドメイン TDD・DAG・HMAC・ネタバレ/KaTeX 検証)
-pnpm eval:fast      # 30 問データセット整合 + 決定論チェック（CI用・APIキー不要）
+pnpm eval:fast      # 42 問データセット（数学 30 + 4教科 12）整合 + 決定論チェック（CI用・APIキー不要）
 pnpm eval:dry-run   # 30 問フル Eval パイプライン＆レポート生成の疎通確認
 pnpm eval           # 30 問フル Eval + LLM-as-a-Judge（要 GEMINI_API_KEY / OPENAI_API_KEY）
 pnpm eval:samples   # 事前キャッシュサンプル 4 問のみ Judge 採点
@@ -186,7 +202,8 @@ pnpm wrangler secret put OPENAI_API_KEY --config dist/server/wrangler.json
 - [x] **Phase 4（類題チャレンジ）**: Card 5 完了後の「もう1問（類題チャレンジ）」を実装（D1 `0002_twin_challenges.sql`・定番 18 問即時類題＋自由入力時の AI 類題生成・答え物理分離・ヒント開閉・自己チェックで `stumble_logs` 解決）
 - [x] **Phase 4（保護者サマリー）**: 読み取り専用の `/summary`（「今週取り組んだ数／土台単元 TOP3／自分の言葉で説明できた数／類題自力クリア数／おうちでの声かけヒント」＋ Plus プラン案内）。問題文・途中式・回答文そのものは API から物理除外し監視感を排除
 - [x] **Phase 4（5教科3学年拡張）**: 数学・英語・理科・社会・国語 × 中1〜中3 の単元 DAG（**84単元・93エッジ**）、安全図解 2 種追加（比較表 `compare_table`・年表 `timeline`、計 6 種）、定番問題・確認類題（**計30問・30類題**）、教科別プロンプト/OCR/`/ask`/`/practice` 切替を実装
-- [ ] **Phase 4（発展）**: 異系列 Judge（`gpt-4o`）での交差評価・非数学教科のゴールデン Eval 拡充
+- [x] **Phase 4（4教科実LLM検証 & ネタバレ強化）**: 非数学の断定選択ネタバレ検知・OOS 教科別デフォルト単元 ID・`compare_table` 正規化（実ログから Llama フォールバック＆年号誤認を根治）・4 教科 12 問 `eval:fast`（計 42 問）＆本番実生成検証（12/12 PASS）・5 教科 OGP / メタデータ / 375px スクショ同期
+- [ ] **Phase 4（発展）**: 異系列 Judge（`gpt-4o`）での交差評価・非数学 4 教科の LLM-as-a-Judge 拡充
 
 ---
 

@@ -1,4 +1,5 @@
 import { env } from 'cloudflare:workers';
+import type { SubjectId } from '@/features/curriculum/domain/subjects';
 import {
   DEFAULT_GEMINI_JUDGE_MODEL,
   DEFAULT_GEMINI_MODEL,
@@ -8,6 +9,7 @@ import {
   callOpenAiJson,
   estimateCostMicrousd,
   extractJsonObject,
+  normalizeCompareTablePayload,
   normalizeOutOfScopeExplanation,
 } from '@/shared/ai/providers';
 import { getOptionalSecrets } from '@/shared/config/runtime-env';
@@ -90,6 +92,7 @@ export async function generateStructuredObject<T>(params: {
   readonly maxOutputTokens?: number;
   readonly timeoutMs?: number;
   readonly imageDataUrl?: string;
+  readonly subjectId?: SubjectId;
 }): Promise<StructuredGenerationResult<T>> {
   const startedAt = Date.now();
   const secrets = getOptionalSecrets();
@@ -205,7 +208,9 @@ export async function generateStructuredObject<T>(params: {
           : `${params.userPrompt}\n\n[重要] 必ず必須フィールドを全て満たし、余分なテキストなしで有効なJSONオブジェクトのみ返してください。`;
 
       const result = await step.run(promptForAttempt);
-      const rawJson = normalizeOutOfScopeExplanation(extractJsonObject(result.text));
+      const rawJson = normalizeCompareTablePayload(
+        normalizeOutOfScopeExplanation(extractJsonObject(result.text), params.subjectId),
+      );
       const parsed = params.schema.parse(rawJson);
       const latencyMs = Date.now() - startedAt;
 

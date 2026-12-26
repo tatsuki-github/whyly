@@ -4,9 +4,9 @@ import Link from 'next/link';
 import './globals.css';
 
 const SITE_URL = 'https://whyly.tatsuki-tsuchiyama.workers.dev';
-const SITE_TITLE = 'ワイリー（Whyly）｜「なぜ？」が腹落ちするAI数学ノート';
+const SITE_TITLE = 'ワイリー（Whyly）｜「なぜ？」が腹落ちする中学5教科AIノート';
 const SITE_DESCRIPTION =
-  '答えをいきなり教えない。思考のズレと原理を段階的カードと図解で解き明かし、自分の言葉で説明できるようになる中学生向けAI学習アプリ。';
+  '答えをいきなり教えない。思考のズレと原理を段階的カード・安全図解6種（数直線/天秤/座標/ステップ/比較表/年表）で解き明かし、自分の言葉で説明できるようになる中学5教科AI学習アプリ。';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

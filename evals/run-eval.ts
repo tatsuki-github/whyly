@@ -112,10 +112,12 @@ function loadDataset(datasetPath: string): readonly GoldenItem[] {
 
 function runFastMode(datasetPath: string): void {
   const rows = loadDataset(datasetPath);
+  const extra4SubjRows = loadDataset('evals/datasets/junior_high_4subjects_v1.jsonl');
+  const allRows = [...rows, ...extra4SubjRows];
   const unitIds = new Set(UNITS_SEED.map((u) => u.id));
   let failures = 0;
 
-  for (const row of rows) {
+  for (const row of allRows) {
     if (!unitIds.has(row.unitId)) {
       console.error(`[FAIL] Dataset ${row.id}: unknown unitId "${row.unitId}"`);
       failures += 1;
@@ -150,7 +152,7 @@ function runFastMode(datasetPath: string): void {
   }
 
   console.log(
-    `\nEval fast summary: dataset=${rows.length} items, units=${UNITS_SEED.length}, edges=${UNIT_PREREQUISITES_SEED.length}, samples=${SAMPLE_PROBLEMS_SEED.length}, failures=${failures}`,
+    `\nEval fast summary: dataset=${allRows.length} items (${rows.length} math + ${extra4SubjRows.length} 4-subject), units=${UNITS_SEED.length}, edges=${UNIT_PREREQUISITES_SEED.length}, samples=${SAMPLE_PROBLEMS_SEED.length}, failures=${failures}`,
   );
 
   if (failures > 0) process.exit(1);

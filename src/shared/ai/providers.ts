@@ -1,3 +1,4 @@
+import { type SubjectId, getSubjectMeta } from '@/features/curriculum/domain/subjects';
 import type { WhylyExplanation } from '@/features/explanation/domain/schema';
 import { AppError } from '@/shared/errors/app-error';
 
@@ -91,11 +92,84 @@ export function estimateCostMicrousd(
   return Math.round((inputTokens + outputTokens) * 0.05);
 }
 
-export function normalizeOutOfScopeExplanation(raw: unknown): unknown {
+export function normalizeCompareTablePayload(raw: unknown): unknown {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return raw;
+  const obj = raw as Record<string, unknown>;
+  const why = obj.whyExplanations;
+  if (!why || typeof why !== 'object' || Array.isArray(why)) return raw;
+  const visual = (why as Record<string, unknown>).visual;
+  if (!visual || typeof visual !== 'object' || Array.isArray(visual)) return raw;
+  const diagram = (visual as Record<string, unknown>).diagram;
+  if (!diagram || typeof diagram !== 'object' || Array.isArray(diagram)) return raw;
+  const d = diagram as Record<string, unknown>;
+  if (d.kind !== 'compare_table' || !Array.isArray(d.columns) || !Array.isArray(d.rows)) {
+    return raw;
+  }
+  if (d.rows.length < 2) return raw;
+
+  const rowRecords = d.rows.map((row) =>
+    row && typeof row === 'object' && !Array.isArray(row) ? (row as Record<string, unknown>) : null,
+  );
+  if (rowRecords.some((r) => !r || !Array.isArray(r.values))) return raw;
+
+  const validRows = rowRecords as Record<string, unknown>[];
+  const allMatchLen = (expected: number) =>
+    validRows.every((r) => (r.values as unknown[]).length === expected);
+
+  let nextDiagram: Record<string, unknown> | null = null;
+
+  // Case A: LLM included a left row-header column (e.g. ["項目", "光合成", "呼吸"] with 2 values per row).
+  if (d.columns.length === 3 && allMatchLen(2)) {
+    nextDiagram = { ...d, columns: d.columns.slice(1) };
+  }
+  // Case B: LLM emitted a 2-column label/detail table (e.g. ["語", "使い方"] with 1 value per row).
+  else if (
+    d.columns.length === 2 &&
+    allMatchLen(1) &&
+    d.rows.length <= 4 &&
+    typeof d.caption === 'string' &&
+    d.caption.trim().length > 0 &&
+    validRows.every(
+      (r) =>
+        typeof r.label === 'string' &&
+        r.label.trim().length > 0 &&
+        typeof (r.values as unknown[])[0] === 'string' &&
+        ((r.values as unknown[])[0] as string).trim().length > 0,
+    )
+  ) {
+    nextDiagram = {
+      kind: 'step_flow',
+      caption: d.caption,
+      steps: validRows.map((r) => ({
+        title: (r.label as string).trim().slice(0, 30),
+        detail: ((r.values as unknown[])[0] as string).trim().slice(0, 80),
+      })),
+    };
+  }
+
+  if (!nextDiagram) return raw;
+
+  return {
+    ...obj,
+    whyExplanations: {
+      ...(why as Record<string, unknown>),
+      visual: {
+        ...(visual as Record<string, unknown>),
+        diagram: nextDiagram,
+      },
+    },
+  };
+}
+
+export function normalizeOutOfScopeExplanation(
+  raw: unknown,
+  subjectId: SubjectId = 'math',
+): unknown {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return raw;
   const obj = raw as Record<string, unknown>;
   if (obj.isOutOfScope !== true) return raw;
 
+  const subject = getSubjectMeta(subjectId);
   const message =
     typeof obj.outOfScopeMessage === 'string' && obj.outOfScopeMessage.trim().length > 0
       ? obj.outOfScopeMessage.trim()
@@ -108,7 +182,7 @@ export function normalizeOutOfScopeExplanation(raw: unknown): unknown {
     identifiedUnitId:
       typeof obj.identifiedUnitId === 'string' && obj.identifiedUnitId.trim().length > 0
         ? obj.identifiedUnitId
-        : 'j1_linear_equations',
+        : subject.defaultUnitId,
     misconceptionDiagnosis: {
       empathyMessage: '質問ありがとう！',
       gapSummary: message,

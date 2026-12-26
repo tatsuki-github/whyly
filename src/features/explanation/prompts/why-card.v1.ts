@@ -39,7 +39,7 @@ ${unitLines}
 
 ## 図解スキーマ (\`whyExplanations.visual.diagram\`)
 必ず次のいずれか1種類の JSON オブジェクトにする：
-- \`compare_table\`: \`{"kind":"compare_table","caption":"...","columns":["列1","列2"],"rows":[{"label":"項目","values":["A","B"]},{"label":"項目2","values":["C","D"]}]}\`（\`columns\`は2〜3、各\`values\`の個数は\`columns\`と一致）
+- \`compare_table\`: \`{"kind":"compare_table","caption":"光合成と呼吸の比較","columns":["光合成","呼吸"],"rows":[{"label":"働く時間","values":["光があるとき","昼も夜も"]},{"label":"出す気体","values":["酸素","二酸化炭素"]}]}\`（\`columns\`は2〜3個で**値列の見出しのみ**。左端の「項目」「比べる点」見出しは\`columns\`に含めず、各\`rows[i].values\`の個数を\`columns\`と必ず一致させること。語と説明の1対1ペアを並べる場合は\`step_flow\`を使うこと）
 - \`timeline\`: \`{"kind":"timeline","caption":"...","events":[{"marker":"1871","title":"出来事","detail":"背景"}]}\`（\`events\`は2〜5個）
 - \`step_flow\`: \`{"kind":"step_flow","caption":"...","steps":[{"title":"手順1","detail":"..."},{"title":"手順2","detail":"..."}]}\`（\`steps\`は2〜4個）
 - \`balance_scale\`: \`{"kind":"balance_scale","caption":"...","leftSideTex":"3x - 5","rightSideTex":"10","operationNote":"両辺に 5 をたす"}\`
