@@ -20,6 +20,7 @@ export interface SampleProblemRecord {
   readonly unitId: string;
   readonly unitTitle: string;
   readonly gradeLevel: number;
+  readonly domainCategory: string;
   readonly title: string;
   readonly problemText: string;
   readonly defaultStuckType: 'dont_understand_problem' | 'stuck_midway' | 'unconvinced_by_answer';
@@ -67,14 +68,16 @@ export async function listUnitsBySubject(
 export async function listActiveSampleProblems(
   db: WhylyDb,
   subjectId = 'math',
+  limit?: number,
 ): Promise<readonly SampleProblemRecord[]> {
-  const rows = await db
+  const baseQuery = db
     .select({
       id: sampleProblems.id,
       subjectId: sampleProblems.subjectId,
       unitId: sampleProblems.unitId,
       unitTitle: units.title,
       gradeLevel: units.gradeLevel,
+      domainCategory: units.domainCategory,
       title: sampleProblems.title,
       problemText: sampleProblems.problemText,
       defaultStuckType: sampleProblems.defaultStuckType,
@@ -84,10 +87,9 @@ export async function listActiveSampleProblems(
     .from(sampleProblems)
     .innerJoin(units, eq(sampleProblems.unitId, units.id))
     .where(eq(sampleProblems.subjectId, subjectId))
-    .orderBy(asc(sampleProblems.displayOrder))
-    .all();
+    .orderBy(asc(sampleProblems.displayOrder));
 
-  return rows;
+  return limit !== undefined ? baseQuery.limit(limit).all() : baseQuery.all();
 }
 
 /**

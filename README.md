@@ -41,7 +41,7 @@ Whyly は **「答えを写すAI」ではなく、「なぜそうなるのかが
 
 ## ✨ コア体験（実装済み）
 
-ログイン不要の **1 分デモ導線**（サンプル問題 4 問）から、以下の学習フローを 60 秒以内に完走できます。
+ログイン不要の **1 分デモ導線**（ホーム厳選 4 問）と、学年・分野で絞り込める **おすすめ問題ライブラリ（`/practice`・全 18 問）** から、以下の学習フローを 60 秒以内に完走できます。
 
 ```mermaid
 flowchart LR
@@ -181,6 +181,7 @@ pnpm wrangler secret put OPENAI_API_KEY --config dist/server/wrangler.json
 - [x] **Phase 4（E2E）**: スマホ幅 375px Playwright E2E（1分デモ完走・KaTeX数式漏れ防止・横崩れ検証・答え分離・IDOR 404・Empty State・`/ask`・OCRエッジケース検証）＆ GitHub Actions CI 組み込み
 - [x] **Phase 4（OCR実機検証）**: 本番 Gemini VLM で通常・影＋斜め・PII混入・判読不能・422拒否〜`image_ocr` カード生成を通し検証（約 2.0〜2.2秒、PII完全除外＆`containsPersonalInfoWarning: true`、空画像ハルシネーション0件）
 - [x] **Phase 4（公開仕上げ）**: OGP 画像・`favicon`・`apple-icon`・メタデータ・HTTP セキュリティヘッダ（CSP / HSTS 等）・375px 実画面スクショを README に反映
+- [x] **Phase 4（おすすめ問題拡充）**: `/practice` ページに中1〜中3 の定番 18 問（各学年 6 問・4 分野・学年/分野フィルタ）を事前キャッシュで追加（応答 ~15ms・LLM コスト ¥0、全 18 問スキーマ/ネタバレ/KaTeX テスト通過）
 - [ ] **Phase 4（発展）**: 異系列 Judge（`gpt-4o`）での交差評価・中学理科拡張・保護者向けサマリー
 
 ---

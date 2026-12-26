@@ -12,6 +12,20 @@ const DIAGRAM_BADGE_MAP: Readonly<Record<string, string>> = {
   sample_j1_linear_eq: '天秤図解',
   sample_j2_linear_func: 'グラフ図解',
   sample_j3_quadratic_eq: 'ステップ図解',
+  sample_j1_algebraic_expr: 'ステップ図解',
+  sample_j1_eq_word: '天秤図解',
+  sample_j1_proportion: 'グラフ図解',
+  sample_j1_plane_geometry: 'ステップ図解',
+  sample_j2_simultaneous_eq: 'ステップ図解',
+  sample_j2_literal_eq: '天秤図解',
+  sample_j2_parallel_angles: 'ステップ図解',
+  sample_j2_congruence_proof: 'ステップ図解',
+  sample_j2_probability: 'ステップ図解',
+  sample_j3_square_roots: '数直線図解',
+  sample_j3_factorization: 'ステップ図解',
+  sample_j3_quadratic_func: 'グラフ図解',
+  sample_j3_circle_angles: 'ステップ図解',
+  sample_j3_pythagorean: 'ステップ図解',
 };
 
 export function SampleProblemGrid({ samples }: { samples: readonly SampleProblemRecord[] }) {

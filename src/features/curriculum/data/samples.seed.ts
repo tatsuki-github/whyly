@@ -1,3 +1,4 @@
+import { EXTRA_PRACTICE_PROBLEMS_SEED } from '@/features/curriculum/data/practice-problems.seed';
 import type { StuckType, WhylyExplanation } from '@/features/explanation/domain/schema';
 
 export interface SampleProblemSeed {
@@ -14,7 +15,7 @@ export interface SampleProblemSeed {
 
 export const PROMPT_VERSION = 'why-card-v1';
 
-export const SAMPLE_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
+export const FEATURED_SAMPLES_SEED: readonly SampleProblemSeed[] = [
   {
     id: 'sample_j1_signed_sub',
     subjectId: 'math',
@@ -297,4 +298,9 @@ export const SAMPLE_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
       },
     },
   },
+];
+
+export const SAMPLE_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
+  ...FEATURED_SAMPLES_SEED,
+  ...EXTRA_PRACTICE_PROBLEMS_SEED,
 ];

@@ -2,7 +2,7 @@ import { env } from 'cloudflare:workers';
 import { SampleProblemGrid } from '@/features/curriculum/components/SampleProblemGrid';
 import { listActiveSampleProblems } from '@/features/curriculum/repositories/unit-repository';
 import { createDb } from '@/shared/db/client';
-import { BookOpen, Layers, PlusCircle, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowRight, BookOpen, Layers, PlusCircle, ShieldCheck, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 
 export const dynamic = 'force-dynamic';
@@ -27,7 +27,8 @@ const FEATURES = [
 
 export default async function HomePage() {
   const db = createDb(env.DB);
-  const samples = await listActiveSampleProblems(db, 'math');
+  const allSamples = await listActiveSampleProblems(db, 'math');
+  const featuredSamples = allSamples.slice(0, 4);
 
   return (
     <div className="space-y-8">
@@ -96,7 +97,19 @@ export default async function HomePage() {
             </p>
           </div>
         </div>
-        <SampleProblemGrid samples={samples} />
+        <SampleProblemGrid samples={featuredSamples} />
+        <div className="flex flex-col items-center justify-between gap-2 rounded-2xl border border-brand-100 bg-brand-50/50 px-4 py-3 sm:flex-row">
+          <p className="text-xs font-medium text-ink-secondary">
+            方程式・連立方程式・平方根・証明・確率・三平方など、定番問題をもっと試せるよ。
+          </p>
+          <Link
+            href="/practice"
+            className="inline-flex min-h-[40px] shrink-0 items-center gap-1 whitespace-nowrap rounded-xl border border-brand-200 bg-surface px-4 text-xs font-bold text-brand-700 transition-colors hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+          >
+            全{allSamples.length}問のおすすめ問題を見る
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
+        </div>
       </section>
     </div>
   );
