@@ -2,7 +2,7 @@
 
 import type { PrerequisiteTraceItem } from '@/features/curriculum/domain/dag';
 import { formatGradeLabel } from '@/features/curriculum/domain/dag';
-import { MathBlock, MathMarkdown } from '@/shared/ui/MathMarkdown';
+import { MathBlock, MathInlineText, MathMarkdown } from '@/shared/ui/MathMarkdown';
 import { BookOpen, X } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
@@ -65,7 +65,8 @@ export function QuickReviewModal({
       </div>
 
       <p className="mt-2 rounded-xl bg-brand-50/60 px-3 py-2 text-xs font-medium text-brand-700">
-        つながり：{unit.reasonTemplate}
+        つながり：
+        <MathInlineText text={unit.reasonTemplate} />
       </p>
 
       <div className="mt-4 text-sm text-ink-secondary">

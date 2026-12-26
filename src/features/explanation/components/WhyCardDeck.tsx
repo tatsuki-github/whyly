@@ -13,7 +13,7 @@ import type {
 } from '@/features/explanation/domain/schema';
 import { STUCK_TYPE_LABELS } from '@/features/explanation/domain/schema';
 import type { MiniTeacherFeedback } from '@/features/mini-teacher/domain/schema';
-import { MathBlock, MathMarkdown } from '@/shared/ui/MathMarkdown';
+import { MathBlock, MathInlineText, MathMarkdown } from '@/shared/ui/MathMarkdown';
 import {
   Award,
   BookOpen,
@@ -270,7 +270,7 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
           <h2 className="text-base font-bold">1. 思考のズレ診断</h2>
         </div>
         <p className="mt-3 rounded-xl bg-empathy-50 px-3.5 py-2.5 text-sm font-medium text-empathy-700">
-          {explanation.misconceptionDiagnosis.empathyMessage}
+          <MathInlineText text={explanation.misconceptionDiagnosis.empathyMessage} />
         </p>
         <div className="mt-3 text-sm text-ink">
           <MathMarkdown text={explanation.misconceptionDiagnosis.gapSummary} />
@@ -297,7 +297,9 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
           <div className="mt-3 space-y-2.5">
             {explanation.keyFocusPoints.map((pt, idx) => (
               <div key={`fp-${idx}-${pt.title}`} className="rounded-xl bg-brand-50/60 p-3.5">
-                <h3 className="text-sm font-bold text-brand-700">{pt.title}</h3>
+                <h3 className="text-sm font-bold text-brand-700">
+                  <MathInlineText text={pt.title} />
+                </h3>
                 <div className="mt-1 text-sm text-ink-secondary">
                   <MathMarkdown text={pt.explanation} />
                 </div>
@@ -357,7 +359,7 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
             {activeStyle === 'analogy' ? (
               <>
                 <h3 className="text-sm font-bold text-ink">
-                  {explanation.whyExplanations.analogy.title}
+                  <MathInlineText text={explanation.whyExplanations.analogy.title} />
                 </h3>
                 <div className="text-sm text-ink-secondary">
                   <MathMarkdown text={explanation.whyExplanations.analogy.body} />
@@ -368,7 +370,7 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
             {activeStyle === 'visual' ? (
               <>
                 <h3 className="text-sm font-bold text-ink">
-                  {explanation.whyExplanations.visual.title}
+                  <MathInlineText text={explanation.whyExplanations.visual.title} />
                 </h3>
                 <div className="text-sm text-ink-secondary">
                   <MathMarkdown text={explanation.whyExplanations.visual.body} />
@@ -380,7 +382,7 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
             {activeStyle === 'textbook' ? (
               <>
                 <h3 className="text-sm font-bold text-ink">
-                  {explanation.whyExplanations.textbook.title}
+                  <MathInlineText text={explanation.whyExplanations.textbook.title} />
                 </h3>
                 <div className="text-sm text-ink-secondary">
                   <MathMarkdown text={explanation.whyExplanations.textbook.body} />
@@ -605,15 +607,18 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
                 <Award className="h-3.5 w-3.5" aria-hidden="true" />
                 {UNDERSTANDING_BADGE[miniTeacherState.data.understandingLevel].label}
               </span>
-              <p className="text-sm font-medium text-ink">{miniTeacherState.data.praise}</p>
+              <p className="text-sm font-medium text-ink">
+                <MathInlineText text={miniTeacherState.data.praise} />
+              </p>
               {miniTeacherState.data.gentleTip ? (
                 <p className="text-xs leading-relaxed text-ink-secondary">
-                  ワンポイント：{miniTeacherState.data.gentleTip}
+                  ワンポイント：
+                  <MathInlineText text={miniTeacherState.data.gentleTip} />
                 </p>
               ) : null}
               <p className="rounded-xl bg-surface px-3 py-2 text-xs text-ink-secondary">
                 <strong className="text-ink">今日のまとめ：</strong>
-                {miniTeacherState.data.summaryNote}
+                <MathInlineText text={miniTeacherState.data.summaryNote} />
               </p>
 
               <div className="flex flex-wrap gap-2 pt-1">

@@ -2,24 +2,29 @@
 
 import katex from 'katex';
 
-interface MathToken {
+export interface MathToken {
   readonly kind: 'text' | 'bold' | 'math';
   readonly value: string;
 }
 
-function tokenizeMathAndBold(input: string): readonly MathToken[] {
+/**
+ * Tokenizes inline LaTeX ($...$ or \(...\)) and bold (**...**) safely.
+ * Never interprets bare currency/unmatched dollar signs as math.
+ */
+export function tokenizeMathAndBold(input: string): readonly MathToken[] {
   const tokens: MathToken[] = [];
-  const regex = /\$([^$\n]+)\$|\*\*([^*]+)\*\*/g;
+  const regex = /\$([^$\n]+)\$|\\\(([^)]+)\\\)|\*\*([^*]+)\*\*/g;
   let lastIndex = 0;
 
   for (let match = regex.exec(input); match !== null; match = regex.exec(input)) {
     if (match.index > lastIndex) {
       tokens.push({ kind: 'text', value: input.slice(lastIndex, match.index) });
     }
-    if (match[1] !== undefined) {
-      tokens.push({ kind: 'math', value: match[1] });
-    } else if (match[2] !== undefined) {
-      tokens.push({ kind: 'bold', value: match[2] });
+    const mathValue = match[1] ?? match[2];
+    if (mathValue !== undefined) {
+      tokens.push({ kind: 'math', value: mathValue.trim() });
+    } else if (match[3] !== undefined) {
+      tokens.push({ kind: 'bold', value: match[3] });
     }
     lastIndex = match.index + match[0].length;
   }
@@ -41,9 +46,14 @@ export function renderSafeKatexHtml(tex: string, displayMode: boolean): string {
 
 export function MathInline({ tex, className = '' }: { tex: string; className?: string }) {
   const html = renderSafeKatexHtml(tex, false);
+  // CSS spec: `inline-block` + `overflow-x: auto` shifts baseline to the bottom margin edge,
+  // making short inline math float above Japanese text. Use pure inline flow for normal expressions.
+  const isLongFormula = tex.length > 28;
   return (
     <span
-      className={`inline-block max-w-full overflow-x-auto align-middle ${className}`}
+      className={`whyly-math-inline ${
+        isLongFormula ? 'inline-block max-w-full overflow-x-auto align-middle' : 'inline'
+      } ${className}`}
       // Safe: KaTeX output generated with trust: false from math string only
       // biome-ignore lint/security/noDangerouslySetInnerHtml: KaTeX renders sanitized math markup with trust=false
       dangerouslySetInnerHTML={{ __html: html }}
@@ -62,29 +72,40 @@ export function MathBlock({ tex, className = '' }: { tex: string; className?: st
   );
 }
 
+/**
+ * Renders inline math ($...$ / \(...\)) and **bold** inside headings, badges, and single-line labels.
+ */
+export function MathInlineText({ text, className = '' }: { text: string; className?: string }) {
+  const tokens = tokenizeMathAndBold(text);
+  return (
+    <span className={className}>
+      {tokens.map((tok, tokIdx) => {
+        const tokKey = `${tok.kind}-${tokIdx}-${tok.value.slice(0, 8)}`;
+        if (tok.kind === 'math') {
+          return <MathInline key={tokKey} tex={tok.value} className="px-[0.06em]" />;
+        }
+        if (tok.kind === 'bold') {
+          return (
+            <strong key={tokKey} className="font-bold">
+              {tok.value}
+            </strong>
+          );
+        }
+        return <span key={tokKey}>{tok.value}</span>;
+      })}
+    </span>
+  );
+}
+
 export function MathMarkdown({ text, className = '' }: { text: string; className?: string }) {
   const paragraphs = text.split('\n');
   return (
     <div className={`space-y-2 leading-relaxed ${className}`}>
       {paragraphs.map((line, lineIdx) => {
-        const tokens = tokenizeMathAndBold(line);
         const lineKey = `p-${lineIdx}-${line.slice(0, 12)}`;
         return (
           <p key={lineKey} className="break-words">
-            {tokens.map((tok, tokIdx) => {
-              const tokKey = `${lineKey}-${tokIdx}`;
-              if (tok.kind === 'math') {
-                return <MathInline key={tokKey} tex={tok.value} className="mx-0.5" />;
-              }
-              if (tok.kind === 'bold') {
-                return (
-                  <strong key={tokKey} className="font-bold text-ink">
-                    {tok.value}
-                  </strong>
-                );
-              }
-              return <span key={tokKey}>{tok.value}</span>;
-            })}
+            <MathInlineText text={line} />
           </p>
         );
       })}

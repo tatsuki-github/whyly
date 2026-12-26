@@ -52,6 +52,11 @@ body {
   padding: 0.25rem 0;
 }
 
+.whyly-math-inline .katex {
+  font-size: 1.04em;
+  line-height: 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
