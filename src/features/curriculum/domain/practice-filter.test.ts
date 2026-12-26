@@ -1,10 +1,15 @@
 import type { SampleProblemRecord } from '@/features/curriculum/repositories/unit-repository';
 import { describe, expect, it } from 'vitest';
 import {
+  buildPracticeSearchParams,
   countByGrade,
   countBySubject,
+  countCompletedSamples,
+  countNeedsReviewSamples,
   filterPracticeProblems,
   getCategoryOptionsForSubject,
+  parsePracticeSearchParams,
+  resolveSampleProgressStatus,
 } from './practice-filter';
 
 const MOCK_ITEMS: readonly SampleProblemRecord[] = [
@@ -104,13 +109,17 @@ describe('filterPracticeProblems', () => {
     expect(filterPracticeProblems(MOCK_ITEMS, 'all', 'all', 'all', '存在しない語')).toEqual([]);
   });
 
-  it('filters by learner progress status (all / unstarted / completed)', () => {
-    const progress: Readonly<Record<string, 'in_progress' | 'completed'>> = {
+  it('filters by learner progress status (all / unstarted / needs_review / in_progress / completed)', () => {
+    const progress: Readonly<Record<string, 'needs_review' | 'in_progress' | 'completed'>> = {
       p1: 'completed',
       p2: 'in_progress',
+      p3: 'needs_review',
     };
     expect(
-      filterPracticeProblems(MOCK_ITEMS, 'all', 'all', 'all', '', 'unstarted', progress).map(
+      filterPracticeProblems(MOCK_ITEMS, 'all', 'all', 'all', '', 'unstarted', progress),
+    ).toEqual([]);
+    expect(
+      filterPracticeProblems(MOCK_ITEMS, 'all', 'all', 'all', '', 'needs_review', progress).map(
         (i) => i.id,
       ),
     ).toEqual(['p3']);
@@ -124,5 +133,101 @@ describe('filterPracticeProblems', () => {
         (i) => i.id,
       ),
     ).toEqual(['p2']);
+    expect(countCompletedSamples(MOCK_ITEMS, progress)).toBe(1);
+    expect(countNeedsReviewSamples(MOCK_ITEMS, progress)).toBe(1);
+  });
+
+  it('resolves progress status giving twin retry and mini-teacher needs_review precedence over step 5', () => {
+    expect(
+      resolveSampleProgressStatus({
+        maxRevealedStep: 5,
+        latestMiniTeacherLevel: 'mastered',
+        twinSelfCheck: 'retry',
+      }),
+    ).toBe('needs_review');
+    expect(
+      resolveSampleProgressStatus({
+        maxRevealedStep: 5,
+        latestMiniTeacherLevel: 'needs_review',
+        twinSelfCheck: null,
+      }),
+    ).toBe('needs_review');
+    expect(
+      resolveSampleProgressStatus({
+        maxRevealedStep: 5,
+        latestMiniTeacherLevel: 'needs_review',
+        twinSelfCheck: 'solved',
+      }),
+    ).toBe('completed');
+    expect(
+      resolveSampleProgressStatus({
+        maxRevealedStep: 5,
+        latestMiniTeacherLevel: null,
+        twinSelfCheck: null,
+      }),
+    ).toBe('completed');
+    expect(
+      resolveSampleProgressStatus({
+        maxRevealedStep: 3,
+        latestMiniTeacherLevel: null,
+        twinSelfCheck: null,
+      }),
+    ).toBe('in_progress');
+  });
+
+  it('parses and serializes /practice URL search params safely with defaults omitted', () => {
+    const parsed = parsePracticeSearchParams({
+      subject: 'english',
+      grade: '8',
+      category: '文法',
+      status: 'review',
+      q: '  不定詞  ',
+    });
+    expect(parsed).toEqual({
+      subject: 'english',
+      grade: 8,
+      category: '文法',
+      progressFilter: 'needs_review',
+      query: '不定詞',
+    });
+
+    const qs = buildPracticeSearchParams(parsed);
+    expect(qs.toString()).toBe(
+      'subject=english&grade=8&category=%E6%96%87%E6%B3%95&status=review&q=%E4%B8%8D%E5%AE%9A%E8%A9%9E',
+    );
+
+    // Invalid params and mismatched category fall back cleanly
+    expect(
+      parsePracticeSearchParams({
+        subject: 'invalid',
+        grade: '99',
+        category: '存在しない',
+        status: 'bad',
+      }),
+    ).toEqual({
+      subject: 'all',
+      grade: 'all',
+      category: 'all',
+      progressFilter: 'all',
+      query: '',
+    });
+    expect(
+      parsePracticeSearchParams({
+        subject: 'english',
+        category: '歴史',
+      }).category,
+    ).toBe('all');
+    expect(
+      buildPracticeSearchParams({
+        subject: 'all',
+        grade: 'all',
+        category: 'all',
+        progressFilter: 'all',
+        query: '   ',
+      }).toString(),
+    ).toBe('');
+    expect(parsePracticeSearchParams({ status: 'needs_review' }).progressFilter).toBe(
+      'needs_review',
+    );
   });
 });

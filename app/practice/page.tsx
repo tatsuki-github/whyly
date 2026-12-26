@@ -1,5 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { PracticeGallery } from '@/features/curriculum/components/PracticeGallery';
+import { parsePracticeSearchParams } from '@/features/curriculum/domain/practice-filter';
 import { listActiveSampleProblems } from '@/features/curriculum/repositories/unit-repository';
 import { getLearnerSampleProgressMap } from '@/features/history/repositories/history-repository';
 import { findGuestLearnerIdReadOnly } from '@/shared/auth/resolve-learner';
@@ -10,15 +11,22 @@ import Link from 'next/link';
 
 export const dynamic = 'force-dynamic';
 
-export default async function PracticePage() {
+export default async function PracticePage({
+  searchParams,
+}: {
+  searchParams?:
+    | Promise<Record<string, string | string[] | undefined>>
+    | Record<string, string | string[] | undefined>;
+}) {
   const db = createDb(env.DB);
   const headerList = await headers();
-  const learnerId = await findGuestLearnerIdReadOnly(headerList.get('cookie'), db);
-
-  const [problems, progressBySampleId] = await Promise.all([
+  const [resolvedParams, learnerId, problems] = await Promise.all([
+    Promise.resolve(searchParams ?? {}),
+    findGuestLearnerIdReadOnly(headerList.get('cookie'), db),
     listActiveSampleProblems(db),
-    learnerId ? getLearnerSampleProgressMap(env.DB, learnerId) : Promise.resolve({}),
   ]);
+  const initialFilters = parsePracticeSearchParams(resolvedParams);
+  const progressBySampleId = learnerId ? await getLearnerSampleProgressMap(env.DB, learnerId) : {};
 
   return (
     <div className="space-y-6">
@@ -53,7 +61,11 @@ export default async function PracticePage() {
         </div>
       </div>
 
-      <PracticeGallery items={problems} progressBySampleId={progressBySampleId} />
+      <PracticeGallery
+        items={problems}
+        progressBySampleId={progressBySampleId}
+        initialFilters={initialFilters}
+      />
     </div>
   );
 }

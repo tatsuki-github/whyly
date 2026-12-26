@@ -70,9 +70,11 @@ test.describe('Whyly mobile (375px) 5-subject library & /ask', () => {
     await expect(page.getByRole('article')).toHaveCount(1);
     await page.getByRole('button', { name: '絞り込みをリセット' }).click();
 
-    // Switch to 社会 (12 problems across 中1〜中3) and launch timeline diagram problem
+    // Switch to 社会 (12) -> 中2 (3), verify URL query sync persists across card open + browser back
     await page.getByRole('tab', { name: /社会/ }).click();
-    await expect(page.getByRole('article')).toHaveCount(12);
+    await page.getByRole('tab', { name: /中2/ }).click();
+    await expect(page).toHaveURL(/\/practice\?subject=social&grade=8$/);
+    await expect(page.getByRole('article')).toHaveCount(4);
 
     const postPromise = page.waitForResponse(
       (res) => res.request().method() === 'POST' && new URL(res.url()).pathname === '/api/sessions',
@@ -88,7 +90,11 @@ test.describe('Whyly mobile (375px) 5-subject library & /ask', () => {
       .getByRole('button', { name: /1分で学ぶ/ })
       .click();
 
-    const created = (await (await postPromise).json()) as { cacheHit: boolean; unitId: string };
+    const created = (await (await postPromise).json()) as {
+      cacheHit: boolean;
+      unitId: string;
+      sessionId: string;
+    };
     expect(created.cacheHit).toBe(true);
     expect(created.unitId).toBe('soc_j2_meiji_restoration');
     const session = (await (await getPromise).json()) as {
@@ -110,11 +116,43 @@ test.describe('Whyly mobile (375px) 5-subject library & /ask', () => {
     }));
     expect(cardOverflow.scrollWidth).toBeLessThanOrEqual(cardOverflow.clientWidth);
 
-    // Verify returning to /practice shows 学習中 badge for the opened social problem
-    await page.goto('/practice');
-    await page.getByRole('button', { name: '学習中' }).click();
+    // Browser back from session keeps ?subject=social&grade=8 filter intact
+    await page.goBack();
+    await expect(page).toHaveURL(/\/practice\?subject=social&grade=8$/);
+    await expect(page.getByRole('tab', { name: /社会/ })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tab', { name: /中2/ })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('article')).toHaveCount(4);
+    await expect(page.getByRole('article').filter({ hasText: '廃藩置県' }).first()).toContainText(
+      '学習中',
+    );
+
+    // Mark session step 5 + twin challenge as "retry": must surface as 要復習 (NOT クリア済)
+    const stepRes = await page.request.patch(`/api/sessions/${created.sessionId}`, {
+      data: { maxRevealedStep: 5 },
+    });
+    expect(stepRes.ok()).toBe(true);
+    const twinCreate = await page.request.post(`/api/sessions/${created.sessionId}/twin-challenge`);
+    expect(twinCreate.ok()).toBe(true);
+    const twinRetry = await page.request.patch(
+      `/api/sessions/${created.sessionId}/twin-challenge`,
+      { data: { selfCheck: 'retry' } },
+    );
+    expect(twinRetry.ok()).toBe(true);
+
+    // Reload preserves URL and surfaces 要復習 shortcut pill + status=review filter
+    await page.reload();
+    await expect(page.getByText('クリア済 0 / 77 単元（0%）')).toBeVisible();
+    await page.getByRole('button', { name: '要復習 1問' }).click();
+    await expect(page).toHaveURL(/status=review/);
     await expect(page.getByRole('article')).toHaveCount(1);
-    await expect(page.getByRole('article').first()).toContainText('学習中');
+    await expect(page.getByRole('article').first()).toContainText('要復習');
+    await expect(page.getByRole('article').first()).toContainText('解き直す');
+
+    // Direct shared URL renders filtered on first paint
+    await page.goto('/practice?subject=english&grade=8');
+    await expect(page.getByRole('tab', { name: /英語/ })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tab', { name: /中2/ })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('article')).toHaveCount(4);
 
     // /ask subject chip toggles math symbol chips cleanly
     await page.goto('/ask');

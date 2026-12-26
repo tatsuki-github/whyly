@@ -1,4 +1,7 @@
-import type { SampleProgressStatus } from '@/features/curriculum/domain/practice-filter';
+import {
+  type SampleProgressStatus,
+  resolveSampleProgressStatus,
+} from '@/features/curriculum/domain/practice-filter';
 import type { SubjectId } from '@/features/curriculum/domain/subjects';
 
 export interface SessionHistoryItem {
@@ -143,8 +146,9 @@ export async function getLearnerStumbleTrends(
 }
 
 /**
- * Returns per-sample mastery progress for the given guest learner.
- * Used read-only on /practice so returning learners see completed/in-progress badges.
+ * Returns latest per-sample mastery progress for the given guest learner.
+ * Uses the newest session per sample_problem_id so twin "retry" and mini-teacher
+ * "needs_review" surface accurately instead of being shadowed by max_revealed_step >= 5.
  */
 export async function getLearnerSampleProgressMap(
   d1: D1Database,
@@ -152,33 +156,46 @@ export async function getLearnerSampleProgressMap(
 ): Promise<Readonly<Record<string, SampleProgressStatus>>> {
   const res = await d1
     .prepare(
-      `SELECT
-         s.sample_problem_id AS sampleProblemId,
-         MAX(
-           CASE
-             WHEN s.max_revealed_step >= 5
-               OR EXISTS (
-                 SELECT 1 FROM mini_teacher_attempts m
-                 WHERE m.session_id = s.id AND m.learner_id = s.learner_id
-               )
-               OR EXISTS (
-                 SELECT 1 FROM twin_challenges tc
-                 WHERE tc.session_id = s.id AND tc.learner_id = s.learner_id AND tc.self_check = 'solved'
-               )
-             THEN 2
-             ELSE 1
-           END
-         ) AS statusRank
-       FROM learning_sessions s
-       WHERE s.learner_id = ?1 AND s.sample_problem_id IS NOT NULL
-       GROUP BY s.sample_problem_id`,
+      `WITH ranked AS (
+         SELECT
+           s.id,
+           s.sample_problem_id AS sampleProblemId,
+           s.max_revealed_step AS maxRevealedStep,
+           (
+             SELECT m.understanding_level
+             FROM mini_teacher_attempts m
+             WHERE m.session_id = s.id AND m.learner_id = s.learner_id
+             ORDER BY m.created_at DESC
+             LIMIT 1
+           ) AS latestMiniTeacherLevel,
+           (
+             SELECT tc.self_check
+             FROM twin_challenges tc
+             WHERE tc.session_id = s.id AND tc.learner_id = s.learner_id
+             LIMIT 1
+           ) AS twinSelfCheck,
+           ROW_NUMBER() OVER (
+             PARTITION BY s.sample_problem_id
+             ORDER BY s.created_at DESC, s.id DESC
+           ) AS rn
+         FROM learning_sessions s
+         WHERE s.learner_id = ?1 AND s.sample_problem_id IS NOT NULL
+       )
+       SELECT sampleProblemId, maxRevealedStep, latestMiniTeacherLevel, twinSelfCheck
+       FROM ranked
+       WHERE rn = 1`,
     )
     .bind(learnerId)
-    .all<{ sampleProblemId: string; statusRank: number }>();
+    .all<{
+      sampleProblemId: string;
+      maxRevealedStep: number;
+      latestMiniTeacherLevel: 'mastered' | 'almost' | 'needs_review' | null;
+      twinSelfCheck: 'solved' | 'retry' | null;
+    }>();
 
   const progress: Record<string, SampleProgressStatus> = {};
   for (const row of res.results ?? []) {
-    progress[row.sampleProblemId] = row.statusRank >= 2 ? 'completed' : 'in_progress';
+    progress[row.sampleProblemId] = resolveSampleProgressStatus(row);
   }
   return progress;
 }

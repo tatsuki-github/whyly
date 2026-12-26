@@ -6,7 +6,7 @@ import { getSubjectMeta } from '@/features/curriculum/domain/subjects';
 import type { SampleProblemRecord } from '@/features/curriculum/repositories/unit-repository';
 import { STUCK_TYPE_LABELS } from '@/features/explanation/domain/schema';
 import { MathInlineText } from '@/shared/ui/MathMarkdown';
-import { ArrowRight, CheckCircle2, Loader2 } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Loader2, RotateCcw } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
@@ -163,7 +163,12 @@ export function SampleProblemGrid({
                 <span className="shrink-0 whitespace-nowrap rounded-full bg-insight-50 px-2 py-0.5 text-xs font-medium text-insight-700">
                   {diagramBadge}
                 </span>
-                {progressStatus === 'completed' ? (
+                {progressStatus === 'needs_review' ? (
+                  <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-bold text-rose-700">
+                    <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                    要復習
+                  </span>
+                ) : progressStatus === 'completed' ? (
                   <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">
                     <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                     クリア済
@@ -197,7 +202,11 @@ export function SampleProblemGrid({
                     </>
                   ) : (
                     <>
-                      {progressStatus ? 'もう一度' : '1分で学ぶ'}
+                      {progressStatus === 'needs_review'
+                        ? '解き直す'
+                        : progressStatus
+                          ? 'もう一度'
+                          : '1分で学ぶ'}
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </>
                   )}

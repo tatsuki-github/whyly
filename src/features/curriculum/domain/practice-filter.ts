@@ -4,8 +4,28 @@ import type { SampleProblemRecord } from '@/features/curriculum/repositories/uni
 export type SubjectFilter = 'all' | SubjectId;
 export type GradeFilter = 'all' | 7 | 8 | 9;
 export type DomainCategoryFilter = string;
-export type SampleProgressStatus = 'in_progress' | 'completed';
+export type SampleProgressStatus = 'needs_review' | 'in_progress' | 'completed';
 export type ProgressFilter = 'all' | 'unstarted' | SampleProgressStatus;
+
+export interface PracticeFilterState {
+  readonly subject: SubjectFilter;
+  readonly grade: GradeFilter;
+  readonly category: DomainCategoryFilter;
+  readonly progressFilter: ProgressFilter;
+  readonly query: string;
+}
+
+export const DEFAULT_PRACTICE_FILTERS: PracticeFilterState = {
+  subject: 'all',
+  grade: 'all',
+  category: 'all',
+  progressFilter: 'all',
+  query: '',
+};
+
+const ALL_DOMAIN_CATEGORIES: ReadonlySet<string> = new Set(
+  SUBJECT_IDS.flatMap((id) => SUBJECT_META[id].domainCategories),
+);
 
 export const SUBJECT_FILTER_OPTIONS: readonly {
   readonly value: SubjectFilter;
@@ -30,10 +50,75 @@ export const PROGRESS_FILTER_OPTIONS: readonly {
   readonly label: string;
 }[] = [
   { value: 'all', label: 'すべて' },
+  { value: 'needs_review', label: '要復習' },
   { value: 'unstarted', label: '未挑戦' },
   { value: 'in_progress', label: '学習中' },
   { value: 'completed', label: 'クリア済' },
 ];
+
+function firstParam(value: string | string[] | undefined): string | undefined {
+  if (Array.isArray(value)) return value[0];
+  return value;
+}
+
+export function resolveSampleProgressStatus(row: {
+  readonly maxRevealedStep: number;
+  readonly latestMiniTeacherLevel: 'mastered' | 'almost' | 'needs_review' | null;
+  readonly twinSelfCheck: 'solved' | 'retry' | null;
+}): SampleProgressStatus {
+  if (row.twinSelfCheck === 'retry') return 'needs_review';
+  if (row.twinSelfCheck === 'solved') return 'completed';
+  if (row.latestMiniTeacherLevel === 'needs_review') return 'needs_review';
+  if (row.latestMiniTeacherLevel === 'mastered' || row.maxRevealedStep >= 5) {
+    return 'completed';
+  }
+  return 'in_progress';
+}
+
+export function parsePracticeSearchParams(
+  params: Readonly<Record<string, string | string[] | undefined>>,
+): PracticeFilterState {
+  const rawSubject = firstParam(params.subject);
+  const subject: SubjectFilter =
+    rawSubject && (SUBJECT_IDS as readonly string[]).includes(rawSubject)
+      ? (rawSubject as SubjectId)
+      : 'all';
+
+  const rawGrade = firstParam(params.grade);
+  const grade: GradeFilter =
+    rawGrade === '7' ? 7 : rawGrade === '8' ? 8 : rawGrade === '9' ? 9 : 'all';
+
+  const rawCategory = firstParam(params.category)?.trim();
+  const allowedCategories: ReadonlySet<string> =
+    subject === 'all' ? ALL_DOMAIN_CATEGORIES : new Set(SUBJECT_META[subject].domainCategories);
+  const category: DomainCategoryFilter =
+    rawCategory && allowedCategories.has(rawCategory) ? rawCategory : 'all';
+
+  const rawStatus = firstParam(params.status);
+  const progressFilter: ProgressFilter =
+    rawStatus === 'review' || rawStatus === 'needs_review'
+      ? 'needs_review'
+      : rawStatus === 'unstarted' || rawStatus === 'in_progress' || rawStatus === 'completed'
+        ? rawStatus
+        : 'all';
+
+  const query = (firstParam(params.q) ?? '').trim().slice(0, 100);
+
+  return { subject, grade, category, progressFilter, query };
+}
+
+export function buildPracticeSearchParams(state: PracticeFilterState): URLSearchParams {
+  const qs = new URLSearchParams();
+  if (state.subject !== 'all') qs.set('subject', state.subject);
+  if (state.grade !== 'all') qs.set('grade', String(state.grade));
+  if (state.category !== 'all') qs.set('category', state.category);
+  if (state.progressFilter !== 'all') {
+    qs.set('status', state.progressFilter === 'needs_review' ? 'review' : state.progressFilter);
+  }
+  const trimmedQuery = state.query.trim().slice(0, 100);
+  if (trimmedQuery.length > 0) qs.set('q', trimmedQuery);
+  return qs;
+}
 
 export function getCategoryOptionsForSubject(
   items: readonly SampleProblemRecord[],
@@ -120,6 +205,16 @@ export function countCompletedSamples(
 ): number {
   return items.reduce(
     (sum, item) => (progressBySampleId[item.id] === 'completed' ? sum + 1 : sum),
+    0,
+  );
+}
+
+export function countNeedsReviewSamples(
+  items: readonly SampleProblemRecord[],
+  progressBySampleId: Readonly<Record<string, SampleProgressStatus>>,
+): number {
+  return items.reduce(
+    (sum, item) => (progressBySampleId[item.id] === 'needs_review' ? sum + 1 : sum),
     0,
   );
 }

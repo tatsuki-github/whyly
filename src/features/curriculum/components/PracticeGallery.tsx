@@ -2,41 +2,105 @@
 
 import { SampleProblemGrid } from '@/features/curriculum/components/SampleProblemGrid';
 import {
+  DEFAULT_PRACTICE_FILTERS,
   type DomainCategoryFilter,
   GRADE_FILTER_OPTIONS,
   type GradeFilter,
   PROGRESS_FILTER_OPTIONS,
+  type PracticeFilterState,
   type ProgressFilter,
   SUBJECT_FILTER_OPTIONS,
   type SampleProgressStatus,
   type SubjectFilter,
+  buildPracticeSearchParams,
   countByGrade,
   countBySubject,
   countCompletedSamples,
+  countNeedsReviewSamples,
   filterPracticeProblems,
   getCategoryOptionsForSubject,
+  parsePracticeSearchParams,
 } from '@/features/curriculum/domain/practice-filter';
 import type { SampleProblemRecord } from '@/features/curriculum/repositories/unit-repository';
 import { CheckCircle2, Compass, RotateCcw, Search, X } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const INITIAL_VISIBLE_COUNT = 18;
 const LOAD_MORE_STEP = 24;
 
+function replacePracticeUrl(state: PracticeFilterState): void {
+  if (typeof window === 'undefined') return;
+  const qs = buildPracticeSearchParams(state).toString();
+  const nextUrl = qs.length > 0 ? `/practice?${qs}` : '/practice';
+  window.history.replaceState(null, '', nextUrl);
+}
+
 export function PracticeGallery({
   items,
   progressBySampleId = {},
+  initialFilters = DEFAULT_PRACTICE_FILTERS,
 }: {
   items: readonly SampleProblemRecord[];
   progressBySampleId?: Readonly<Record<string, SampleProgressStatus>>;
+  initialFilters?: PracticeFilterState;
 }) {
-  const [subject, setSubject] = useState<SubjectFilter>('all');
-  const [grade, setGrade] = useState<GradeFilter>('all');
-  const [category, setCategory] = useState<DomainCategoryFilter>('all');
-  const [progressFilter, setProgressFilter] = useState<ProgressFilter>('all');
-  const [query, setQuery] = useState('');
+  const [subject, setSubject] = useState<SubjectFilter>(initialFilters.subject);
+  const [grade, setGrade] = useState<GradeFilter>(initialFilters.grade);
+  const [category, setCategory] = useState<DomainCategoryFilter>(initialFilters.category);
+  const [progressFilter, setProgressFilter] = useState<ProgressFilter>(
+    initialFilters.progressFilter,
+  );
+  const [query, setQuery] = useState(initialFilters.query);
   const [visibleLimit, setVisibleLimit] = useState(INITIAL_VISIBLE_COUNT);
+  const [liveProgress, setLiveProgress] =
+    useState<Readonly<Record<string, SampleProgressStatus>>>(progressBySampleId);
 
+  // Sync URL filters and refresh read-only mastery badges on mount/popstate/pageshow so
+  // browser back from a session always reflects the latest 学習中/要復習/クリア済 state.
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const syncFromLocation = () => {
+      const sp = new URLSearchParams(window.location.search);
+      const parsed = parsePracticeSearchParams(Object.fromEntries(sp.entries()));
+      setSubject(parsed.subject);
+      setGrade(parsed.grade);
+      setCategory(parsed.category);
+      setProgressFilter(parsed.progressFilter);
+      setQuery(parsed.query);
+    };
+
+    const refreshProgress = () => {
+      fetch('/api/practice/progress', { signal: controller.signal, cache: 'no-store' })
+        .then(async (res) => {
+          if (!res.ok) return;
+          const data = (await res.json()) as {
+            progressBySampleId?: Readonly<Record<string, SampleProgressStatus>>;
+          };
+          if (data.progressBySampleId) {
+            setLiveProgress(data.progressBySampleId);
+          }
+        })
+        .catch(() => undefined);
+    };
+
+    const onPopOrPageShow = () => {
+      syncFromLocation();
+      refreshProgress();
+    };
+
+    syncFromLocation();
+    refreshProgress();
+    window.addEventListener('popstate', onPopOrPageShow);
+    window.addEventListener('pageshow', onPopOrPageShow);
+    return () => {
+      controller.abort();
+      window.removeEventListener('popstate', onPopOrPageShow);
+      window.removeEventListener('pageshow', onPopOrPageShow);
+    };
+  }, []);
+
+  const currentFilters: PracticeFilterState = { subject, grade, category, progressFilter, query };
   const subjectCounts = countBySubject(items);
   const subjectScoped = filterPracticeProblems(items, 'all', 'all', subject);
   const gradeCounts = countByGrade(subjectScoped);
@@ -48,11 +112,12 @@ export function PracticeGallery({
     subject,
     query,
     progressFilter,
-    progressBySampleId,
+    liveProgress,
   );
   const visibleItems = filtered.slice(0, visibleLimit);
   const remainingCount = Math.max(filtered.length - visibleItems.length, 0);
-  const completedCount = countCompletedSamples(items, progressBySampleId);
+  const completedCount = countCompletedSamples(items, liveProgress);
+  const needsReviewCount = countNeedsReviewSamples(items, liveProgress);
   const completionPct = items.length > 0 ? Math.round((completedCount / items.length) * 100) : 0;
 
   const hasActiveFilter =
@@ -62,19 +127,23 @@ export function PracticeGallery({
     progressFilter !== 'all' ||
     query.trim().length > 0;
 
-  function handleSelectSubject(next: SubjectFilter): void {
-    setSubject(next);
-    setCategory('all');
+  function applyFilters(patch: Partial<PracticeFilterState>): void {
+    const next: PracticeFilterState = { ...currentFilters, ...patch };
+    setSubject(next.subject);
+    setGrade(next.grade);
+    setCategory(next.category);
+    setProgressFilter(next.progressFilter);
+    setQuery(next.query);
     setVisibleLimit(INITIAL_VISIBLE_COUNT);
+    replacePracticeUrl(next);
+  }
+
+  function handleSelectSubject(next: SubjectFilter): void {
+    applyFilters({ subject: next, category: 'all' });
   }
 
   function handleReset(): void {
-    setSubject('all');
-    setGrade('all');
-    setCategory('all');
-    setProgressFilter('all');
-    setQuery('');
-    setVisibleLimit(INITIAL_VISIBLE_COUNT);
+    applyFilters(DEFAULT_PRACTICE_FILTERS);
   }
 
   return (
@@ -86,9 +155,21 @@ export function PracticeGallery({
             <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
             中学5教科コンプリート状況
           </span>
-          <span className="text-ink">
-            クリア済 {completedCount} / {items.length} 単元（{completionPct}%）
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            {needsReviewCount > 0 ? (
+              <button
+                type="button"
+                onClick={() => applyFilters({ progressFilter: 'needs_review' })}
+                className="inline-flex min-h-[28px] shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-rose-200 bg-rose-50 px-2.5 text-[11px] font-bold text-rose-700 transition-colors hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+              >
+                <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                要復習 {needsReviewCount}問
+              </button>
+            ) : null}
+            <span className="text-ink">
+              クリア済 {completedCount} / {items.length} 単元（{completionPct}%）
+            </span>
+          </div>
         </div>
         <progress
           value={completionPct}
@@ -112,17 +193,14 @@ export function PracticeGallery({
             id="library-search"
             type="search"
             value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setVisibleLimit(INITIAL_VISIBLE_COUNT);
-            }}
+            onChange={(e) => applyFilters({ query: e.target.value })}
             placeholder="単元名・キーワードで検索（例：一次関数、現在完了、明治、敬語）"
             className="min-h-[42px] w-full rounded-xl border border-border-subtle bg-canvas pl-9 pr-10 text-xs text-ink placeholder:text-ink-muted focus:border-brand-500 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand-100 sm:text-sm"
           />
           {query.length > 0 ? (
             <button
               type="button"
-              onClick={() => setQuery('')}
+              onClick={() => applyFilters({ query: '' })}
               aria-label="検索キーワードをクリア"
               className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
             >
@@ -173,10 +251,7 @@ export function PracticeGallery({
                 type="button"
                 role="tab"
                 aria-selected={selected}
-                onClick={() => {
-                  setGrade(opt.value);
-                  setVisibleLimit(INITIAL_VISIBLE_COUNT);
-                }}
+                onClick={() => applyFilters({ grade: opt.value })}
                 className={`min-h-[40px] rounded-lg px-2 text-xs font-bold transition-all sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
                   selected
                     ? 'bg-surface text-brand-700 shadow-xs'
@@ -202,10 +277,7 @@ export function PracticeGallery({
                 key={cat}
                 type="button"
                 aria-pressed={active}
-                onClick={() => {
-                  setCategory(cat);
-                  setVisibleLimit(INITIAL_VISIBLE_COUNT);
-                }}
+                onClick={() => applyFilters({ category: cat })}
                 className={`min-h-[34px] shrink-0 whitespace-nowrap rounded-full border px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
                   active
                     ? 'border-brand-500 bg-brand-50 text-brand-700'
@@ -223,22 +295,25 @@ export function PracticeGallery({
           <legend className="sr-only">学習状況で絞り込み</legend>
           {PROGRESS_FILTER_OPTIONS.map((opt) => {
             const active = progressFilter === opt.value;
+            const isReview = opt.value === 'needs_review';
+            const activeClass = isReview
+              ? 'border-rose-500 bg-rose-50 text-rose-700'
+              : 'border-emerald-600 bg-emerald-50 text-emerald-700';
+            const idleClass = isReview
+              ? 'border-border-subtle bg-canvas text-ink-muted hover:border-rose-300 hover:text-rose-700'
+              : 'border-border-subtle bg-canvas text-ink-muted hover:border-emerald-300 hover:text-ink';
             return (
               <button
                 key={opt.value}
                 type="button"
                 aria-pressed={active}
-                onClick={() => {
-                  setProgressFilter(opt.value);
-                  setVisibleLimit(INITIAL_VISIBLE_COUNT);
-                }}
+                onClick={() => applyFilters({ progressFilter: opt.value })}
                 className={`min-h-[32px] shrink-0 whitespace-nowrap rounded-full border px-3 text-[11px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
-                  active
-                    ? 'border-emerald-600 bg-emerald-50 text-emerald-700'
-                    : 'border-border-subtle bg-canvas text-ink-muted hover:border-emerald-300 hover:text-ink'
+                  active ? activeClass : idleClass
                 }`}
               >
                 {opt.label}
+                {isReview && needsReviewCount > 0 ? ` (${needsReviewCount})` : ''}
               </button>
             );
           })}
@@ -282,7 +357,7 @@ export function PracticeGallery({
         </output>
       ) : (
         <div className="space-y-4">
-          <SampleProblemGrid samples={visibleItems} progressBySampleId={progressBySampleId} />
+          <SampleProblemGrid samples={visibleItems} progressBySampleId={liveProgress} />
           {remainingCount > 0 ? (
             <button
               type="button"
