@@ -10,7 +10,7 @@ import { UNITS_SEED } from './units.seed';
 describe('SAMPLE_PROBLEMS_SEED quality gate', () => {
   const unitIds = new Set(UNITS_SEED.map((u) => u.id));
 
-  it('covers 100% of junior-high units across all 5 subjects (77/77) with 6 diagram kinds', () => {
+  it('covers 100% of junior-high units across all 5 subjects (101/101) with 6 diagram kinds', () => {
     const kinds = new Set(
       SAMPLE_PROBLEMS_SEED.map((s) => s.explanation.whyExplanations.visual.diagram.kind),
     );
@@ -24,7 +24,7 @@ describe('SAMPLE_PROBLEMS_SEED quality gate', () => {
         'timeline',
       ]),
     );
-    expect(SAMPLE_PROBLEMS_SEED).toHaveLength(77);
+    expect(SAMPLE_PROBLEMS_SEED).toHaveLength(101);
 
     const coveredUnits = new Set(SAMPLE_PROBLEMS_SEED.map((s) => s.unitId));
     const juniorHighUnits = UNITS_SEED.filter((u) => u.gradeLevel >= 7);

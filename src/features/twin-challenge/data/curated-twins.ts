@@ -1,4 +1,5 @@
 import { LIBRARY_EXTRA_TWINS_BY_SAMPLE_ID } from '@/features/twin-challenge/data/library-twins';
+import { LIBRARY_BATCH2_TWINS_BY_SAMPLE_ID } from '@/features/twin-challenge/data/library-twins-batch2';
 import { OTHER_SUBJECTS_TWINS_BY_SAMPLE_ID } from '@/features/twin-challenge/data/other-subjects-twins';
 import type { TwinChallengeGenerated } from '@/features/twin-challenge/domain/schema';
 
@@ -210,4 +211,5 @@ export const CURATED_TWINS_BY_SAMPLE_ID: Readonly<Record<string, TwinChallengeGe
   ...MATH_TWINS_BY_SAMPLE_ID,
   ...OTHER_SUBJECTS_TWINS_BY_SAMPLE_ID,
   ...LIBRARY_EXTRA_TWINS_BY_SAMPLE_ID,
+  ...LIBRARY_BATCH2_TWINS_BY_SAMPLE_ID,
 };
