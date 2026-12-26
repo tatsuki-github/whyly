@@ -1,3 +1,8 @@
+import { ENGLISH_LIBRARY_EXTRA_SEED } from '@/features/curriculum/data/library/english-extra.seed';
+import { JAPANESE_LIBRARY_EXTRA_SEED } from '@/features/curriculum/data/library/japanese-extra.seed';
+import { MATH_LIBRARY_EXTRA_SEED } from '@/features/curriculum/data/library/math-extra.seed';
+import { SCIENCE_LIBRARY_EXTRA_SEED } from '@/features/curriculum/data/library/science-extra.seed';
+import { SOCIAL_LIBRARY_EXTRA_SEED } from '@/features/curriculum/data/library/social-extra.seed';
 import { OTHER_SUBJECTS_PROBLEMS_SEED } from '@/features/curriculum/data/other-subjects-problems.seed';
 import { EXTRA_PRACTICE_PROBLEMS_SEED } from '@/features/curriculum/data/practice-problems.seed';
 import type { SubjectId } from '@/features/curriculum/domain/subjects';
@@ -306,4 +311,9 @@ export const SAMPLE_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
   ...FEATURED_SAMPLES_SEED,
   ...EXTRA_PRACTICE_PROBLEMS_SEED,
   ...OTHER_SUBJECTS_PROBLEMS_SEED,
+  ...MATH_LIBRARY_EXTRA_SEED,
+  ...ENGLISH_LIBRARY_EXTRA_SEED,
+  ...SCIENCE_LIBRARY_EXTRA_SEED,
+  ...SOCIAL_LIBRARY_EXTRA_SEED,
+  ...JAPANESE_LIBRARY_EXTRA_SEED,
 ];

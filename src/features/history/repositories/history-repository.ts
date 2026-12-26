@@ -1,3 +1,4 @@
+import type { SampleProgressStatus } from '@/features/curriculum/domain/practice-filter';
 import type { SubjectId } from '@/features/curriculum/domain/subjects';
 
 export interface SessionHistoryItem {
@@ -139,4 +140,45 @@ export async function getLearnerStumbleTrends(
     .all<StumbleTrendItem>();
 
   return res.results ?? [];
+}
+
+/**
+ * Returns per-sample mastery progress for the given guest learner.
+ * Used read-only on /practice so returning learners see completed/in-progress badges.
+ */
+export async function getLearnerSampleProgressMap(
+  d1: D1Database,
+  learnerId: string,
+): Promise<Readonly<Record<string, SampleProgressStatus>>> {
+  const res = await d1
+    .prepare(
+      `SELECT
+         s.sample_problem_id AS sampleProblemId,
+         MAX(
+           CASE
+             WHEN s.max_revealed_step >= 5
+               OR EXISTS (
+                 SELECT 1 FROM mini_teacher_attempts m
+                 WHERE m.session_id = s.id AND m.learner_id = s.learner_id
+               )
+               OR EXISTS (
+                 SELECT 1 FROM twin_challenges tc
+                 WHERE tc.session_id = s.id AND tc.learner_id = s.learner_id AND tc.self_check = 'solved'
+               )
+             THEN 2
+             ELSE 1
+           END
+         ) AS statusRank
+       FROM learning_sessions s
+       WHERE s.learner_id = ?1 AND s.sample_problem_id IS NOT NULL
+       GROUP BY s.sample_problem_id`,
+    )
+    .bind(learnerId)
+    .all<{ sampleProblemId: string; statusRank: number }>();
+
+  const progress: Record<string, SampleProgressStatus> = {};
+  for (const row of res.results ?? []) {
+    progress[row.sampleProblemId] = row.statusRank >= 2 ? 'completed' : 'in_progress';
+  }
+  return progress;
 }

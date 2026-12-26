@@ -4,6 +4,8 @@ import type { SampleProblemRecord } from '@/features/curriculum/repositories/uni
 export type SubjectFilter = 'all' | SubjectId;
 export type GradeFilter = 'all' | 7 | 8 | 9;
 export type DomainCategoryFilter = string;
+export type SampleProgressStatus = 'in_progress' | 'completed';
+export type ProgressFilter = 'all' | 'unstarted' | SampleProgressStatus;
 
 export const SUBJECT_FILTER_OPTIONS: readonly {
   readonly value: SubjectFilter;
@@ -21,6 +23,16 @@ export const GRADE_FILTER_OPTIONS: readonly {
   { value: 7, label: '中1' },
   { value: 8, label: '中2' },
   { value: 9, label: '中3' },
+];
+
+export const PROGRESS_FILTER_OPTIONS: readonly {
+  readonly value: ProgressFilter;
+  readonly label: string;
+}[] = [
+  { value: 'all', label: 'すべて' },
+  { value: 'unstarted', label: '未挑戦' },
+  { value: 'in_progress', label: '学習中' },
+  { value: 'completed', label: 'クリア済' },
 ];
 
 export function getCategoryOptionsForSubject(
@@ -42,11 +54,29 @@ export function filterPracticeProblems(
   grade: GradeFilter,
   category: DomainCategoryFilter,
   subject: SubjectFilter = 'all',
+  query = '',
+  progressFilter: ProgressFilter = 'all',
+  progressBySampleId: Readonly<Record<string, SampleProgressStatus>> = {},
 ): readonly SampleProblemRecord[] {
+  const normalizedQuery = query.trim().toLowerCase();
+
   return items.filter((item) => {
     if (subject !== 'all' && item.subjectId !== subject) return false;
     if (grade !== 'all' && item.gradeLevel !== grade) return false;
     if (category !== 'all' && item.domainCategory !== category) return false;
+
+    if (progressFilter !== 'all') {
+      const status = progressBySampleId[item.id];
+      if (progressFilter === 'unstarted' && status !== undefined) return false;
+      if (progressFilter !== 'unstarted' && status !== progressFilter) return false;
+    }
+
+    if (normalizedQuery.length > 0) {
+      const haystack =
+        `${item.title} ${item.unitTitle} ${item.problemText} ${item.domainCategory}`.toLowerCase();
+      if (!haystack.includes(normalizedQuery)) return false;
+    }
+
     return true;
   });
 }
@@ -82,4 +112,14 @@ export function countByGrade(
     else if (item.gradeLevel === 9) g9 += 1;
   }
   return { all: items.length, 7: g7, 8: g8, 9: g9 };
+}
+
+export function countCompletedSamples(
+  items: readonly SampleProblemRecord[],
+  progressBySampleId: Readonly<Record<string, SampleProgressStatus>>,
+): number {
+  return items.reduce(
+    (sum, item) => (progressBySampleId[item.id] === 'completed' ? sum + 1 : sum),
+    0,
+  );
 }

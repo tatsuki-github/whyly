@@ -61,7 +61,7 @@ test.describe('Whyly mobile (375px) critical user journeys', () => {
         /\/api\/sessions\/[^/?]+$/.test(new URL(res.url()).pathname),
     );
     const linearFuncCard = page.getByRole('article').filter({ hasText: SAMPLE_LINEAR_FUNC_TITLE });
-    await linearFuncCard.getByRole('button', { name: '1分で試す' }).click();
+    await linearFuncCard.getByRole('button', { name: /1分で(試す|学ぶ)/ }).click();
 
     const sessionGetRes = await sessionGetPromise;
     expect(sessionGetRes.ok()).toBe(true);

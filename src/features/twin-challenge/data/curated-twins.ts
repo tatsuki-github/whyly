@@ -1,3 +1,4 @@
+import { LIBRARY_EXTRA_TWINS_BY_SAMPLE_ID } from '@/features/twin-challenge/data/library-twins';
 import { OTHER_SUBJECTS_TWINS_BY_SAMPLE_ID } from '@/features/twin-challenge/data/other-subjects-twins';
 import type { TwinChallengeGenerated } from '@/features/twin-challenge/domain/schema';
 
@@ -208,4 +209,5 @@ const MATH_TWINS_BY_SAMPLE_ID: Readonly<Record<string, TwinChallengeGenerated>> 
 export const CURATED_TWINS_BY_SAMPLE_ID: Readonly<Record<string, TwinChallengeGenerated>> = {
   ...MATH_TWINS_BY_SAMPLE_ID,
   ...OTHER_SUBJECTS_TWINS_BY_SAMPLE_ID,
+  ...LIBRARY_EXTRA_TWINS_BY_SAMPLE_ID,
 };

@@ -89,4 +89,40 @@ describe('filterPracticeProblems', () => {
       '公民',
     ]);
   });
+
+  it('matches trimmed case-insensitive keyword queries across title, unitTitle, problemText, and domainCategory', () => {
+    expect(
+      filterPracticeProblems(MOCK_ITEMS, 'all', 'all', 'all', '  ENJOY  ').map((i) => i.id),
+    ).toEqual(['p2']);
+    expect(
+      filterPracticeProblems(MOCK_ITEMS, 'all', 'all', 'all', '移項').map((i) => i.id),
+    ).toEqual(['p1']);
+    expect(
+      filterPracticeProblems(MOCK_ITEMS, 'all', 'all', 'all', '歴史').map((i) => i.id),
+    ).toEqual(['p3']);
+    expect(filterPracticeProblems(MOCK_ITEMS, 'all', 'all', 'all', '   ')).toHaveLength(3);
+    expect(filterPracticeProblems(MOCK_ITEMS, 'all', 'all', 'all', '存在しない語')).toEqual([]);
+  });
+
+  it('filters by learner progress status (all / unstarted / completed)', () => {
+    const progress: Readonly<Record<string, 'in_progress' | 'completed'>> = {
+      p1: 'completed',
+      p2: 'in_progress',
+    };
+    expect(
+      filterPracticeProblems(MOCK_ITEMS, 'all', 'all', 'all', '', 'unstarted', progress).map(
+        (i) => i.id,
+      ),
+    ).toEqual(['p3']);
+    expect(
+      filterPracticeProblems(MOCK_ITEMS, 'all', 'all', 'all', '', 'completed', progress).map(
+        (i) => i.id,
+      ),
+    ).toEqual(['p1']);
+    expect(
+      filterPracticeProblems(MOCK_ITEMS, 'all', 'all', 'all', '', 'in_progress', progress).map(
+        (i) => i.id,
+      ),
+    ).toEqual(['p2']);
+  });
 });

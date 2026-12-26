@@ -18,6 +18,25 @@ export interface ResolvedLearner {
   readonly setCookieHeader: string | null;
 }
 
+export async function findGuestLearnerIdReadOnly(
+  cookieHeader: string | null,
+  db: WhylyDb,
+): Promise<string | null> {
+  if (!cookieHeader) return null;
+  const secret = requireSessionSecret();
+  const rawCookie = parseCookieHeader(cookieHeader, GUEST_COOKIE_NAME);
+  const verifiedToken = await verifySignedGuestToken(rawCookie, secret);
+  if (!verifiedToken) return null;
+
+  const tokenHash = await hashGuestToken(verifiedToken);
+  const existing = await db
+    .select({ id: learners.id })
+    .from(learners)
+    .where(eq(learners.anonymousTokenHash, tokenHash))
+    .get();
+  return existing?.id ?? null;
+}
+
 export async function resolveGuestLearner(request: Request, db: WhylyDb): Promise<ResolvedLearner> {
   const secret = requireSessionSecret();
   const url = new URL(request.url);

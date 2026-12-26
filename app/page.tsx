@@ -99,13 +99,14 @@ export default async function HomePage() {
         <HomeDemoShowcase samples={allSamples} />
         <div className="flex flex-col items-center justify-between gap-2 rounded-2xl border border-brand-100 bg-brand-50/50 px-4 py-3 sm:flex-row">
           <p className="text-xs font-medium text-ink-secondary">
-            数学・英語・理科・社会・国語（中1〜中3）の定番問題をもっと試せるよ。
+            中学3年間・5教科の全{allSamples.length}
+            単元を網羅したライブラリから自由に選んで学べるよ。
           </p>
           <Link
             href="/practice"
             className="inline-flex min-h-[40px] shrink-0 items-center gap-1 whitespace-nowrap rounded-xl border border-brand-200 bg-surface px-4 text-xs font-bold text-brand-700 transition-colors hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
           >
-            全{allSamples.length}問（5教科）を見る
+            全{allSamples.length}単元ライブラリを開く
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>
