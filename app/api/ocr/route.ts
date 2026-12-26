@@ -1,5 +1,14 @@
 import { env } from 'cloudflare:workers';
-import { ImageExtractionSchema, OcrRequestSchema } from '@/features/input/domain/ocr-schema';
+import {
+  ImageExtractionSchema,
+  OcrRequestSchema,
+  postProcessOcrExtraction,
+} from '@/features/input/domain/ocr-schema';
+import {
+  OCR_PROMPT_VERSION,
+  OCR_SYSTEM_PROMPT,
+  OCR_USER_PROMPT,
+} from '@/features/input/prompts/ocr.v1';
 import { IMAGE_EXTRACTION_JSON_SCHEMA } from '@/shared/ai/json-schema';
 import { generateStructuredObject } from '@/shared/ai/llm-client';
 import { attachGuestCookie, resolveGuestLearner } from '@/shared/auth/resolve-learner';
@@ -34,9 +43,8 @@ export async function POST(request: Request): Promise<Response> {
 
     // Image is processed strictly in-memory and never persisted to DB or storage
     const extracted = await generateStructuredObject({
-      systemPrompt:
-        'あなたはノートや問題集の写真から中学数学の問題文と生徒の途中式を正確に文字起こしするアシスタントです。氏名・学校名・顔など個人情報が写っている場合は containsPersonalInfoWarning を true にして、テキストには含めないでください。JSONのみ返してください。',
-      userPrompt: 'この画像に写っている数学の問題文と途中式（あれば）を文字起こししてください。',
+      systemPrompt: OCR_SYSTEM_PROMPT,
+      userPrompt: OCR_USER_PROMPT,
       schema: ImageExtractionSchema,
       jsonSchema: IMAGE_EXTRACTION_JSON_SCHEMA as unknown as Record<string, unknown>,
       maxOutputTokens: 800,
@@ -44,17 +52,33 @@ export async function POST(request: Request): Promise<Response> {
       imageDataUrl: parsed.data.imageDataUrl,
     });
 
+    const processed = postProcessOcrExtraction(extracted.data);
+
+    // Log operational metrics only — never log image bytes or extracted text/PII
     logInfo({
       event: 'ocr_extracted',
       requestId,
       learnerId: learner.learnerId,
       model: extracted.modelName,
+      promptVersion: OCR_PROMPT_VERSION,
       latencyMs: extracted.latencyMs,
+      inputTokens: extracted.inputTokens,
+      outputTokens: extracted.outputTokens,
+      estimatedCostMicrousd: extracted.estimatedCostMicrousd,
+      detail: `isEmpty=${processed.isEmpty},lowConf=${processed.isLowConfidence},piiWarn=${processed.containsPersonalInfoWarning},piiMasked=${processed.piiMasked}`,
     });
 
-    const response = Response.json(extracted.data, {
-      headers: { 'x-request-id': requestId },
-    });
+    const response = Response.json(
+      {
+        extractedProblemText: processed.extractedProblemText,
+        extractedLearnerAttempt: processed.extractedLearnerAttempt,
+        confidence: processed.confidence,
+        containsPersonalInfoWarning: processed.containsPersonalInfoWarning,
+        isEmpty: processed.isEmpty,
+        isLowConfidence: processed.isLowConfidence,
+      },
+      { headers: { 'x-request-id': requestId } },
+    );
     return attachGuestCookie(response, learner.setCookieHeader);
   } catch (err) {
     return toProblemResponse(err, requestId);

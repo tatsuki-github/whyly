@@ -163,8 +163,9 @@ pnpm wrangler secret put OPENAI_API_KEY --config dist/server/wrangler.json
 - [x] **Phase 2**: KaTeX / 安全 SVG 図解 4 種・ホーム 1 分デモ・入力 / OCR UI・段階的「なぜ」カード UI
 - [x] **Phase 3**: ミニ先生チェック・マイふりかえり履歴（土台単元 TOP3）
 - [x] **Phase 4（コア）**: 30 問データセット・Tier 1 決定論 Eval（`pnpm eval:fast`）・LLM-as-a-Judge 30/30 実測 `PASS`・GitHub Actions CI・ライブ疎通検証
-- [x] **Phase 4（E2E）**: スマホ幅 375px Playwright E2E（1分デモ完走・KaTeX数式漏れ防止・横崩れ検証・答え分離・IDOR 404・Empty State・`/ask` 検証）＆ GitHub Actions CI 組み込み
-- [ ] **Phase 4（発展）**: 異系列 Judge（`gpt-4o`）での交差評価・実 VLM OCR 検証
+- [x] **Phase 4（E2E）**: スマホ幅 375px Playwright E2E（1分デモ完走・KaTeX数式漏れ防止・横崩れ検証・答え分離・IDOR 404・Empty State・`/ask`・OCRエッジケース検証）＆ GitHub Actions CI 組み込み
+- [x] **Phase 4（OCR実機検証）**: 本番 Gemini VLM で通常・影＋斜め・PII混入・判読不能・422拒否〜`image_ocr` カード生成を通し検証（約 2.0〜2.2秒、PII完全除外＆`containsPersonalInfoWarning: true`、空画像ハルシネーション0件）
+- [ ] **Phase 4（発展）**: 異系列 Judge（`gpt-4o`）での交差評価・中学理科拡張・保護者向けサマリー
 
 ---
 

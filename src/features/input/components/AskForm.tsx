@@ -3,6 +3,7 @@
 import type { StuckType } from '@/features/explanation/domain/schema';
 import { STUCK_TYPE_LABELS } from '@/features/explanation/domain/schema';
 import { MATH_SYMBOL_CHIPS } from '@/features/input/domain/math-chips';
+import { validateImageFile } from '@/features/input/domain/ocr-schema';
 import { compressImageToDataUrl } from '@/features/input/utils/compress-image';
 import { AlertCircle, Camera, Loader2, PenLine, Sparkles } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -26,6 +27,7 @@ export function AskForm() {
 
   const [ocrStatus, setOcrStatus] = useState<'idle' | 'processing' | 'done' | 'error'>('idle');
   const [ocrMessage, setOcrMessage] = useState<string | null>(null);
+  const [ocrLowConfidence, setOcrLowConfidence] = useState(false);
   const [piiWarning, setPiiWarning] = useState(false);
 
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'submitting' | 'error'>('idle');
@@ -54,9 +56,19 @@ export function AskForm() {
   async function handleFileSelected(event: React.ChangeEvent<HTMLInputElement>): Promise<void> {
     const file = event.target.files?.[0];
     if (!file) return;
-    setOcrStatus('processing');
     setOcrMessage(null);
+    setOcrLowConfidence(false);
     setPiiWarning(false);
+
+    const fileCheck = validateImageFile({ type: file.type, size: file.size });
+    if (!fileCheck.ok) {
+      setOcrStatus('error');
+      setOcrMessage(fileCheck.message);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      return;
+    }
+
+    setOcrStatus('processing');
 
     try {
       const dataUrl = await compressImageToDataUrl(file);
@@ -69,10 +81,12 @@ export function AskForm() {
         extractedProblemText?: string;
         extractedLearnerAttempt?: string | null;
         containsPersonalInfoWarning?: boolean;
+        isEmpty?: boolean;
+        isLowConfidence?: boolean;
         detail?: string;
       };
 
-      if (!res.ok || !data.extractedProblemText) {
+      if (!res.ok) {
         setOcrStatus('error');
         setOcrMessage(
           data.detail ?? '画像を読み取れませんでした。下のテキスト入力にそのまま書いてみてね。',
@@ -80,18 +94,33 @@ export function AskForm() {
         return;
       }
 
-      setProblemText(data.extractedProblemText);
+      const extractedText = data.extractedProblemText?.trim() ?? '';
+      setPiiWarning(Boolean(data.containsPersonalInfoWarning));
+
+      if (data.isEmpty || extractedText.length === 0) {
+        setOcrStatus('error');
+        setOcrMessage(
+          '文字を読み取れませんでした。明るくてまっすぐな写真でもう一度試すか、下のテキスト欄に直接書いてね。',
+        );
+        return;
+      }
+
+      setProblemText(extractedText);
       if (data.extractedLearnerAttempt) {
         setLearnerAttemptText(data.extractedLearnerAttempt);
       }
-      setPiiWarning(Boolean(data.containsPersonalInfoWarning));
+      setOcrLowConfidence(Boolean(data.isLowConfidence));
       setOcrStatus('done');
       setOcrMessage(
         '文字起こししたよ！間違いがないか確認・修正してから送ってね（元画像は保存されません）。',
       );
-    } catch {
+    } catch (err) {
       setOcrStatus('error');
-      setOcrMessage('画像の読み込みに失敗しました。テキストで入力してね。');
+      setOcrMessage(
+        err instanceof Error && err.message.length > 0
+          ? err.message
+          : '画像の読み込みに失敗しました。テキストで入力してね。',
+      );
     } finally {
       if (fileInputRef.current) fileInputRef.current.value = '';
     }
@@ -205,10 +234,16 @@ export function AskForm() {
               {ocrMessage}
             </p>
           ) : null}
-          {piiWarning ? (
-            <p className="mt-2 flex items-center justify-center gap-1 text-xs font-medium text-hint-700">
+          {ocrLowConfidence ? (
+            <p className="mt-2 flex items-center justify-center gap-1 rounded-xl bg-hint-50 px-3 py-2 text-xs font-medium text-hint-700">
               <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-              お名前や学校名が写っていた可能性があります。下のテキストに個人情報がないか確認してね。
+              影やかすれで読み取りの自信が低めです。下の数字や符号が合っているか確認してね。
+            </p>
+          ) : null}
+          {piiWarning ? (
+            <p className="mt-2 flex items-center justify-center gap-1 rounded-xl bg-hint-50 px-3 py-2 text-xs font-medium text-hint-700">
+              <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+              お名前や学校名・連絡先が写っていた可能性があります。下のテキストに個人情報がないか確認してね。
             </p>
           ) : null}
         </div>
