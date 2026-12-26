@@ -5,3 +5,5 @@ next-env.d.ts
 /dist/
 .vinext/
 .wrangler/
+evals/reports/*.json
+evals/reports/*.md

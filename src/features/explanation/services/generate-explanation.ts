@@ -19,6 +19,7 @@ import {
 } from '@/features/explanation/prompts/why-card.v1';
 import { WHYLY_EXPLANATION_JSON_SCHEMA } from '@/shared/ai/json-schema';
 import { generateStructuredObject } from '@/shared/ai/llm-client';
+import { sanitizeExplanationArtifacts } from '@/shared/ai/providers';
 import type { WhylyDb } from '@/shared/db/client';
 import { explanationCache, learningSessions, stumbleLogs } from '@/shared/db/schema';
 import { logInfo, logWarn } from '@/shared/logging/logger';
@@ -149,7 +150,7 @@ export async function createExplanationSession(params: {
       userPrompt,
       schema: WhylyExplanationSchema,
       jsonSchema: WHYLY_EXPLANATION_JSON_SCHEMA as unknown as Record<string, unknown>,
-      maxOutputTokens: 1800,
+      maxOutputTokens: 2500,
       timeoutMs: 25_000,
     });
 
@@ -158,10 +159,20 @@ export async function createExplanationSession(params: {
       ? generated.data.identifiedUnitId
       : 'j1_linear_equations';
 
-    fullExplanation = sanitizeSpoilersIfNeeded(
-      { ...generated.data, identifiedUnitId: safeUnitId },
-      params.requestId,
-    );
+    const artifactClean = sanitizeExplanationArtifacts({
+      ...generated.data,
+      identifiedUnitId: safeUnitId,
+    });
+    if (artifactClean.sanitizedFields.length > 0) {
+      logWarn({
+        event: 'explanation_artifact_sanitized',
+        requestId: params.requestId,
+        unitId: safeUnitId,
+        detail: artifactClean.sanitizedFields.join(', '),
+      });
+    }
+
+    fullExplanation = sanitizeSpoilersIfNeeded(artifactClean.explanation, params.requestId);
     modelName = generated.modelName;
     latencyMs = generated.latencyMs;
     estimatedCostMicrousd = generated.estimatedCostMicrousd;

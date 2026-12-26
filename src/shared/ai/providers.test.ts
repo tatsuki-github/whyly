@@ -1,0 +1,105 @@
+import { SAMPLE_PROBLEMS_SEED } from '@/features/curriculum/data/samples.seed';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  callGeminiJson,
+  estimateCostMicrousd,
+  extractJsonObject,
+  isCorruptedArtifactText,
+  sanitizeExplanationArtifacts,
+} from './providers';
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+describe('extractJsonObject', () => {
+  it('parses fenced json blocks and leading/trailing prose safely', () => {
+    expect(extractJsonObject('```json\n{"ok":true}\n```')).toEqual({ ok: true });
+    expect(extractJsonObject('出力:\n{"score":5}\n以上')).toEqual({ score: 5 });
+  });
+
+  it('throws when no JSON object exists', () => {
+    expect(() => extractJsonObject('no json here')).toThrow();
+  });
+});
+
+describe('estimateCostMicrousd', () => {
+  it('estimates Gemini 2.5 Flash and Pro costs accurately without floating drift', () => {
+    expect(estimateCostMicrousd('gemini-2.5-flash', 1000, 1000)).toBe(2800);
+    expect(estimateCostMicrousd('gemini-2.5-pro', 1000, 1000)).toBe(11250);
+    expect(estimateCostMicrousd('gpt-4o-mini', 1000, 1000)).toBe(750);
+  });
+});
+
+describe('sanitizeExplanationArtifacts', () => {
+  it('flags stray braces and markdown fences', () => {
+    expect(isCorruptedArtifactText('{')).toBe(true);
+    expect(isCorruptedArtifactText('   ')).toBe(true);
+    expect(isCorruptedArtifactText('```json')).toBe(true);
+    expect(isCorruptedArtifactText('両辺から同じ数を引こう')).toBe(false);
+  });
+
+  it('replaces corrupted visual.body like "{" while preserving clean fields', () => {
+    const base = SAMPLE_PROBLEMS_SEED[0]?.explanation;
+    if (!base) throw new Error('missing sample');
+
+    const corrupted = {
+      ...base,
+      whyExplanations: {
+        ...base.whyExplanations,
+        visual: {
+          ...base.whyExplanations.visual,
+          body: '{',
+        },
+      },
+    };
+
+    const { explanation, sanitizedFields } = sanitizeExplanationArtifacts(corrupted);
+    expect(sanitizedFields).toEqual(['whyExplanations.visual.body']);
+    expect(explanation.whyExplanations.visual.body).toContain('下の図を見ながら');
+    expect(explanation.misconceptionDiagnosis.empathyMessage).toBe(
+      base.misconceptionDiagnosis.empathyMessage,
+    );
+  });
+});
+
+describe('callGeminiJson', () => {
+  it('sends thinkingConfig and skips thought parts when selecting response text', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [{ text: 'internal reasoning', thought: true }, { text: '{"ok":true}' }],
+              },
+            },
+          ],
+          usageMetadata: { promptTokenCount: 120, candidatesTokenCount: 80 },
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      ),
+    );
+
+    const res = await callGeminiJson({
+      apiKey: 'test-key-not-real',
+      systemPrompt: 'sys',
+      userPrompt: 'usr',
+      maxOutputTokens: 2500,
+      thinkingBudget: 0,
+      timeoutMs: 10_000,
+    });
+
+    expect(res.text).toBe('{"ok":true}');
+    expect(res.modelName).toBe('gemini-2.5-flash');
+    expect(res.inputTokens).toBe(120);
+    expect(res.outputTokens).toBe(80);
+
+    const [, init] = fetchMock.mock.calls[0] ?? [];
+    const body = JSON.parse(String(init?.body)) as {
+      generationConfig: { thinkingConfig?: { thinkingBudget: number }; responseMimeType: string };
+    };
+    expect(body.generationConfig.responseMimeType).toBe('application/json');
+    expect(body.generationConfig.thinkingConfig).toEqual({ thinkingBudget: 0 });
+  });
+});

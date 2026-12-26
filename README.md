@@ -117,7 +117,10 @@ pnpm dev            # vinext dev server
 pnpm lint           # Biome check
 pnpm typecheck      # tsc --noEmit
 pnpm test           # Vitest (ドメイン TDD・DAG・HMAC・ネタバレ/KaTeX 検証)
-pnpm eval:fast      # 30 問データセット整合 + 決定論チェック
+pnpm eval:fast      # 30 問データセット整合 + 決定論チェック（CI用・APIキー不要）
+pnpm eval:dry-run   # 30 問フル Eval パイプライン＆レポート生成の疎通確認
+pnpm eval           # 30 問フル Eval + LLM-as-a-Judge（要 GEMINI_API_KEY / OPENAI_API_KEY）
+pnpm eval:samples   # 事前キャッシュサンプル 4 問のみ Judge 採点
 pnpm build          # Cloudflare Workers 本番ビルド
 ```
 
