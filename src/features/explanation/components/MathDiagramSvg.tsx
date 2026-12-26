@@ -284,8 +284,8 @@ function CoordinatePlaneSvg({
         {diagram.highlightPoints.map((pt, idx) => {
           const cx = toX(Math.max(minC, Math.min(maxC, pt.x)));
           const cy = toY(Math.max(minC, Math.min(maxC, pt.y)));
-          const offsetX = cx > size / 2 ? -6 : 8;
-          const anchor = cx > size / 2 ? 'end' : 'start';
+          const offsetX = cx > size * 0.68 ? -6 : 8;
+          const anchor = cx > size * 0.68 ? 'end' : 'start';
           return (
             <g key={`hp-${pt.x}-${pt.y}-${idx}`}>
               <circle

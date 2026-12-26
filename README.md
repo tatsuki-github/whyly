@@ -11,6 +11,21 @@
 - **ヘルスチェック**: https://whyly.tatsuki-tsuchiyama.workers.dev/api/health
 - **設計ドキュメント**: [`docs/mvp-plan.md`](docs/mvp-plan.md) / [`docs/adr/001-cloudflare-vinext-d1.md`](docs/adr/001-cloudflare-vinext-d1.md)
 
+## 📱 画面イメージ（375px モバイルファースト）
+
+<table>
+  <tr>
+    <th align="center">ホーム / 1分デモ</th>
+    <th align="center">図解イメージ＋さかのぼり単元</th>
+    <th align="center">マイふりかえり（土台単元 TOP3）</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/home-375.png" alt="ホーム画面（375px）" width="240" /></td>
+    <td align="center"><img src="docs/screenshots/card-diagram-375.png" alt="段階的『なぜ』カード図解（375px）" width="240" /></td>
+    <td align="center"><img src="docs/screenshots/history-375.png" alt="マイふりかえり画面（375px）" width="240" /></td>
+  </tr>
+</table>
+
 ---
 
 ## 🎯 解決する課題
@@ -85,7 +100,7 @@ flowchart LR
 | **数式・図解描画** | KaTeX (`trust: false`) / 型安全 SVG プリミティブ 4 種 | LLM に生 SVG を書かせず、Zod 構造化データ（数直線・方程式の天秤・座標平面・ステップ図）を React SVG で決定論描画し、XSS と図崩れをゼロ化 |
 | **AI / LLM** | Zod + JSON Schema Structured Outputs（多段フォールバック） | `gemini-3.5-flash-lite` → `gemini-3.8-flash` → `OPENAI_API_KEY` → Cloudflare Workers AI（`@cf/meta/llama-3.3-70b-instruct-fp8-fast`）の順で自動フォールバック。完全 JSON テンプレート・`formulaTex` ネタバレ検知・破損アーティファクト自動サニタイズで保護 |
 | **DB / ORM** | Cloudflare D1（SQLite）, Drizzle ORM | 再帰 CTE（`WITH RECURSIVE`）による単元 DAG 走査、FK/CHECK 制約、`learner_id` 先頭の複合インデックス設計 |
-| **認証・プライバシー** | 署名付き匿名ゲスト Cookie（HMAC-SHA256） | 登録壁ゼロで 1 分デモを実現しつつ、DB には SHA-256 ハッシュのみ保存し全クエリに `learner_id` を強制（IDOR 404）。氏名・学校名・ノート生画像は非保存 |
+| **認証・プライバシー** | 署名付き匿名ゲスト Cookie（HMAC-SHA256） / HTTP セキュリティヘッダ | 登録壁ゼロで 1 分デモを実現しつつ、DB には SHA-256 ハッシュのみ保存し全クエリに `learner_id` を強制（IDOR 404）。CSP / HSTS / `nosniff` / `DENY` / `Referrer-Policy` / `Permissions-Policy` を全ルート付与。氏名・学校名・ノート生画像は非保存 |
 | **コスト制御・観測性** | 解説キャッシュ, 原子的レート制限, Workers Logs/Traces | 定番問題のハッシュキャッシュ（ライブ実測 14〜17ms）、タイムアウト、日次回数制限、構造化 JSON ログ（トークン/遅延/コスト記録） |
 | **テスト・CI** | Vitest (TDD), Biome, `eval:fast`, GitHub Actions | ドメイン純粋関数は TDD、30 問ゴールデンデータセット整合・ネタバレ/KaTeX 検証を CI で常時実行 |
 
@@ -165,6 +180,7 @@ pnpm wrangler secret put OPENAI_API_KEY --config dist/server/wrangler.json
 - [x] **Phase 4（コア）**: 30 問データセット・Tier 1 決定論 Eval（`pnpm eval:fast`）・LLM-as-a-Judge 30/30 実測 `PASS`・GitHub Actions CI・ライブ疎通検証
 - [x] **Phase 4（E2E）**: スマホ幅 375px Playwright E2E（1分デモ完走・KaTeX数式漏れ防止・横崩れ検証・答え分離・IDOR 404・Empty State・`/ask`・OCRエッジケース検証）＆ GitHub Actions CI 組み込み
 - [x] **Phase 4（OCR実機検証）**: 本番 Gemini VLM で通常・影＋斜め・PII混入・判読不能・422拒否〜`image_ocr` カード生成を通し検証（約 2.0〜2.2秒、PII完全除外＆`containsPersonalInfoWarning: true`、空画像ハルシネーション0件）
+- [x] **Phase 4（公開仕上げ）**: OGP 画像・`favicon`・`apple-icon`・メタデータ・HTTP セキュリティヘッダ（CSP / HSTS 等）・375px 実画面スクショを README に反映
 - [ ] **Phase 4（発展）**: 異系列 Judge（`gpt-4o`）での交差評価・中学理科拡張・保護者向けサマリー
 
 ---

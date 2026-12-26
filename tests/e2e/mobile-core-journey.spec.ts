@@ -18,7 +18,13 @@ test.describe('Whyly mobile (375px) critical user journeys', () => {
     page,
   }) => {
     const pageErrors: string[] = [];
+    const cspViolations: string[] = [];
     page.on('pageerror', (err) => pageErrors.push(err.message));
+    page.on('console', (msg) => {
+      if (msg.type() === 'error' && msg.text().toLowerCase().includes('content security policy')) {
+        cspViolations.push(msg.text());
+      }
+    });
 
     // Stub only external LLM boundary (Mini-Teacher evaluation) to avoid quota flakiness
     await page.route('**/api/sessions/*/mini-teacher', async (route) => {
@@ -36,7 +42,15 @@ test.describe('Whyly mobile (375px) critical user journeys', () => {
       });
     });
 
-    await page.goto('/');
+    const homeRes = await page.goto('/');
+    expect(homeRes?.headers()['x-content-type-options']).toBe('nosniff');
+    expect(homeRes?.headers()['x-frame-options']).toBe('DENY');
+    expect(homeRes?.headers()['referrer-policy']).toBe('strict-origin-when-cross-origin');
+    expect(homeRes?.headers()['content-security-policy']).toContain("default-src 'self'");
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      'content',
+      /\/og-image\.png$/,
+    );
     await expect(page.getByRole('heading', { name: /答えを写さない/ })).toBeVisible();
     await assertNoHorizontalOverflow(page);
 
@@ -157,13 +171,20 @@ test.describe('Whyly mobile (375px) critical user journeys', () => {
     await assertNoHorizontalOverflow(page);
 
     expect(pageErrors).toEqual([]);
+    expect(cspViolations).toEqual([]);
   });
 
   test('新規ゲスト：/history Empty State と /ask バリデーション・数式チップ・OCRタブ（375px）', async ({
     page,
   }) => {
     const pageErrors: string[] = [];
+    const cspViolations: string[] = [];
     page.on('pageerror', (err) => pageErrors.push(err.message));
+    page.on('console', (msg) => {
+      if (msg.type() === 'error' && msg.text().toLowerCase().includes('content security policy')) {
+        cspViolations.push(msg.text());
+      }
+    });
 
     await page.goto('/history');
     await expect(page.getByRole('status')).toContainText('まだふりかえり記録がありません');
@@ -188,6 +209,7 @@ test.describe('Whyly mobile (375px) critical user journeys', () => {
     await expect(page.getByLabel(/問題文/)).toHaveValue('^2');
 
     expect(pageErrors).toEqual([]);
+    expect(cspViolations).toEqual([]);
   });
 
   test('IDOR 保護：別ゲストからはセッション閲覧・答え開示ともに 404 で拒否される', async ({

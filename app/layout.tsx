@@ -2,10 +2,44 @@ import { AppHeader } from '@/shared/ui/AppHeader';
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 
+const SITE_URL = 'https://whyly.tatsuki-tsuchiyama.workers.dev';
+const SITE_TITLE = 'ワイリー（Whyly）｜「なぜ？」が腹落ちするAI数学ノート';
+const SITE_DESCRIPTION =
+  '答えをいきなり教えない。思考のズレと原理を段階的カードと図解で解き明かし、自分の言葉で説明できるようになる中学生向けAI学習アプリ。';
+
 export const metadata: Metadata = {
-  title: 'ワイリー（Whyly）｜「なぜ？」が腹落ちするAI数学ノート',
-  description:
-    '答えをいきなり教えない。思考のズレと原理を段階的カードと図解で解き明かし、自分の言葉で説明できるようになる中学生向けAI学習アプリ。',
+  metadataBase: new URL(SITE_URL),
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  icons: {
+    icon: [
+      { url: '/icon.svg', type: 'image/svg+xml' },
+      { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
+    ],
+    apple: [{ url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
+  openGraph: {
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    url: '/',
+    siteName: 'ワイリー（Whyly）',
+    locale: 'ja_JP',
+    type: 'website',
+    images: [
+      {
+        url: '/og-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'ワイリー（Whyly）— 答えより先に、「なぜ」がわかるAI学習アプリ',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: ['/og-image.png'],
+  },
 };
 
 export const viewport: Viewport = {

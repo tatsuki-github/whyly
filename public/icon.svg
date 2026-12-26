@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="whyly-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4f46e5" />
+      <stop offset="100%" stop-color="#3730a3" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#whyly-bg)" />
+  <path
+    d="M32 14l2.9 10.6a4 4 0 0 0 2.8 2.8L48.3 30.3a1.2 1.2 0 0 1 0 2.3l-10.6 2.9a4 4 0 0 0-2.8 2.8L32 48.9a1.2 1.2 0 0 1-2.3 0l-2.9-10.6a4 4 0 0 0-2.8-2.8L13.4 32.6a1.2 1.2 0 0 1 0-2.3L24 27.4a4 4 0 0 0 2.8-2.8L29.7 14a1.2 1.2 0 0 1 2.3 0Z"
+    fill="#ffffff"
+  />
+  <circle cx="46.5" cy="17.5" r="3" fill="#c7d2fe" />
+</svg>
