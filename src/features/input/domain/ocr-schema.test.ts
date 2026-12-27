@@ -1,5 +1,7 @@
+import { CreateSessionRequestSchema } from '@/features/explanation/domain/schema';
 import { describe, expect, it } from 'vitest';
 import {
+  ImageExtractionSchema,
   MAX_OCR_DATA_URL_LENGTH,
   MAX_OCR_RAW_FILE_BYTES,
   OcrRequestSchema,
@@ -58,12 +60,14 @@ describe('postProcessOcrExtraction', () => {
     const result = postProcessOcrExtraction({
       extractedProblemText: '連絡 yamada@example.com 2x + 3 = 11',
       extractedLearnerAttempt: '電話 090-1234-5678 / 2x = 14',
+      hasDiagram: true,
       confidence: 0.92,
       containsPersonalInfoWarning: false,
     });
 
     expect(result.extractedProblemText).toBe('連絡 [メールアドレス非表示] 2x + 3 = 11');
     expect(result.extractedLearnerAttempt).toBe('電話 [電話番号非表示] / 2x = 14');
+    expect(result.hasDiagram).toBe(true);
     expect(result.containsPersonalInfoWarning).toBe(true);
     expect(result.piiMasked).toBe(true);
     expect(result.isEmpty).toBe(false);
@@ -74,6 +78,7 @@ describe('postProcessOcrExtraction', () => {
     const result = postProcessOcrExtraction({
       extractedProblemText: '   ',
       extractedLearnerAttempt: '  ',
+      hasDiagram: false,
       confidence: 0,
       containsPersonalInfoWarning: true,
     });
@@ -89,6 +94,7 @@ describe('postProcessOcrExtraction', () => {
     const result = postProcessOcrExtraction({
       extractedProblemText: 'x^2 - 5x + 6 = 0',
       extractedLearnerAttempt: null,
+      hasDiagram: false,
       confidence: 0.55,
       containsPersonalInfoWarning: false,
     });
@@ -96,5 +102,31 @@ describe('postProcessOcrExtraction', () => {
     expect(result.isEmpty).toBe(false);
     expect(result.isLowConfidence).toBe(true);
     expect(result.piiMasked).toBe(false);
+  });
+
+  it('defaults hasDiagram to false for backward compatibility and validates diagramImageDataUrl', () => {
+    const parsed = ImageExtractionSchema.parse({
+      extractedProblemText: '問題',
+      extractedLearnerAttempt: null,
+      confidence: 0.9,
+      containsPersonalInfoWarning: false,
+    });
+    expect(parsed.hasDiagram).toBe(false);
+
+    expect(
+      CreateSessionRequestSchema.safeParse({
+        problemText: '右の図で∠xを求めよ',
+        stuckType: 'stuck_midway',
+        diagramImageDataUrl: 'data:image/png;base64,iVBORw0K',
+      }).success,
+    ).toBe(true);
+
+    expect(
+      CreateSessionRequestSchema.safeParse({
+        problemText: '右の図で∠xを求めよ',
+        stuckType: 'stuck_midway',
+        diagramImageDataUrl: 'data:image/svg+xml;base64,PHN2Zz4=',
+      }).success,
+    ).toBe(false);
   });
 });

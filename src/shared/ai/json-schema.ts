@@ -270,12 +270,14 @@ export const IMAGE_EXTRACTION_JSON_SCHEMA = {
   required: [
     'extractedProblemText',
     'extractedLearnerAttempt',
+    'hasDiagram',
     'confidence',
     'containsPersonalInfoWarning',
   ],
   properties: {
     extractedProblemText: { type: 'string' },
     extractedLearnerAttempt: { type: ['string', 'null'] },
+    hasDiagram: { type: 'boolean' },
     confidence: { type: 'number' },
     containsPersonalInfoWarning: { type: 'boolean' },
   },

@@ -57,7 +57,7 @@ export default function PrivacyPage() {
             <li>
               <strong className="text-ink">ノート写真（写真からの文字読み取り利用時）：</strong>
               端末内で縮小後、外部の AI サービス（Google Gemini
-              等）へ一時送信して文字起こしを行います。元画像はワイリー側に一切保存せず、読み取り後にすぐ破棄します
+              等）へ一時送信して文字起こし（図・グラフ付き問題では、利用者がオンにした場合のみ解説作成時にも一時参照）を行います。元画像はワイリー側に一切保存せず、処理後にすぐ破棄します
             </li>
             <li>
               <strong className="text-ink">有料プラン決済情報：</strong>本サービス側には Stripe

@@ -3,6 +3,8 @@ import { detectAndMaskPii } from '@/shared/security/pii-guard';
 import { z } from 'zod';
 
 export const ALLOWED_OCR_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
+export const ALLOWED_IMAGE_DATA_URL_PATTERN =
+  /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 export const MAX_OCR_RAW_FILE_BYTES = 20 * 1024 * 1024;
 export const MAX_OCR_DATA_URL_LENGTH = 2_500_000;
 export const OCR_LOW_CONFIDENCE_THRESHOLD = 0.7;
@@ -10,6 +12,7 @@ export const OCR_LOW_CONFIDENCE_THRESHOLD = 0.7;
 export const ImageExtractionSchema = z.object({
   extractedProblemText: z.string().max(1500),
   extractedLearnerAttempt: z.string().max(800).nullable(),
+  hasDiagram: z.boolean().default(false),
   confidence: z.number().min(0).max(1),
   containsPersonalInfoWarning: z.boolean(),
 });
@@ -28,9 +31,7 @@ export const OcrRequestSchema = z.object({
     .min(1, '画像を選んでね')
     .max(MAX_OCR_DATA_URL_LENGTH, '画像サイズが大きすぎます。もう少し小さくしてね')
     .refine(
-      (v) =>
-        v.length > MAX_OCR_DATA_URL_LENGTH ||
-        /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v),
+      (v) => v.length > MAX_OCR_DATA_URL_LENGTH || ALLOWED_IMAGE_DATA_URL_PATTERN.test(v),
       'JPEG / PNG / WebP の画像を使ってね',
     ),
 });
@@ -71,7 +72,9 @@ export function validateImageFile(file: {
   return { ok: true };
 }
 
-export function postProcessOcrExtraction(raw: ImageExtraction): ProcessedOcrExtraction {
+export function postProcessOcrExtraction(
+  raw: z.input<typeof ImageExtractionSchema>,
+): ProcessedOcrExtraction {
   const trimmedProblem = raw.extractedProblemText.trim();
   const trimmedAttempt = raw.extractedLearnerAttempt?.trim() ?? '';
 
@@ -85,6 +88,7 @@ export function postProcessOcrExtraction(raw: ImageExtraction): ProcessedOcrExtr
   return {
     extractedProblemText: problemPii.maskedText,
     extractedLearnerAttempt: attemptPii ? attemptPii.maskedText : null,
+    hasDiagram: Boolean(raw.hasDiagram),
     confidence: raw.confidence,
     containsPersonalInfoWarning: raw.containsPersonalInfoWarning || piiMasked,
     isEmpty,

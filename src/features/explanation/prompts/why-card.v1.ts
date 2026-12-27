@@ -104,10 +104,17 @@ export function buildWhyCardUserPrompt(params: {
   readonly problemText: string;
   readonly stuckType: StuckType;
   readonly learnerAttemptText?: string;
+  readonly hasAttachedImage?: boolean;
 }): string {
   const stuckInfo = STUCK_TYPE_LABELS[params.stuckType];
   return [
     `生徒がつまずいた場所: ${stuckInfo.label}（${stuckInfo.description}）`,
+    ...(params.hasAttachedImage
+      ? [
+          '',
+          '[添付画像あり] 画像に写っている図形・グラフ・表・回路図・地図・写真内の資料を直接確認して解説へ反映してください。文章と図の条件を両方読み取り、もし本文に書かれていない角度・長さ・関係・数値が図にあればそれを使って説明してください。画像内の氏名・学校名・顔などの個人情報は絶対に出力へ含めないでください。',
+        ]
+      : []),
     '',
     '<student_problem>',
     params.problemText,

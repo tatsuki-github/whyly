@@ -69,13 +69,14 @@ export async function POST(request: Request): Promise<Response> {
       inputTokens: extracted.inputTokens,
       outputTokens: extracted.outputTokens,
       estimatedCostMicrousd: extracted.estimatedCostMicrousd,
-      detail: `isEmpty=${processed.isEmpty},lowConf=${processed.isLowConfidence},piiWarn=${processed.containsPersonalInfoWarning},piiMasked=${processed.piiMasked}`,
+      detail: `isEmpty=${processed.isEmpty},lowConf=${processed.isLowConfidence},hasDiagram=${processed.hasDiagram},piiWarn=${processed.containsPersonalInfoWarning},piiMasked=${processed.piiMasked}`,
     });
 
     const response = Response.json(
       {
         extractedProblemText: processed.extractedProblemText,
         extractedLearnerAttempt: processed.extractedLearnerAttempt,
+        hasDiagram: processed.hasDiagram,
         confidence: processed.confidence,
         containsPersonalInfoWarning: processed.containsPersonalInfoWarning,
         isEmpty: processed.isEmpty,

@@ -112,4 +112,84 @@ test.describe('Whyly mobile (375px) OCR input flows', () => {
     expect(ocrCalled).toBe(true);
     await expect(page.getByLabel(/問題文/)).toBeEditable();
   });
+
+  test('図あり検出（hasDiagram=true）：PIIなしは初期オンで送信され、PII警告ありは初期オフになる', async ({
+    page,
+  }) => {
+    let sentDiagramUrl = '';
+    await page.route('**/api/ocr', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          extractedProblemText: '右の図で ∠x の大きさを求めなさい。',
+          extractedLearnerAttempt: null,
+          hasDiagram: true,
+          confidence: 0.9,
+          containsPersonalInfoWarning: false,
+          isEmpty: false,
+          isLowConfidence: false,
+        }),
+      });
+    });
+    await page.route('**/api/sessions', async (route) => {
+      const body = route.request().postDataJSON() as { diagramImageDataUrl?: string };
+      sentDiagramUrl = body.diagramImageDataUrl ?? '';
+      await route.fulfill({
+        status: 422,
+        contentType: 'application/json',
+        body: JSON.stringify({ detail: 'テスト用停止' }),
+      });
+    });
+
+    await page.goto('/ask');
+    await page.getByRole('tab', { name: 'ノート写真から' }).click();
+    await page.locator('#note-photo-input').setInputFiles({
+      name: 'triangle.png',
+      mimeType: 'image/png',
+      buffer: TINY_PNG_BUFFER,
+    });
+
+    const toggle = page.getByRole('checkbox', { name: /図・グラフを解説AIにも一時送信する/ });
+    await expect(toggle).toBeChecked();
+    await page.getByRole('button', { name: /段階的『なぜ』カードを作る/ }).click();
+    await expect.poll(() => sentDiagramUrl.length > 0).toBe(true);
+    expect(sentDiagramUrl).toMatch(/^data:image\//);
+
+    // 写真を外す button removes preview & stops sending diagramImageDataUrl
+    await page.getByRole('button', { name: '写真を外す' }).click();
+    await expect(toggle).toHaveCount(0);
+
+    // With PII warning, default must remain UNCHECKED for child-privacy protection
+    await page.route('**/api/ocr', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          extractedProblemText: '右の図で ∠x を求めなさい。',
+          extractedLearnerAttempt: null,
+          hasDiagram: true,
+          confidence: 0.85,
+          containsPersonalInfoWarning: true,
+          isEmpty: false,
+          isLowConfidence: false,
+        }),
+      });
+    });
+    await page.locator('#note-photo-input').setInputFiles({
+      name: 'triangle-pii.png',
+      mimeType: 'image/png',
+      buffer: TINY_PNG_BUFFER,
+    });
+    await expect(toggle).not.toBeChecked();
+    await expect(
+      page.getByText('個人情報が含まれる可能性があるため初期設定はオフです'),
+    ).toBeVisible();
+
+    const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+    }));
+    expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+  });
 });

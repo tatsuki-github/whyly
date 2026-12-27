@@ -133,6 +133,9 @@ export async function createExplanationSession(params: {
 
   const cleanProblemText = piiProblem.maskedText;
   const cleanAttemptText = piiAttempt?.maskedText ?? null;
+  // Ephemeral in-memory image for diagram/graph problems; NEVER persisted to DB, cache, or logs.
+  const diagramImageDataUrl = params.input.diagramImageDataUrl;
+  const hasDiagramImage = Boolean(diagramImageDataUrl);
 
   const cacheKey = await computeExplanationCacheKey({
     subjectId: params.input.subjectId,
@@ -142,11 +145,14 @@ export async function createExplanationSession(params: {
   });
 
   const nowIso = new Date().toISOString();
-  const cached = await params.db
-    .select()
-    .from(explanationCache)
-    .where(and(eq(explanationCache.cacheKey, cacheKey), gt(explanationCache.expiresAt, nowIso)))
-    .get();
+  // Skip cache read/write when an image is attached so identical texts with different diagrams never collide.
+  const cached = hasDiagramImage
+    ? undefined
+    : await params.db
+        .select()
+        .from(explanationCache)
+        .where(and(eq(explanationCache.cacheKey, cacheKey), gt(explanationCache.expiresAt, nowIso)))
+        .get();
 
   let fullExplanation: WhylyExplanation;
   let modelName: string;
@@ -187,6 +193,7 @@ export async function createExplanationSession(params: {
       problemText: cleanProblemText,
       stuckType: params.input.stuckType,
       learnerAttemptText: cleanAttemptText ?? undefined,
+      hasAttachedImage: hasDiagramImage,
     });
 
     const generated = await generateStructuredObject({
@@ -195,7 +202,8 @@ export async function createExplanationSession(params: {
       schema: WhylyExplanationSchema,
       jsonSchema: WHYLY_EXPLANATION_JSON_SCHEMA as unknown as Record<string, unknown>,
       maxOutputTokens: 2500,
-      timeoutMs: 25_000,
+      timeoutMs: hasDiagramImage ? 20_000 : 12_000,
+      imageDataUrl: diagramImageDataUrl,
       subjectId: params.input.subjectId,
     });
 
@@ -227,21 +235,23 @@ export async function createExplanationSession(params: {
     latencyMs = generated.latencyMs;
     estimatedCostMicrousd = generated.estimatedCostMicrousd;
 
-    const expiresAt = new Date(Date.now() + 1000 * 60 * 60 * 24 * 30).toISOString();
-    await params.db
-      .insert(explanationCache)
-      .values({
-        cacheKey,
-        subjectId: params.input.subjectId,
-        identifiedUnitId: fullExplanation.identifiedUnitId,
-        promptVersion: WHY_CARD_PROMPT_VERSION,
-        modelName,
-        payloadJson: JSON.stringify(fullExplanation),
-        hitCount: 0,
-        createdAt: nowIso,
-        expiresAt,
-      })
-      .onConflictDoNothing();
+    if (!hasDiagramImage) {
+      const expiresAt = new Date(Date.now() + 1000 * 60 * 60 * 24 * 30).toISOString();
+      await params.db
+        .insert(explanationCache)
+        .values({
+          cacheKey,
+          subjectId: params.input.subjectId,
+          identifiedUnitId: fullExplanation.identifiedUnitId,
+          promptVersion: WHY_CARD_PROMPT_VERSION,
+          modelName,
+          payloadJson: JSON.stringify(fullExplanation),
+          hitCount: 0,
+          createdAt: nowIso,
+          expiresAt,
+        })
+        .onConflictDoNothing();
+    }
 
     logInfo({
       event: 'explanation_generated',
@@ -255,6 +265,7 @@ export async function createExplanationSession(params: {
       inputTokens: generated.inputTokens,
       outputTokens: generated.outputTokens,
       estimatedCostMicrousd,
+      ...(hasDiagramImage ? { detail: 'hasDiagramImage=true' } : {}),
     });
   }
 

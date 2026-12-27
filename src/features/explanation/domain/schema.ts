@@ -1,4 +1,8 @@
 import { SubjectIdSchema } from '@/features/curriculum/domain/subjects';
+import {
+  ALLOWED_IMAGE_DATA_URL_PATTERN,
+  MAX_OCR_DATA_URL_LENGTH,
+} from '@/features/input/domain/ocr-schema';
 import { z } from 'zod';
 
 export const StuckTypeSchema = z.enum([
@@ -214,6 +218,14 @@ export const CreateSessionRequestSchema = z.object({
   problemText: z.string().trim().min(2, '問題文を2文字以上入力してね').max(2000),
   stuckType: StuckTypeSchema,
   learnerAttemptText: z.string().trim().max(1000).optional(),
+  diagramImageDataUrl: z
+    .string()
+    .max(MAX_OCR_DATA_URL_LENGTH, '画像サイズが大きすぎます。もう少し小さくしてね')
+    .refine(
+      (v) => v.length > MAX_OCR_DATA_URL_LENGTH || ALLOWED_IMAGE_DATA_URL_PATTERN.test(v),
+      'JPEG / PNG / WebP の画像を使ってね',
+    )
+    .optional(),
 });
 export type CreateSessionRequest = z.infer<typeof CreateSessionRequestSchema>;
 

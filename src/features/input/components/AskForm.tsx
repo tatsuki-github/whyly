@@ -47,6 +47,10 @@ export function AskForm({
   const [ocrMessage, setOcrMessage] = useState<string | null>(null);
   const [ocrLowConfidence, setOcrLowConfidence] = useState(false);
   const [piiWarning, setPiiWarning] = useState(false);
+  const [hasDiagramDetected, setHasDiagramDetected] = useState(false);
+  // Ephemeral in-memory image only for diagram/graph problems; never saved to storage.
+  const [diagramImageDataUrl, setDiagramImageDataUrl] = useState<string | null>(null);
+  const [attachDiagramImage, setAttachDiagramImage] = useState(false);
 
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'submitting' | 'error'>('idle');
   const [submitStage, setSubmitStage] = useState(0);
@@ -91,6 +95,9 @@ export function AskForm({
     setOcrMessage(null);
     setOcrLowConfidence(false);
     setPiiWarning(false);
+    setHasDiagramDetected(false);
+    setDiagramImageDataUrl(null);
+    setAttachDiagramImage(false);
 
     const fileCheck = validateImageFile({ type: file.type, size: file.size });
     if (!fileCheck.ok) {
@@ -113,6 +120,7 @@ export function AskForm({
       const data = (await res.json()) as {
         extractedProblemText?: string;
         extractedLearnerAttempt?: string | null;
+        hasDiagram?: boolean;
         containsPersonalInfoWarning?: boolean;
         isEmpty?: boolean;
         isLowConfidence?: boolean;
@@ -142,10 +150,18 @@ export function AskForm({
       if (data.extractedLearnerAttempt) {
         setLearnerAttemptText(data.extractedLearnerAttempt);
       }
+      const detectedDiagram = Boolean(data.hasDiagram);
+      const hasPii = Boolean(data.containsPersonalInfoWarning);
+      setHasDiagramDetected(detectedDiagram);
+      setDiagramImageDataUrl(dataUrl);
+      // Privacy guard: auto-enable diagram forwarding ONLY when no PII warning was detected.
+      setAttachDiagramImage(detectedDiagram && !hasPii);
       setOcrLowConfidence(Boolean(data.isLowConfidence));
       setOcrStatus('done');
       setOcrMessage(
-        '文字起こししたよ！間違いがないか確認・修正してから送ってね（元画像は保存されません）。',
+        detectedDiagram
+          ? '図やグラフを検出したよ！文字起こしを確認して、必要なら写真ごと解説AIへ一時送信してね（元画像は保存されません）。'
+          : '文字起こししたよ！間違いがないか確認・修正してから送ってね（元画像は保存されません）。',
       );
     } catch (err) {
       setOcrStatus('error');
@@ -178,6 +194,10 @@ export function AskForm({
           problemText: problemText.trim(),
           stuckType,
           learnerAttemptText: learnerAttemptText.trim() || undefined,
+          diagramImageDataUrl:
+            inputMode === 'image_ocr' && attachDiagramImage && diagramImageDataUrl
+              ? diagramImageDataUrl
+              : undefined,
         }),
       });
       const data = (await res.json()) as { sessionId?: string; detail?: string };
@@ -238,7 +258,11 @@ export function AskForm({
           type="button"
           role="tab"
           aria-selected={inputMode === 'text'}
-          onClick={() => setInputMode('text')}
+          onClick={() => {
+            setInputMode('text');
+            setDiagramImageDataUrl(null);
+            setAttachDiagramImage(false);
+          }}
           className={`flex min-h-[42px] items-center justify-center gap-1.5 rounded-md text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${
             inputMode === 'text'
               ? 'bg-surface text-ink shadow-[var(--shadow-card)]'
@@ -337,6 +361,48 @@ export function AskForm({
               <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
               お名前や学校名・連絡先が写っていた可能性があります。下のテキストに個人情報がないか確認してね。
             </p>
+          ) : null}
+          {ocrStatus === 'done' && diagramImageDataUrl ? (
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border-subtle bg-surface p-3 text-left">
+              <div className="flex min-w-0 flex-1 items-start gap-2.5">
+                <img
+                  src={diagramImageDataUrl}
+                  alt="送信予定の問題写真プレビュー"
+                  className="h-14 w-14 shrink-0 rounded-md border border-border-subtle bg-canvas object-contain"
+                />
+                <label className="min-w-0 flex-1 cursor-pointer space-y-1">
+                  <span className="flex items-start gap-2 text-xs font-bold text-ink">
+                    <input
+                      type="checkbox"
+                      checked={attachDiagramImage}
+                      onChange={(e) => setAttachDiagramImage(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 shrink-0 accent-ink"
+                    />
+                    <span>
+                      {hasDiagramDetected
+                        ? '図・グラフを解説AIにも一時送信する'
+                        : '写真ごと解説AIにも一時送信する（図があるとき）'}
+                    </span>
+                  </span>
+                  <span className="block pl-6 text-[11px] leading-relaxed text-ink-muted">
+                    {piiWarning
+                      ? '個人情報が含まれる可能性があるため初期設定はオフです。お名前や顔が写っていないか確認してから選んでね。'
+                      : '角度やグラフを直接見て解説できます。元画像は保存されず処理後すぐ破棄されます。'}
+                  </span>
+                </label>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setDiagramImageDataUrl(null);
+                  setAttachDiagramImage(false);
+                }}
+                className="inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-md border border-border-strong bg-canvas px-2.5 text-[11px] font-semibold text-ink-secondary hover:bg-surface-muted hover:text-ink"
+              >
+                <X className="h-3 w-3" aria-hidden="true" />
+                写真を外す
+              </button>
+            </div>
           ) : null}
         </div>
       ) : null}
