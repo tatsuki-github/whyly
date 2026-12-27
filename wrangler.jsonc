@@ -33,7 +33,7 @@
     "LLM_PRIMARY_PROVIDER": "auto",
     "GEMINI_MODEL": "gemini-3.5-flash-lite",
     "WORKERS_AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
-    "BILLING_CHECKOUT_ENABLED": "false"
+    "BILLING_CHECKOUT_ENABLED": "true"
   },
   "observability": {
     "enabled": true,
