@@ -66,6 +66,7 @@ export function validatePrerequisiteDag(
 
 export interface PrerequisiteTraceItem {
   readonly id: string;
+  readonly subjectId?: string;
   readonly gradeLevel: number;
   readonly title: string;
   readonly summary30s: string;
@@ -73,6 +74,53 @@ export interface PrerequisiteTraceItem {
   readonly depth: number;
   readonly strength: number;
   readonly reasonTemplate: string;
+}
+
+export interface LinkedUnitProblem {
+  readonly unitId: string;
+  readonly subjectId: string;
+  readonly gradeLevel: number;
+  readonly unitTitle: string;
+  readonly strength: number;
+  readonly reasonTemplate: string;
+  readonly isCrossSubject: boolean;
+  readonly sampleProblemId: string;
+  readonly sampleProblemTitle: string;
+}
+
+export interface UnitLearningNav {
+  readonly backProblems: readonly LinkedUnitProblem[];
+  readonly nextProblems: readonly LinkedUnitProblem[];
+}
+
+export function selectLinkedUnitProblems(
+  items: readonly LinkedUnitProblem[],
+  options: { readonly direction: 'back' | 'next'; readonly limit?: number },
+): readonly LinkedUnitProblem[] {
+  const limit = Math.max(1, options.limit ?? 3);
+  const sorted = [...items].sort((a, b) => {
+    if (a.strength !== b.strength) return b.strength - a.strength;
+    if (a.isCrossSubject !== b.isCrossSubject) return a.isCrossSubject ? -1 : 1;
+    if (a.gradeLevel !== b.gradeLevel) {
+      return options.direction === 'back'
+        ? b.gradeLevel - a.gradeLevel
+        : a.gradeLevel - b.gradeLevel;
+    }
+    return a.unitId.localeCompare(b.unitId);
+  });
+
+  if (sorted.length <= limit) return sorted;
+
+  // Preserve diversity: keep at least one same-subject link if available alongside cross-subject links.
+  const selected = sorted.slice(0, limit);
+  const hasSameSubject = selected.some((item) => !item.isCrossSubject);
+  if (!hasSameSubject) {
+    const firstSame = sorted.slice(limit).find((item) => !item.isCrossSubject);
+    if (firstSame) {
+      selected[limit - 1] = firstSame;
+    }
+  }
+  return selected;
 }
 
 export function sortPrerequisiteTraces(

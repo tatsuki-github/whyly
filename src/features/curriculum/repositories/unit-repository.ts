@@ -1,8 +1,12 @@
-import type { PrerequisiteTraceItem } from '@/features/curriculum/domain/dag';
-import { sortPrerequisiteTraces } from '@/features/curriculum/domain/dag';
+import type {
+  LinkedUnitProblem,
+  PrerequisiteTraceItem,
+  UnitLearningNav,
+} from '@/features/curriculum/domain/dag';
+import { selectLinkedUnitProblems, sortPrerequisiteTraces } from '@/features/curriculum/domain/dag';
 import type { WhylyDb } from '@/shared/db/client';
-import { sampleProblems, units } from '@/shared/db/schema';
-import { and, asc, eq } from 'drizzle-orm';
+import { sampleProblems, unitPrerequisites, units } from '@/shared/db/schema';
+import { and, asc, eq, inArray } from 'drizzle-orm';
 
 export interface UnitSummary {
   readonly id: string;
@@ -178,6 +182,7 @@ export async function getPrerequisiteTrace(
        )
        SELECT
          u.id AS id,
+         u.subject_id AS subjectId,
          u.grade_level AS gradeLevel,
          u.title AS title,
          u.summary_30s AS summary30s,
@@ -195,4 +200,105 @@ export async function getPrerequisiteTrace(
     .all<PrerequisiteTraceItem>();
 
   return sortPrerequisiteTraces(result.results ?? []);
+}
+
+/**
+ * Returns direct prerequisite ("go back") and dependent ("go next") unit problems,
+ * linking strictly to active public /p/[id] pages with zero N+1 queries.
+ */
+export async function getUnitLearningNav(
+  db: WhylyDb,
+  currentUnitId: string,
+  currentSubjectId: string,
+  limitPerDirection = 3,
+): Promise<UnitLearningNav> {
+  const [backEdges, nextEdges] = await Promise.all([
+    db
+      .select({
+        unitId: units.id,
+        subjectId: units.subjectId,
+        gradeLevel: units.gradeLevel,
+        unitTitle: units.title,
+        strength: unitPrerequisites.strength,
+        reasonTemplate: unitPrerequisites.reasonTemplate,
+      })
+      .from(unitPrerequisites)
+      .innerJoin(units, eq(unitPrerequisites.prerequisiteUnitId, units.id))
+      .where(eq(unitPrerequisites.unitId, currentUnitId))
+      .all(),
+    db
+      .select({
+        unitId: units.id,
+        subjectId: units.subjectId,
+        gradeLevel: units.gradeLevel,
+        unitTitle: units.title,
+        strength: unitPrerequisites.strength,
+        reasonTemplate: unitPrerequisites.reasonTemplate,
+      })
+      .from(unitPrerequisites)
+      .innerJoin(units, eq(unitPrerequisites.unitId, units.id))
+      .where(eq(unitPrerequisites.prerequisiteUnitId, currentUnitId))
+      .all(),
+  ]);
+
+  const targetUnitIds = Array.from(
+    new Set([...backEdges.map((e) => e.unitId), ...nextEdges.map((e) => e.unitId)]),
+  );
+  if (targetUnitIds.length === 0) {
+    return { backProblems: [], nextProblems: [] };
+  }
+
+  const candidateProblems = await db
+    .select({
+      id: sampleProblems.id,
+      unitId: sampleProblems.unitId,
+      title: sampleProblems.title,
+      mextAspect: sampleProblems.mextAspect,
+      difficulty: sampleProblems.difficulty,
+      displayOrder: sampleProblems.displayOrder,
+    })
+    .from(sampleProblems)
+    .where(and(inArray(sampleProblems.unitId, targetUnitIds), eq(sampleProblems.isActive, 1)))
+    .orderBy(asc(sampleProblems.displayOrder))
+    .all();
+
+  const representativeByUnit = new Map<string, { id: string; title: string; score: number }>();
+  for (const row of candidateProblems) {
+    // Prefer standard core thinking problem (difficulty=2, thinking) as the unit doorway.
+    const score = (row.mextAspect === 'thinking' ? 2 : 0) + (row.difficulty === 2 ? 1 : 0);
+    const existing = representativeByUnit.get(row.unitId);
+    if (!existing || score > existing.score) {
+      representativeByUnit.set(row.unitId, { id: row.id, title: row.title, score });
+    }
+  }
+
+  const toLinked = (edges: typeof backEdges): LinkedUnitProblem[] =>
+    edges.flatMap((edge) => {
+      const rep = representativeByUnit.get(edge.unitId);
+      if (!rep) return [];
+      return [
+        {
+          unitId: edge.unitId,
+          subjectId: edge.subjectId,
+          gradeLevel: edge.gradeLevel,
+          unitTitle: edge.unitTitle,
+          strength: edge.strength,
+          reasonTemplate: edge.reasonTemplate,
+          isCrossSubject: edge.subjectId !== currentSubjectId,
+          sampleProblemId: rep.id,
+          sampleProblemTitle: rep.title,
+        },
+      ];
+    });
+
+  return {
+    backProblems: selectLinkedUnitProblems(toLinked(backEdges), {
+      direction: 'back',
+      limit: limitPerDirection,
+    }),
+    nextProblems: selectLinkedUnitProblems(toLinked(nextEdges), {
+      direction: 'next',
+      limit: limitPerDirection,
+    }),
+  };
 }

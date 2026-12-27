@@ -5,7 +5,8 @@ import {
   type ProblemShareTarget,
 } from '@/features/curriculum/components/ProblemShareModal';
 import { QuickReviewModal } from '@/features/curriculum/components/QuickReviewModal';
-import type { PrerequisiteTraceItem } from '@/features/curriculum/domain/dag';
+import { UnitNavLinks } from '@/features/curriculum/components/UnitNavLinks';
+import type { PrerequisiteTraceItem, UnitLearningNav } from '@/features/curriculum/domain/dag';
 import { formatGradeLabel } from '@/features/curriculum/domain/dag';
 import { getSubjectMeta } from '@/features/curriculum/domain/subjects';
 import type { UnitSummary } from '@/features/curriculum/repositories/unit-repository';
@@ -59,6 +60,7 @@ export interface SessionClientData {
   readonly unit: UnitSummary | null;
   readonly explanation: PublicExplanation;
   readonly prerequisites: readonly PrerequisiteTraceItem[];
+  readonly unitNav?: UnitLearningNav;
   readonly maxRevealedStep: number;
   readonly preferredStyle: WhyStyle | null;
   readonly revealedAnswerPath: AnswerPath | null;
@@ -539,26 +541,41 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
                 <span>さかのぼり原因チェック（ここが土台だよ）</span>
               </div>
               <div className="mt-2.5 divide-y divide-border-subtle rounded-lg border border-border-subtle bg-canvas/60">
-                {initial.prerequisites.map((prereq) => (
-                  <button
-                    key={prereq.id}
-                    type="button"
-                    onClick={() => setOpenPrereqId(prereq.id)}
-                    className="flex min-h-[44px] w-full items-center justify-between gap-2 px-3 py-2.5 text-left transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600"
-                  >
-                    <div className="min-w-0">
-                      <span className="text-xs font-bold text-ink">
-                        [{formatGradeLabel(prereq.gradeLevel)}] {prereq.title}
+                {initial.prerequisites.map((prereq) => {
+                  const isCrossSubject = Boolean(
+                    prereq.subjectId && prereq.subjectId !== sessionSubject.id,
+                  );
+                  const prereqSubject = getSubjectMeta(prereq.subjectId);
+                  return (
+                    <button
+                      key={prereq.id}
+                      type="button"
+                      onClick={() => setOpenPrereqId(prereq.id)}
+                      className="flex min-h-[44px] w-full items-center justify-between gap-2 px-3 py-2.5 text-left transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600"
+                    >
+                      <div className="min-w-0">
+                        <span className="flex flex-wrap items-center gap-1.5 text-xs font-bold text-ink">
+                          <span>
+                            [{formatGradeLabel(prereq.gradeLevel)}] {prereq.title}
+                          </span>
+                          {isCrossSubject ? (
+                            <span
+                              className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${prereqSubject.badgeClassName}`}
+                            >
+                              {prereqSubject.shortName}・教科横断
+                            </span>
+                          ) : null}
+                        </span>
+                        <p className="mt-0.5 truncate text-[11px] text-ink-muted">
+                          {prereq.reasonTemplate}
+                        </p>
+                      </div>
+                      <span className="shrink-0 whitespace-nowrap rounded bg-empathy-50 px-2 py-0.5 text-[11px] font-semibold text-empathy-700">
+                        30秒おさらい
                       </span>
-                      <p className="mt-0.5 truncate text-[11px] text-ink-muted">
-                        {prereq.reasonTemplate}
-                      </p>
-                    </div>
-                    <span className="shrink-0 whitespace-nowrap rounded bg-empathy-50 px-2 py-0.5 text-[11px] font-semibold text-empathy-700">
-                      30秒おさらい
-                    </span>
-                  </button>
-                ))}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           ) : null}
@@ -800,6 +817,10 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
                   }
                 />
               </div>
+
+              {initial.unitNav ? (
+                <UnitNavLinks nav={initial.unitNav} compact heading="単元のつながりから次へ進む" />
+              ) : null}
 
               <div className="flex flex-wrap gap-2 pt-1">
                 <Link

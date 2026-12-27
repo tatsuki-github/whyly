@@ -3,6 +3,7 @@ import {
   getActiveSampleProblemById,
   getPrerequisiteTrace,
   getUnitById,
+  getUnitLearningNav,
 } from '@/features/curriculum/repositories/unit-repository';
 import {
   AnswerPathSchema,
@@ -42,25 +43,27 @@ export async function GET(
       });
     }
 
-    const [unit, sampleProblem, prerequisites, latestAttempt, twinChallenge] = await Promise.all([
-      getUnitById(db, session.identifiedUnitId),
-      session.sampleProblemId
-        ? getActiveSampleProblemById(db, session.sampleProblemId)
-        : Promise.resolve(null),
-      getPrerequisiteTrace(env.DB, session.identifiedUnitId, 3),
-      db
-        .select()
-        .from(miniTeacherAttempts)
-        .where(
-          and(
-            eq(miniTeacherAttempts.sessionId, id),
-            eq(miniTeacherAttempts.learnerId, learner.learnerId),
-          ),
-        )
-        .orderBy(desc(miniTeacherAttempts.createdAt))
-        .get(),
-      getTwinChallengePublic(db, learner.learnerId, id),
-    ]);
+    const [unit, sampleProblem, prerequisites, unitNav, latestAttempt, twinChallenge] =
+      await Promise.all([
+        getUnitById(db, session.identifiedUnitId),
+        session.sampleProblemId
+          ? getActiveSampleProblemById(db, session.sampleProblemId)
+          : Promise.resolve(null),
+        getPrerequisiteTrace(env.DB, session.identifiedUnitId, 3),
+        getUnitLearningNav(db, session.identifiedUnitId, session.subjectId, 2),
+        db
+          .select()
+          .from(miniTeacherAttempts)
+          .where(
+            and(
+              eq(miniTeacherAttempts.sessionId, id),
+              eq(miniTeacherAttempts.learnerId, learner.learnerId),
+            ),
+          )
+          .orderBy(desc(miniTeacherAttempts.createdAt))
+          .get(),
+        getTwinChallengePublic(db, learner.learnerId, id),
+      ]);
 
     const explanation = PublicExplanationSchema.parse(JSON.parse(session.explanationPayload));
     const revealedAnswerPath =
@@ -88,6 +91,7 @@ export async function GET(
         unit,
         explanation,
         prerequisites,
+        unitNav,
         maxRevealedStep: session.maxRevealedStep,
         preferredStyle: session.preferredStyle,
         revealedAnswerPath,

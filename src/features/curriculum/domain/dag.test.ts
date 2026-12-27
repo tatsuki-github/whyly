@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { UNITS_SEED, UNIT_PREREQUISITES_SEED } from '../data/units.seed';
-import { formatGradeLabel, sortPrerequisiteTraces, validatePrerequisiteDag } from './dag';
+import {
+  type LinkedUnitProblem,
+  formatGradeLabel,
+  selectLinkedUnitProblems,
+  sortPrerequisiteTraces,
+  validatePrerequisiteDag,
+} from './dag';
 
 describe('validatePrerequisiteDag', () => {
   it('verifies the real curriculum seed has zero cycles and valid unit references', () => {
@@ -100,9 +106,63 @@ describe('sortPrerequisiteTraces & formatGradeLabel', () => {
     expect(input[0]?.id).toBe('d2');
   });
 
+  it('includes valid grade-monotonic cross-subject edges with zero duplicates', () => {
+    const unitMap = new Map(UNITS_SEED.map((u) => [u.id, u]));
+    const edgeKeys = new Set<string>();
+    const crossEdges = [];
+
+    for (const edge of UNIT_PREREQUISITES_SEED) {
+      const key = `${edge.unitId}->${edge.prerequisiteUnitId}`;
+      expect(edgeKeys.has(key)).toBe(false);
+      edgeKeys.add(key);
+
+      const unit = unitMap.get(edge.unitId);
+      const prereq = unitMap.get(edge.prerequisiteUnitId);
+      if (unit && prereq && unit.subjectId !== prereq.subjectId) {
+        expect(prereq.gradeLevel).toBeLessThanOrEqual(unit.gradeLevel);
+        crossEdges.push(edge);
+      }
+    }
+
+    expect(crossEdges.length).toBeGreaterThanOrEqual(15);
+  });
+
   it('formats grade levels in Japanese school notation', () => {
     expect(formatGradeLabel(5)).toBe('小5');
     expect(formatGradeLabel(7)).toBe('中1');
     expect(formatGradeLabel(9)).toBe('中3');
+  });
+
+  it('selects linked unit problems preserving cross-subject and same-subject diversity', () => {
+    const makeItem = (
+      unitId: string,
+      subjectId: string,
+      gradeLevel: number,
+      strength: number,
+      isCrossSubject: boolean,
+    ): LinkedUnitProblem => ({
+      unitId,
+      subjectId,
+      gradeLevel,
+      unitTitle: unitId,
+      strength,
+      reasonTemplate: 'つながり',
+      isCrossSubject,
+      sampleProblemId: `sample_${unitId}`,
+      sampleProblemTitle: `Title ${unitId}`,
+    });
+
+    const items: LinkedUnitProblem[] = [
+      makeItem('same_s2', 'science', 7, 2, false),
+      makeItem('cross_a', 'math', 7, 3, true),
+      makeItem('cross_b', 'math', 6, 3, true),
+      makeItem('cross_c', 'math', 5, 3, true),
+    ];
+
+    const picked = selectLinkedUnitProblems(items, { direction: 'back', limit: 3 });
+    expect(picked).toHaveLength(3);
+    expect(picked.some((i) => i.isCrossSubject)).toBe(true);
+    expect(picked.some((i) => !i.isCrossSubject)).toBe(true);
+    expect(items[0]?.unitId).toBe('same_s2');
   });
 });

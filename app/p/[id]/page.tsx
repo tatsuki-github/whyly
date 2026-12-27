@@ -1,5 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { StartSampleProblemButton } from '@/features/curriculum/components/StartSampleProblemButton';
+import { UnitNavLinks } from '@/features/curriculum/components/UnitNavLinks';
 import { formatGradeLabel } from '@/features/curriculum/domain/dag';
 import { ASPECT_LABELS, DIFFICULTY_LABELS } from '@/features/curriculum/domain/practice-filter';
 import {
@@ -8,7 +9,10 @@ import {
   resolveProblemOgImageUrl,
 } from '@/features/curriculum/domain/problem-og';
 import { getSubjectMeta } from '@/features/curriculum/domain/subjects';
-import { getActiveSampleProblemById } from '@/features/curriculum/repositories/unit-repository';
+import {
+  getActiveSampleProblemById,
+  getUnitLearningNav,
+} from '@/features/curriculum/repositories/unit-repository';
 import { STUCK_TYPE_LABELS } from '@/features/explanation/domain/schema';
 import { createDb } from '@/shared/db/client';
 import { buildProblemShareContent, isValidSampleProblemId } from '@/shared/share/share-utils';
@@ -92,6 +96,7 @@ export default async function PublicProblemPage({
 
   const subject = getSubjectMeta(sample.subjectId);
   const gradeLabel = formatGradeLabel(sample.gradeLevel);
+  const unitNav = await getUnitLearningNav(db, sample.unitId, subject.id, 3);
   const shareContent = buildProblemShareContent({
     id: sample.id,
     subjectId: subject.id,
@@ -157,6 +162,8 @@ export default async function PublicProblemPage({
           />
         </div>
       </article>
+
+      <UnitNavLinks nav={unitNav} heading="単元のつながりで学ぶ" />
     </div>
   );
 }
