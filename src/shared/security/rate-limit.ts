@@ -27,8 +27,8 @@ export async function enforceDailyRateLimit(params: {
   if (!row) {
     const detail =
       params.planTier === 'plus'
-        ? `安全保護のため1日${params.maxPerDay}回の上限に到達しました。明日またご利用いただけます。収録495問のサンプルや履歴はいつでも閲覧できます。`
-        : `無料ゲスト枠では1日${params.maxPerDay}回までご利用いただけます。収録495問や履歴はいつでも無制限で見られるよ！（上限を広げたい保護者の方は /pricing をご覧ください）`;
+        ? `安全保護のため1日${params.maxPerDay}回の上限に到達しました。明日またご利用いただけます。収録504問のサンプルや履歴はいつでも閲覧できます。`
+        : `無料ゲスト枠では1日${params.maxPerDay}回までご利用いただけます。収録504問や履歴はいつでも無制限で見られるよ！（上限を広げたい保護者の方は /pricing をご覧ください）`;
     throw new AppError({
       code: 'RATE_LIMITED',
       status: 429,

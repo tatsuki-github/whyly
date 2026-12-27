@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('Whyly mobile (375px) 5-subject library & /ask', () => {
-  test('5教科165単元・495問ライブラリの検索・教科/学年/分野/観点/進捗絞り込み・Empty State・社会timeline即起動（375px）', async ({
+  test('5教科168単元・504問ライブラリの検索・教科/学年/分野/観点/進捗絞り込み・Empty State・社会timeline即起動（375px）', async ({
     page,
   }) => {
     const pageErrors: string[] = [];
@@ -33,11 +33,11 @@ test.describe('Whyly mobile (375px) 5-subject library & /ask', () => {
     await homeTabs.getByRole('tab', { name: '数学' }).click();
     await expect(page.getByRole('article')).toHaveCount(4);
 
-    await page.getByRole('link', { name: /165単元・全495問ライブラリを開く/ }).click();
+    await page.getByRole('link', { name: /168単元・全504問ライブラリを開く/ }).click();
 
     await expect(page).toHaveURL(/\/practice$/);
     await expect(page.getByRole('heading', { name: '5教科 学習ライブラリ' })).toBeVisible();
-    await expect(page.getByText('クリア済 0 / 495 問（165単元・0%）')).toBeVisible();
+    await expect(page.getByText('クリア済 0 / 504 問（168単元・0%）')).toBeVisible();
     // Initial pagination renders 18 cards for crisp mobile scrolling
     await expect(page.getByRole('article')).toHaveCount(18);
     await page.getByRole('button', { name: /さらに 24 問を表示/ }).click();
@@ -61,19 +61,19 @@ test.describe('Whyly mobile (375px) 5-subject library & /ask', () => {
     await page.getByRole('status').getByRole('button', { name: '絞り込みをリセット' }).click();
     await expect(page.getByRole('article')).toHaveCount(18);
 
-    // Subject filter: 数学 (99) -> 中2 (33) -> 知識・技能 (11) -> データの活用 (1) -> reset
+    // Subject filter: 数学 (105) -> 中2 (36) -> 知識・技能 (12) -> データの活用 (2) -> reset
     await page.getByRole('tab', { name: /数学/ }).click();
-    await expect(page.getByRole('tab', { name: /数学\s*\(99\)/ })).toBeVisible();
+    await expect(page.getByRole('tab', { name: /数学\s*\(105\)/ })).toBeVisible();
     await page.getByRole('tab', { name: /中2/ }).click();
     await expect(page.getByRole('article')).toHaveCount(18);
-    await page.getByRole('button', { name: /さらに 15 問を表示/ }).click();
-    await expect(page.getByRole('article')).toHaveCount(33);
+    await page.getByRole('button', { name: /さらに 18 問を表示/ }).click();
+    await expect(page.getByRole('article')).toHaveCount(36);
     await page.getByRole('button', { name: /詳細絞り込み/ }).click();
     await page.getByRole('button', { name: /知識・技能/ }).click();
     await expect(page).toHaveURL(/aspect=knowledge/);
-    await expect(page.getByRole('article')).toHaveCount(11);
+    await expect(page.getByRole('article')).toHaveCount(12);
     await page.getByRole('button', { name: 'データの活用' }).click();
-    await expect(page.getByRole('article')).toHaveCount(1);
+    await expect(page.getByRole('article')).toHaveCount(2);
     await page.getByRole('button', { name: '絞り込みをリセット' }).click();
 
     // Switch to 社会 (99) -> 中2 (33), verify URL query sync persists across card open + browser back
@@ -150,7 +150,7 @@ test.describe('Whyly mobile (375px) 5-subject library & /ask', () => {
 
     // Reload preserves URL and surfaces 要復習 shortcut pill + status=review filter
     await page.reload();
-    await expect(page.getByText('クリア済 0 / 495 問（165単元・0%）')).toBeVisible();
+    await expect(page.getByText('クリア済 0 / 504 問（168単元・0%）')).toBeVisible();
     await page.getByRole('button', { name: '要復習 1問' }).click();
     await expect(page).toHaveURL(/status=review/);
     await expect(page.getByRole('article')).toHaveCount(1);
@@ -165,8 +165,20 @@ test.describe('Whyly mobile (375px) 5-subject library & /ask', () => {
     await page.getByRole('button', { name: /さらに 15 問を表示/ }).click();
     await expect(page.getByRole('article')).toHaveCount(33);
 
-    // /ask subject chip toggles math symbol chips cleanly
+    // Cross-grade science units (圧力・植物) appear under 中2 without altering DB gradeLevel
+    await page.goto('/practice?subject=science&grade=8');
+    await expect(page.getByText(/該当 39 問/)).toBeVisible();
+    await expect(page.getByLabel('単元名やキーワードで検索')).toBeVisible();
+    await page.getByLabel('単元名やキーワードで検索').fill('圧力');
+    await expect(page.getByRole('article').first()).toContainText('理科・中1・中2');
+    await page.getByLabel('単元名やキーワードで検索').fill('光合成');
+    await expect(page.getByRole('article').first()).toContainText('理科・中1・中2');
+
+    // /ask subject chip toggles math symbol chips cleanly & displays learning-promise banner
     await page.goto('/ask');
+    await expect(
+      page.getByText('提出物の丸写しではなく、自分の理解のためのノートです。'),
+    ).toBeVisible();
     await expect(page.getByRole('button', { name: '2乗を挿入' })).toBeVisible();
     await page.getByRole('button', { name: '英語' }).click();
     await expect(page.getByRole('button', { name: '2乗を挿入' })).toBeHidden();

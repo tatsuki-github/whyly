@@ -10,6 +10,8 @@ import {
   countUniqueUnits,
   filterPracticeProblems,
   getCategoryOptionsForSubject,
+  getDisplayGradeBadge,
+  matchesGradeFilter,
   parsePracticeSearchParams,
   resolveSampleProgressStatus,
 } from './practice-filter';
@@ -274,5 +276,69 @@ describe('filterPracticeProblems', () => {
     expect(parsePracticeSearchParams({ status: 'needs_review' }).progressFilter).toBe(
       'needs_review',
     );
+  });
+
+  it('surfaces cross-grade science units (圧力・植物) under both 中1 and 中2 without mutating gradeLevel', () => {
+    const pressure: SampleProblemRecord = {
+      id: 'sci_pressure_kb',
+      subjectId: 'science',
+      unitId: 'sci_j1_pressure',
+      unitTitle: '圧力と大気圧',
+      gradeLevel: 7,
+      domainCategory: '物理',
+      title: '圧力',
+      problemText: '100N / 2m^2',
+      defaultStuckType: 'stuck_midway',
+      sampleAttemptText: null,
+      mextAspect: 'knowledge',
+      difficulty: 1,
+      displayOrder: 1,
+    };
+    const plants: SampleProblemRecord = {
+      id: 'sci_plants_kb',
+      subjectId: 'science',
+      unitId: 'sci_j1_plants',
+      unitTitle: '植物のつくり・光合成と呼吸',
+      gradeLevel: 7,
+      domainCategory: '生物',
+      title: '光合成',
+      problemText: '葉のつくり',
+      defaultStuckType: 'dont_understand_problem',
+      sampleAttemptText: null,
+      mextAspect: 'knowledge',
+      difficulty: 1,
+      displayOrder: 2,
+    };
+    const density: SampleProblemRecord = {
+      id: 'sci_density_kb',
+      subjectId: 'science',
+      unitId: 'sci_j1_density',
+      unitTitle: '密度',
+      gradeLevel: 7,
+      domainCategory: '化学',
+      title: '密度',
+      problemText: '質量 / 体積',
+      defaultStuckType: 'stuck_midway',
+      sampleAttemptText: null,
+      mextAspect: 'knowledge',
+      difficulty: 1,
+      displayOrder: 3,
+    };
+    const crossGradeItems: readonly SampleProblemRecord[] = [pressure, plants, density];
+
+    expect(matchesGradeFilter(pressure, 7)).toBe(true);
+    expect(matchesGradeFilter(pressure, 8)).toBe(true);
+    expect(matchesGradeFilter(pressure, 9)).toBe(false);
+    expect(matchesGradeFilter(density, 8)).toBe(false);
+
+    expect(getDisplayGradeBadge(pressure)).toBe('中1・中2');
+    expect(getDisplayGradeBadge(plants)).toBe('中1・中2');
+    expect(getDisplayGradeBadge(density)).toBe('中1');
+
+    expect(filterPracticeProblems(crossGradeItems, 8, 'all', 'science').map((i) => i.id)).toEqual([
+      'sci_pressure_kb',
+      'sci_plants_kb',
+    ]);
+    expect(countByGrade(crossGradeItems)).toEqual({ all: 3, 7: 3, 8: 2, 9: 0 });
   });
 });

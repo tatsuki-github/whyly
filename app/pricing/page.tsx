@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: '料金プラン｜ワイリー（Whyly）',
   description:
-    '無料プラン（中学5教科495問＋類題495問）と保護者向け月額プラン Whyly Plus（税込 ¥480/月・いつでも解約可）の比較・お申し込み確認・よくある質問。',
+    '無料プラン（中学5教科504問＋類題504問）と保護者向け月額プラン Whyly Plus（税込 ¥480/月・いつでも解約可）の比較・お申し込み確認・よくある質問。',
 };
 
 export default function PricingPage() {
@@ -31,7 +31,7 @@ export default function PricingPage() {
           </h1>
           <p className="mt-1 text-[13px] leading-relaxed text-ink-secondary">
             まずはログイン不要・無料のまま中学5教科
-            495問と類題495問をお試しいただけます。毎日の自由質問やふりかえり期間を広げたい保護者の方へ、Whyly
+            504問と類題504問をお試しいただけます。毎日の自由質問やふりかえり期間を広げたい保護者の方へ、Whyly
             Plus をご用意しています。
           </p>
         </div>

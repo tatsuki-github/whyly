@@ -7,13 +7,14 @@ import { LIBRARY_BATCH3_SOCIAL_TWINS_BY_SAMPLE_ID } from '@/features/twin-challe
 import { LIBRARY_ENGLISH_ASPECTS_TWINS_BY_SAMPLE_ID } from '@/features/twin-challenge/data/library-twins-english-aspects';
 import { LIBRARY_JAPANESE_ASPECTS_TWINS_BY_SAMPLE_ID } from '@/features/twin-challenge/data/library-twins-japanese-aspects';
 import { LIBRARY_MATH_ASPECTS_TWINS_BY_SAMPLE_ID } from '@/features/twin-challenge/data/library-twins-math-aspects';
+import { LIBRARY_MEXT2021_GAP_TWINS_BY_SAMPLE_ID } from '@/features/twin-challenge/data/library-twins-mext2021';
 import { LIBRARY_SCIENCE_ASPECTS_TWINS_BY_SAMPLE_ID } from '@/features/twin-challenge/data/library-twins-science-aspects';
 import { LIBRARY_SOCIAL_ASPECTS_TWINS_BY_SAMPLE_ID } from '@/features/twin-challenge/data/library-twins-social-aspects';
 import { OTHER_SUBJECTS_TWINS_BY_SAMPLE_ID } from '@/features/twin-challenge/data/other-subjects-twins';
 import type { TwinChallengeGenerated } from '@/features/twin-challenge/domain/schema';
 
 /**
- * Curated twin problems matched 1:1 to all 495 sampleProblemIds across 5 subjects.
+ * Curated twin problems matched 1:1 to all 504 sampleProblemIds across 5 subjects.
  * Served directly from app memory into D1 with ~10ms latency and ¥0 LLM cost.
  */
 const MATH_TWINS_BY_SAMPLE_ID: Readonly<Record<string, TwinChallengeGenerated>> = {
@@ -230,4 +231,5 @@ export const CURATED_TWINS_BY_SAMPLE_ID: Readonly<Record<string, TwinChallengeGe
   ...LIBRARY_BATCH3_SCIENCE_TWINS_BY_SAMPLE_ID,
   ...LIBRARY_BATCH3_SOCIAL_TWINS_BY_SAMPLE_ID,
   ...LIBRARY_BATCH3_JAPANESE_TWINS_BY_SAMPLE_ID,
+  ...LIBRARY_MEXT2021_GAP_TWINS_BY_SAMPLE_ID,
 };

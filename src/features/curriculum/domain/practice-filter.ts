@@ -166,6 +166,37 @@ export function getCategoryOptionsForSubject(
   return ['all', ...seen];
 }
 
+/**
+ * Units that span two grades under 2021 MEXT guidelines while preserving their
+ * original DB unit_id / grade_level for URL & DAG stability.
+ */
+export const UNIT_ADDITIONAL_GRADE_LEVELS: Readonly<Record<string, readonly (7 | 8 | 9)[]>> = {
+  sci_j1_pressure: [8],
+  sci_j1_plants: [8],
+};
+
+export function matchesGradeFilter(
+  item: Pick<SampleProblemRecord, 'unitId' | 'gradeLevel'>,
+  grade: GradeFilter,
+): boolean {
+  if (grade === 'all') return true;
+  if (item.gradeLevel === grade) return true;
+  const extras = UNIT_ADDITIONAL_GRADE_LEVELS[item.unitId];
+  return Boolean(extras?.includes(grade));
+}
+
+export function getDisplayGradeBadge(
+  item: Pick<SampleProblemRecord, 'unitId' | 'gradeLevel'>,
+): string {
+  const base =
+    item.gradeLevel >= 7 && item.gradeLevel <= 9
+      ? `中${item.gradeLevel - 6}`
+      : `${item.gradeLevel}`;
+  const extras = UNIT_ADDITIONAL_GRADE_LEVELS[item.unitId];
+  if (!extras || extras.length === 0) return base;
+  return [base, ...extras.map((g) => `中${g - 6}`)].join('・');
+}
+
 export function filterPracticeProblems(
   items: readonly SampleProblemRecord[],
   grade: GradeFilter,
@@ -180,7 +211,7 @@ export function filterPracticeProblems(
 
   return items.filter((item) => {
     if (subject !== 'all' && item.subjectId !== subject) return false;
-    if (grade !== 'all' && item.gradeLevel !== grade) return false;
+    if (!matchesGradeFilter(item, grade)) return false;
     if (category !== 'all' && item.domainCategory !== category) return false;
     if (aspectFilter !== 'all' && item.mextAspect !== aspectFilter) return false;
 
@@ -226,9 +257,9 @@ export function countByGrade(
   let g8 = 0;
   let g9 = 0;
   for (const item of items) {
-    if (item.gradeLevel === 7) g7 += 1;
-    else if (item.gradeLevel === 8) g8 += 1;
-    else if (item.gradeLevel === 9) g9 += 1;
+    if (matchesGradeFilter(item, 7)) g7 += 1;
+    if (matchesGradeFilter(item, 8)) g8 += 1;
+    if (matchesGradeFilter(item, 9)) g9 += 1;
   }
   return { all: items.length, 7: g7, 8: g8, 9: g9 };
 }

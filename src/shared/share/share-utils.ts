@@ -54,7 +54,7 @@ export function buildLibraryShareUrl(filters: PracticeFilterState): string {
   return toSafePublicUrl(qs.length > 0 ? `/practice?${qs}` : '/practice');
 }
 
-export function buildHomeShareContent(unitCount = 165, problemCount = 495): ShareContent {
+export function buildHomeShareContent(unitCount = 168, problemCount = 504): ShareContent {
   return {
     title: DEFAULT_SHARE_TITLE,
     text: `答えを写さず、「なぜそうなるか」を自分の言葉で説明できる中学5教科AIノート『ワイリー』（全${unitCount}単元・${problemCount}問／ログイン不要） #ワイリー #Whyly`,

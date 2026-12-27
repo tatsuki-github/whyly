@@ -9,6 +9,7 @@ import {
   ASPECT_LABELS,
   DIFFICULTY_LABELS,
   type SampleProgressStatus,
+  getDisplayGradeBadge,
 } from '@/features/curriculum/domain/practice-filter';
 import { getSubjectMeta } from '@/features/curriculum/domain/subjects';
 import type { SampleProblemRecord } from '@/features/curriculum/repositories/unit-repository';
@@ -517,6 +518,16 @@ const DIAGRAM_BADGE_MAP: Readonly<Record<string, string>> = {
   sample_jpn_j3_data_chart_reading_kb: 'ステップ図解',
   sample_jpn_j3_data_chart_reading_core: '比較表図解',
   sample_jpn_j3_data_chart_reading_ta: '比較表図解',
+  // 2021 MEXT mandatory gaps (+9 problems -> 504/504 total)
+  sample_j1_cumulative_freq_kb: 'ステップ図解',
+  sample_j1_cumulative_freq_core: '数直線図解',
+  sample_j1_cumulative_freq_ta: '比較表図解',
+  sample_j2_box_plot_kb: 'ステップ図解',
+  sample_j2_box_plot_core: '比較表図解',
+  sample_j2_box_plot_ta: '比較表図解',
+  sample_sci_j3_daniell_cell_kb: '比較表図解',
+  sample_sci_j3_daniell_cell_core: 'ステップ図解',
+  sample_sci_j3_daniell_cell_ta: '比較表図解',
   sample_jpn_j3_letter_report_format_kb: '年表図解',
   sample_jpn_j3_letter_report_format_core: '年表図解',
   sample_jpn_j3_letter_report_format_ta: '比較表図解',
@@ -611,7 +622,7 @@ export function SampleProblemGrid({
                 <span
                   className={`inline-flex shrink-0 items-center whitespace-nowrap rounded px-2 py-0.5 text-[11px] font-semibold ${subjectMeta.badgeClassName}`}
                 >
-                  {subjectMeta.shortName}・{formatGradeLabel(sample.gradeLevel)}
+                  {subjectMeta.shortName}・{getDisplayGradeBadge(sample)}
                 </span>
                 {progressStatus === 'needs_review' ? (
                   <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded bg-vermilion-50 px-2 py-0.5 text-[11px] font-semibold text-vermilion-700">

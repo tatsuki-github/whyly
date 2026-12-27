@@ -195,6 +195,12 @@ export function AskForm({
 
   return (
     <form onSubmit={(e) => void handleSubmit(e)} className="space-y-6">
+      <p className="rounded-lg border border-border-subtle bg-canvas/80 px-3.5 py-2.5 text-xs leading-relaxed text-ink-secondary">
+        提出物の丸写しではなく、自分の理解のためのノートです。
+        <strong className="text-ink">1問ずつ・考えたメモと一緒</strong>
+        に聞いてみよう。
+      </p>
+
       {/* Subject selector */}
       <fieldset className="space-y-2">
         <legend className="text-sm font-bold text-ink">

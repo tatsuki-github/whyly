@@ -45,7 +45,7 @@ test.describe('Whyly mobile (375px) exam scope checklist, daily queue & PWA', ()
 
     // Clear resets pins and restores full catalog
     await page.getByRole('button', { name: '範囲をクリア' }).click();
-    await expect(page.getByText(/該当 495 問/)).toBeVisible();
+    await expect(page.getByText(/該当 504 問/)).toBeVisible();
     expect(pageErrors).toEqual([]);
   });
 

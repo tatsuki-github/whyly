@@ -12,6 +12,7 @@ import { MATH_ASPECTS_J1_SEED } from '@/features/curriculum/data/library/math-as
 import { MATH_ASPECTS_J2_SEED } from '@/features/curriculum/data/library/math-aspects-j2.seed';
 import { MATH_ASPECTS_J3_SEED } from '@/features/curriculum/data/library/math-aspects-j3.seed';
 import { MATH_LIBRARY_EXTRA_SEED } from '@/features/curriculum/data/library/math-extra.seed';
+import { MEXT2021_GAP_PROBLEMS_SEED } from '@/features/curriculum/data/library/mext2021-gaps.seed';
 import { SCIENCE_ASPECTS_SEED } from '@/features/curriculum/data/library/science-aspects.seed';
 import { SCIENCE_LIBRARY_EXTRA_SEED } from '@/features/curriculum/data/library/science-extra.seed';
 import { SOCIAL_ASPECTS_SEED } from '@/features/curriculum/data/library/social-aspects.seed';
@@ -344,4 +345,5 @@ export const SAMPLE_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
   ...BATCH3_SCIENCE_SEED,
   ...BATCH3_SOCIAL_SEED,
   ...BATCH3_JAPANESE_SEED,
+  ...MEXT2021_GAP_PROBLEMS_SEED,
 ];

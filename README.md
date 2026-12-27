@@ -16,12 +16,12 @@
 <table>
   <tr>
     <th align="center">ホーム（5教科・1分デモ）</th>
-    <th align="center">学習ライブラリ（165単元・495問）</th>
+    <th align="center">学習ライブラリ（168単元・504問）</th>
     <th align="center">公開問題ページ（/p/[id]）</th>
   </tr>
   <tr>
     <td align="center"><img src="docs/screenshots/home-375.png" alt="ホーム画面（和紙×墨×濃藍・375px）" width="230" /></td>
-    <td align="center"><img src="docs/screenshots/practice-5subj-375.png" alt="学習ライブラリ（5教科165単元・495問・375px）" width="230" /></td>
+    <td align="center"><img src="docs/screenshots/practice-5subj-375.png" alt="学習ライブラリ（5教科168単元・504問・375px）" width="230" /></td>
     <td align="center"><img src="docs/screenshots/public-problem-375.png" alt="公開問題ページとSNSシェア（/p/[id]・375px）" width="230" /></td>
   </tr>
   <tr>
@@ -44,14 +44,14 @@
 
 Whyly は **「答えを写すAI」ではなく、「なぜそうなるのかが腹落ちして、自分の言葉で説明できるAI」** を 1 分で体験できる学習アプリです。
 
-- **対象ユーザー**: 中学生（**5教科×3学年：数学・英語・理科・社会・国語**の全 **165単元（各教科33単元・各学年11単元）の主要単元を均等に収録**。単元 DAG 172 単元・**201 エッジ（うち教科横断 18 本）**、事前キャッシュ **495問＋類題495問**［全5教科それぞれ99問＝各単元3問］＋自由入力・ノート写真 OCR）
+- **対象ユーザー**: 中学生（**5教科×3学年：数学・英語・理科・社会・国語**の全 **168単元**［数学35 / 理科34 / 英語・社会・国語各33、2021年改訂必修の累積度数・箱ひげ図・ダニエル電池を含む］。単元 DAG **175 単元・206 エッジ（うち教科横断 18 本）**、事前キャッシュ **504問＋類題504問**［各単元3問］＋自由入力・ノート写真読み取り）
 - **倫理方針**: 答えの丸写し促進なし / 煽り通知・連続ログイン強制なし / 間違いを否定するコピーなし / 登録壁なし
 
 ---
 
 ## ✨ コア体験（実装済み）
 
-ログイン不要の **1 分デモ導線**（ホームで5教科タブ切替）と、検索・観点（`知識・技能`/`思考・判断・表現`）・進捗バッジ・教科/学年/分野で絞り込める **5教科 学習ライブラリ（`/practice`・165単元 / 495問＋類題495問）** から、以下の学習フローを 60 秒以内に完走できます。
+ログイン不要の **1 分デモ導線**（ホームで5教科タブ切替）と、検索・観点（`知識・技能`/`思考・判断・表現`）・進捗バッジ・教科/学年/分野で絞り込める **5教科 学習ライブラリ（`/practice`・168単元 / 504問＋類題504問）** から、以下の学習フローを 60 秒以内に完走できます。
 
 ```mermaid
 flowchart LR
@@ -68,10 +68,10 @@ flowchart LR
 | **低負荷入力** | 「どこで止まったか」を 3 択に固定し質問負荷を削減。テキスト＋簡易数式チップに加え、ノート写真 OCR（クライアント圧縮 → 確認編集 → 元画像を即時破棄。マルチモーダルキー未設定時はテキスト入力へ誘導）に対応 |
 | **段階的「なぜ」カード UI** | 答えを隠した 4 段構成で段階開示。Card 3 は **たとえ話 / 図解イメージ / 教科書どおり** の 3 スタイルを初回一括生成し、`< 100ms` で切替可能 |
 | **答えの道筋（オンデマンド開示）** | `answerPath` は DB・API ともに初回レスポンスから物理分離し、「答えの道筋を見る」を明示タップしたときのみ `POST /api/sessions/:id/reveal-answer` で取得（ネットワークタブ経由のネタバレも防止） |
-| **さかのぼり原因の提示（教科横断 DAG）** | 学習指導要領ベースの中学 5 教科＋基礎前提（**172 単元・201 エッジ／うち教科横断 18 本**）を D1 の有向非巡回グラフ（DAG）で管理。SQLite 再帰 CTE（`WITH RECURSIVE`、循環防御付き）で前提単元と「30 秒おさらい」モーダルを提示し、`/p/[id]`・Card 5 から「つまずいたら戻る前提問題／わかったら進む次の問題」へワンタップ遷移（教科横断バッジ付き） |
+| **さかのぼり原因の提示（教科横断 DAG）** | 学習指導要領ベースの中学 5 教科＋基礎前提（**175 単元・206 エッジ／うち教科横断 18 本**）を D1 の有向非巡回グラフ（DAG）で管理。SQLite 再帰 CTE（`WITH RECURSIVE`、循環防御付き）で前提単元と「30 秒おさらい」モーダルを提示し、`/p/[id]`・Card 5 から「つまずいたら戻る前提問題／わかったら進む次の問題」へワンタップ遷移（教科横断バッジ付き） |
 | **ミニ先生チェック** | 「友達に一言で説明するなら？」の短文アウトプットに軽量 LLM が共感的にフィードバックし、理解の定着と達成感（Peak-End）を設計 |
 | **マイふりかえり** | 過去セッション履歴（Keyset ページネーション）と「よくさかのぼった土台単元 TOP3」（ワンタップで 30 秒おさらい起動・教科別フィルタ）を可視化 |
-| **SNSシェア & 公開問題ページ（`/p/[id]`）** | X・LINE・リンクコピー・Web Share に対応。個人用 `/sessions/:id` は IDOR 防止で非公開のまま、収録問題は公開 `/p/[id]`（**全495問の問題固有 OGP 画像**・新規ゲスト即起動・実 HTTP `404`・`sitemap.xml` 503 URL）を共有。自由入力は単元 URL へ安全にフォールバック |
+| **SNSシェア & 公開問題ページ（`/p/[id]`）** | X・LINE・リンクコピー・Web Share に対応。個人用 `/sessions/:id` は IDOR 防止で非公開のまま、収録問題は公開 `/p/[id]`（**全504問の問題固有 OGP 画像**・新規ゲスト即起動・実 HTTP `404`・`sitemap.xml` 512 URL）を共有。自由入力は単元 URL へ安全にフォールバック |
 
 ---
 
@@ -185,7 +185,7 @@ pnpm eval:4subj         # 非数学 4 教科 24 問フル Eval + 教科別 Judge
 pnpm eval:all           # 5 教科 54 問フル Eval + 教科別 Judge（OPENAI_API_KEY 共存で異系列 gpt-4o 自動選択）
 pnpm eval:cross-family  # 5 教科 54 問・異系列 Judge 強制（--judge-provider=openai）
 pnpm eval:samples       # 事前キャッシュサンプル Judge 採点
-pnpm og:generate    # 全495問の問題固有 OGP 画像（1200×630 JPEG）を差分生成（.gitignore 管理）
+pnpm og:generate    # 全504問の問題固有 OGP 画像（1200×630 JPEG）を差分生成（.gitignore 管理）
 pnpm build          # Cloudflare Workers 本番ビルド
 pnpm db:prepare:local # ローカル D1 へマイグレーション＋シード適用（非対話）
 pnpm test:e2e       # スマホ幅 375px Playwright E2E（要事前 pnpm build）
@@ -229,14 +229,15 @@ pnpm wrangler secret put OPENAI_API_KEY --config dist/server/wrangler.json
 - [x] **Phase 4（約300問化 Batch 2〜5: 5教科303問コンプリート）**: 英語・理科・社会・国語の各17単元にも `知識・技能（基本）`＋`思考・判断・表現（応用・ひっかけ）` を追加（各 **+34問・+34類題**、計 **101単元 × 3問 ＝ 303問・303類題**、独自ドメイン `https://whyly.dev` 公開済）
 - [x] **Phase 4（5教科均等網羅 Batch 3: 全5教科33単元×3問＝495問・495類題）**: 英語・理科・社会・国語に各 **+16単元（計+64単元・+64前提エッジ・+192問・+192類題）** を追加し、全5教科を **各33単元（中1/中2/中3 各11単元）・各99問・各99類題（計165単元 / DB 172単元・183エッジ・495問・495類題＝990題）** へ完全均等化
 - [x] **Phase 4（UI/UX刷新・エディトリアルデザイン同期）**: 和紙×墨×濃藍・明朝見出し・独自ノートロゴ `WhylyMark`・モバイル下部ナビ・超スリム学習バー・SVG 白フチ保護へ全画面を刷新し、OGP・`icon.svg`・`favicon`・`apple-icon`・README スクショ（375px）を最新デザインへ同期
-- [x] **Phase 4（SNSシェア・問題別公開ページ `/p/[id]`）**: X・LINE・リンクコピー・Web Share 対応、全 495 問の公開ページ `/p/[id]`（動的 OGP メタデータ・新規ゲスト即起動・`app/loading.tsx` ルート移設による実 HTTP `404` 保証・`sitemap.xml` 503 URL）、IDOR 非露出設計（自由入力は単元 URL へフォールバック）
-- [x] **Phase 4（問題別 OGP 画像・エッジ直接配信）**: [`ADR-002`](docs/adr/002-static-problem-og-images.md) に基づき全 495 問の教科別和紙×罫線ノート OGP 画像（`1200×630` JPEG）をビルド時差分生成（4.6秒 / Worker バンドル増加 `0 KiB`）し、`wrangler.jsonc` の `run_worker_first` 除外で CDN 直接配信（CPU `0ms`）
-- [x] **Phase 4（教科横断 DAG 接続 & 前提・次単元ナビ）**: 理科↔数学・社会↔数学・国語↔数学・英語↔国語の **教科横断エッジ 18 本**を追加（172 単元・201 エッジ、全エッジ非巡回＆学年単調性をテスト保証）。Card 3 の `教科横断` タグ表示、および `/p/[id]`・Card 5 完了後の「戻る前提問題／進む次の問題」ワンタップ遷移を実装
+- [x] **Phase 4（SNSシェア・問題別公開ページ `/p/[id]`）**: X・LINE・リンクコピー・Web Share 対応、全 504 問の公開ページ `/p/[id]`（動的 OGP メタデータ・新規ゲスト即起動・`app/loading.tsx` ルート移設による実 HTTP `404` 保証・`sitemap.xml` 512 URL）、IDOR 非露出設計（自由入力は単元 URL へフォールバック）
+- [x] **Phase 4（問題別 OGP 画像・エッジ直接配信）**: [`ADR-002`](docs/adr/002-static-problem-og-images.md) に基づき全 504 問の教科別和紙×罫線ノート OGP 画像（`1200×630` JPEG）をビルド時差分生成（Worker バンドル増加 `0 KiB`）し、`wrangler.jsonc` の `run_worker_first` 除外で CDN 直接配信（CPU `0ms`）
+- [x] **Phase 4（教科横断 DAG 接続 & 前提・次単元ナビ）**: 理科↔数学・社会↔数学・国語↔数学・英語↔国語の **教科横断エッジ 18 本**を追加（175 単元・206 エッジ、全エッジ非巡回＆学年単調性をテスト保証）。Card 3 の `教科横断` タグ表示、および `/p/[id]`・Card 5 完了後の「戻る前提問題／進む次の問題」ワンタップ遷移を実装
 - [x] **Phase 4（定期テスト範囲チェックリスト / 今日の復習キュー＋PWA）**: `/practice` に単元ピン留め（`localStorage`＋D1 同期・URL 非汚染・最大 60 単元）、「範囲のみ表示」、優先度付き「今日の復習（最大3問）」キュー、および `manifest.webmanifest`＋`icon-192.png` / `icon-512.png`（`maskable`）によるホーム画面追加対応を実装
 - [x] **Phase 4（消えない学習記録＋保護者向け期限付き共有リンク `/s/[token]`）**: D1 `0004_sync_and_parent_share.sql`（`learner_sync_codes` / `learner_device_tokens` / `parent_share_links` / `learner_exam_scopes`）を追加。80bit 引き継ぎコード（SHA-256 ハッシュ保存・複数端末同時ログイン維持・レート制限）で履歴とテスト範囲を端末間同期し、256bit 期限付き（7日/30日）・即時無効化・生テキスト非露出の `/s/[token]` で保護者のスマホへ安全に共有可能
 - [x] **Phase 4（1タップ深掘り＋カメラ直結＋生成中3段階表示）**: D1 `0005_session_rephrases.sql` を追加し、Card 3 直下にチャット化しない固定 3 種ボタン（`別のたとえで` / `もっと短く（3行）` / 教科別 `途中式を1行だけ` or `最初の一歩だけ`、ネタバレ再試行＋安全フォールバック＋キャッシュ付）を実装。ホームからの `/ask?mode=ocr` 直結・`capture="environment"` カメラボタン・生成中の 3 段階進捗カードを追加
 - [x] **Phase 4（Stripe 課金基盤・特商法/法務ページ整備）**: [`ADR-003`](docs/adr/003-stripe-parent-billing.md) に基づき D1 `0006_stripe_billing.sql`・Workers 互換 `constructEventAsync`（WebCrypto）・冪等 Webhook・ホスト型 Checkout/Portal API・`/pricing`・`/pricing/success`・`/tokutei`・`/terms`・`/privacy`・`/contact` を実装（本番アカウント有効化・`BILLING_CHECKOUT_ENABLED="true"` 公開済）
 - [x] **Phase 4（1タップ品質フィードバック＋匿名改善ダッシュボード CLI）**: D1 `0007_explanation_feedback.sql`・`POST /api/sessions/:id/feedback`（IDOR 404・日次30回制限・PII 自動マスク・サーバー側メタデータ導出）・カード下部の `ExplanationFeedbackBar`（わかった/わかりにくい/誤り・ネタバレ報告）・ゼロPII集計 CLI（`pnpm metrics` / `pnpm metrics:remote`）を実装
+- [x] **Phase 4（2021年改訂必修3単元追加 & 中2表示対応・現場目線文言調整）**: 数学（中1 `累積度数と累積相対度数`・中2 `四分位範囲と箱ひげ図`）と理科（中3 `ダニエル電池とイオンの移動`）を追加（計168単元 / DB 175単元・206エッジ・504問・504類題＝1,008題）。既存 `圧力`・`植物のつくり・光合成と呼吸` を DB ID 不変で中2フィルタ／`中1・中2` バッジに表示し、`AskForm` に丸写し防止の学習約束ガイド、`ExplanationFeedbackBar` の平易表現化を実施
 - [ ] **Phase 4（発展）**: 実 API キーでの `eval:4subj` / `eval:cross-family` 実測レポート取得・Google / パスキー OAuth 連携・フォールバック自己修復リトライ
 
 ---

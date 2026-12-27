@@ -8,6 +8,10 @@ import {
 } from '@/features/curriculum/data/library/batch3-units.seed';
 import { CROSS_SUBJECT_PREREQUISITES_SEED } from '@/features/curriculum/data/library/cross-subject-edges.seed';
 import {
+  MEXT2021_GAP_PREREQUISITES_SEED,
+  MEXT2021_GAP_UNITS_SEED,
+} from '@/features/curriculum/data/library/mext2021-gaps.seed';
+import {
   OTHER_SUBJECTS_PREREQUISITES_SEED,
   OTHER_SUBJECTS_UNITS_SEED,
 } from '@/features/curriculum/data/other-subjects-units.seed';
@@ -692,6 +696,7 @@ export const UNITS_SEED: readonly UnitSeed[] = [
   ...OTHER_SUBJECTS_UNITS_SEED,
   ...BATCH2_UNITS_SEED,
   ...BATCH3_UNITS_SEED,
+  ...MEXT2021_GAP_UNITS_SEED,
 ];
 
 export const UNIT_PREREQUISITES_SEED: readonly UnitPrerequisiteSeed[] = [
@@ -700,4 +705,5 @@ export const UNIT_PREREQUISITES_SEED: readonly UnitPrerequisiteSeed[] = [
   ...BATCH2_PREREQUISITES_SEED,
   ...BATCH3_PREREQUISITES_SEED,
   ...CROSS_SUBJECT_PREREQUISITES_SEED,
+  ...MEXT2021_GAP_PREREQUISITES_SEED,
 ];

@@ -10,7 +10,7 @@ import { UNITS_SEED } from './units.seed';
 describe('SAMPLE_PROBLEMS_SEED quality gate', () => {
   const unitIds = new Set(UNITS_SEED.map((u) => u.id));
 
-  it('covers 100% of junior-high units across all 5 subjects (165 units / 495 problems) with 6 diagram kinds', () => {
+  it('covers 100% of junior-high units across all 5 subjects (168 units / 504 problems) with 6 diagram kinds', () => {
     const kinds = new Set(
       SAMPLE_PROBLEMS_SEED.map((s) => s.explanation.whyExplanations.visual.diagram.kind),
     );
@@ -24,20 +24,30 @@ describe('SAMPLE_PROBLEMS_SEED quality gate', () => {
         'timeline',
       ]),
     );
-    expect(SAMPLE_PROBLEMS_SEED).toHaveLength(495);
+    expect(SAMPLE_PROBLEMS_SEED).toHaveLength(504);
 
     const coveredUnits = new Set(SAMPLE_PROBLEMS_SEED.map((s) => s.unitId));
     const juniorHighUnits = UNITS_SEED.filter((u) => u.gradeLevel >= 7);
-    expect(juniorHighUnits).toHaveLength(165);
+    expect(juniorHighUnits).toHaveLength(168);
     const missing = juniorHighUnits.filter((u) => !coveredUnits.has(u.id)).map((u) => u.id);
     expect(missing).toEqual([]);
 
+    const expectedBySubject = {
+      math: { units: 35, problems: 105, knowledge: 35 },
+      english: { units: 33, problems: 99, knowledge: 33 },
+      science: { units: 34, problems: 102, knowledge: 34 },
+      social: { units: 33, problems: 99, knowledge: 33 },
+      japanese: { units: 33, problems: 99, knowledge: 33 },
+    } as const;
     for (const subj of ['math', 'english', 'science', 'social', 'japanese'] as const) {
+      const expected = expectedBySubject[subj];
       const subUnits = juniorHighUnits.filter((u) => u.subjectId === subj);
       const subProblems = SAMPLE_PROBLEMS_SEED.filter((s) => s.subjectId === subj);
-      expect(subUnits).toHaveLength(33);
-      expect(subProblems).toHaveLength(99);
-      expect(subProblems.filter((s) => s.mextAspect === 'knowledge')).toHaveLength(33);
+      expect(subUnits).toHaveLength(expected.units);
+      expect(subProblems).toHaveLength(expected.problems);
+      expect(subProblems.filter((s) => s.mextAspect === 'knowledge')).toHaveLength(
+        expected.knowledge,
+      );
     }
   });
 
