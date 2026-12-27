@@ -33,6 +33,7 @@ import {
 } from '@/features/mini-teacher/domain/starter-chips';
 import { TwinChallengeCard } from '@/features/twin-challenge/components/TwinChallengeCard';
 import type { TwinChallengePublic } from '@/features/twin-challenge/domain/schema';
+import { AddToHomeButton } from '@/shared/pwa/AddToHomeButton';
 import { buildSessionShareContent } from '@/shared/share/share-utils';
 import { MathBlock, MathInlineText, MathMarkdown } from '@/shared/ui/MathMarkdown';
 import { ShareBar } from '@/shared/ui/ShareBar';
@@ -839,18 +840,19 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
                 onSelfCheckChange={(sc) => setTwinSolved(sc === 'solved')}
               />
 
-              <p className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-surface px-3 py-2 text-[11.5px] text-ink-secondary">
-                <span>
-                  この記録は履歴ノートに残ったよ。ホーム画面に追加するとテスト前すぐ開けます。
-                </span>
-                <Link
-                  href="/history"
-                  className="inline-flex shrink-0 items-center gap-1 font-semibold text-brand-700 hover:underline"
-                >
-                  <History className="h-3 w-3" aria-hidden="true" />
-                  履歴を見る
-                </Link>
-              </p>
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-surface px-3 py-2 text-[11.5px] text-ink-secondary">
+                <span>この記録は履歴ノートに残ったよ。</span>
+                <div className="flex shrink-0 flex-wrap items-center gap-3">
+                  <AddToHomeButton variant="inline" />
+                  <Link
+                    href="/history"
+                    className="inline-flex shrink-0 items-center gap-1 font-semibold text-brand-700 hover:underline"
+                  >
+                    <History className="h-3 w-3" aria-hidden="true" />
+                    履歴を見る
+                  </Link>
+                </div>
+              </div>
 
               <div className="border-t border-border-subtle pt-3">
                 <ShareBar

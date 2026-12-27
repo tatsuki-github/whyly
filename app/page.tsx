@@ -3,10 +3,15 @@ import { HomeDemoShowcase } from '@/features/curriculum/components/HomeDemoShowc
 import { HomeSpecimenCard } from '@/features/curriculum/components/HomeSpecimenCard';
 import { countUniqueUnits } from '@/features/curriculum/domain/practice-filter';
 import { listActiveSampleProblems } from '@/features/curriculum/repositories/unit-repository';
+import { HomeResumeBanner } from '@/features/history/components/HomeResumeBanner';
+import { pickResumeSession } from '@/features/history/domain/resume-banner';
+import { listLearnerSessionHistory } from '@/features/history/repositories/history-repository';
+import { findGuestLearnerIdReadOnly } from '@/shared/auth/resolve-learner';
 import { createDb } from '@/shared/db/client';
 import { buildHomeShareContent } from '@/shared/share/share-utils';
 import { ShareBar } from '@/shared/ui/ShareBar';
 import { ArrowRight, Camera } from 'lucide-react';
+import { headers } from 'next/headers';
 import Link from 'next/link';
 
 export const dynamic = 'force-dynamic';
@@ -31,11 +36,22 @@ const PRINCIPLES = [
 
 export default async function HomePage() {
   const db = createDb(env.DB);
-  const allSamples = await listActiveSampleProblems(db);
+  const headerList = await headers();
+  const [allSamples, learnerId] = await Promise.all([
+    listActiveSampleProblems(db),
+    findGuestLearnerIdReadOnly(headerList.get('cookie'), db),
+  ]);
   const unitCount = countUniqueUnits(allSamples);
+  const resumeTarget = learnerId
+    ? pickResumeSession(
+        (await listLearnerSessionHistory({ d1: env.DB, learnerId, limit: 5 })).items,
+      )
+    : null;
 
   return (
-    <div className="space-y-14 sm:space-y-16">
+    <div className="space-y-12 sm:space-y-14">
+      <HomeResumeBanner resume={resumeTarget} />
+
       {/* Open-page editorial hero directly on washi paper canvas */}
       <section className="border-b border-border-subtle pb-12 pt-2 sm:pb-14 sm:pt-4">
         <div className="grid grid-cols-1 items-center gap-10 md:grid-cols-[1.2fr_0.8fr]">

@@ -2,6 +2,7 @@
 
 import { DailyReviewQueue } from '@/features/curriculum/components/DailyReviewQueue';
 import { SampleProblemGrid } from '@/features/curriculum/components/SampleProblemGrid';
+import { buildExamReminderIcs } from '@/features/curriculum/domain/exam-ics';
 import {
   MAX_SHARED_SCOPE_UNITS,
   buildExamScopeSharePath,
@@ -39,12 +40,14 @@ import {
   parsePracticeSearchParams,
 } from '@/features/curriculum/domain/practice-filter';
 import type { SampleProblemRecord } from '@/features/curriculum/repositories/unit-repository';
+import { AddToHomeButton } from '@/shared/pwa/AddToHomeButton';
 import { buildExamScopeShareContent, buildLibraryShareContent } from '@/shared/share/share-utils';
 import { ShareBar } from '@/shared/ui/ShareBar';
 import {
   ArrowUp,
   Bookmark,
   CalendarDays,
+  CalendarPlus,
   ChevronDown,
   Compass,
   RotateCcw,
@@ -93,6 +96,7 @@ export function PracticeGallery({
   const [pinnedUnitIds, setPinnedUnitIds] = useState<readonly string[]>([]);
   const [examDate, setExamDate] = useState<string | null>(null);
   const [showDatePicker, setShowDatePicker] = useState(false);
+  const [icsStatus, setIcsStatus] = useState<string | null>(null);
   const [showScopeShare, setShowScopeShare] = useState(false);
   const [showExamScopeOnly, setShowExamScopeOnly] = useState(false);
   const [liveProgress, setLiveProgress] =
@@ -210,6 +214,9 @@ export function PracticeGallery({
   const remainingCount = Math.max(filtered.length - visibleItems.length, 0);
   const completedCount = countCompletedSamples(items, liveProgress);
   const needsReviewCount = countNeedsReviewSamples(items, liveProgress);
+  const scopedItems =
+    pinnedUnitSet.size > 0 ? items.filter((item) => pinnedUnitSet.has(item.unitId)) : [];
+  const scopedCompletedCount = countCompletedSamples(scopedItems, liveProgress);
   const unitCount = countUniqueUnits(items);
   const completionPct = items.length > 0 ? Math.round((completedCount / items.length) * 100) : 0;
 
@@ -274,10 +281,34 @@ export function PracticeGallery({
   function handleChangeExamDate(value: string): void {
     const next = value.trim().length > 0 ? value.trim() : null;
     setExamDate(next);
+    setIcsStatus(null);
     saveExamDate(next);
     if (next) {
       setShowDatePicker(false);
     }
+  }
+
+  function handleDownloadExamIcs(): void {
+    if (!examDate) return;
+    const ics = buildExamReminderIcs({
+      examDate,
+      sharePath: pinnedUnitIds.length > 0 ? scopeSharePath : '/practice',
+      unitCount: scopeShareCount,
+    });
+    if (!ics) {
+      setIcsStatus('テスト日まで日が近いため、カレンダー予定は作られませんでした。');
+      return;
+    }
+    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'whyly-exam-reminder.ics';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    setIcsStatus('カレンダー用メモを保存しました（7日前・2日前の19:00）。');
   }
 
   function handleShowNeedsReview(): void {
@@ -336,6 +367,9 @@ export function PracticeGallery({
                 <span className="font-semibold text-ink">
                   テスト範囲 <span className="tabular-nums">{pinnedUnitIds.length}</span> 単元
                 </span>
+                <span className="tabular-nums text-[11px] text-ink-secondary">
+                  （{scopedCompletedCount} / {scopedItems.length} 問クリア）
+                </span>
                 <button
                   type="button"
                   aria-pressed={showExamScopeOnly}
@@ -383,6 +417,7 @@ export function PracticeGallery({
               <CalendarDays className="h-3 w-3" aria-hidden="true" />
               {examCountdown ? examCountdown.label : 'テスト日を設定'}
             </button>
+            <AddToHomeButton variant="pill" />
             {pinnedUnitIds.length > 0 ? (
               <button
                 type="button"
@@ -411,13 +446,26 @@ export function PracticeGallery({
               className="min-h-[36px] rounded-md border border-border-strong bg-surface px-2.5 text-xs text-ink focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600"
             />
             {examDate ? (
-              <button
-                type="button"
-                onClick={() => handleChangeExamDate('')}
-                className="min-h-[30px] rounded px-2 text-[11px] font-semibold text-ink-muted hover:bg-surface-muted hover:text-ink"
-              >
-                日付を消す
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={handleDownloadExamIcs}
+                  className="inline-flex min-h-[32px] items-center gap-1 rounded-md border border-brand-600/30 bg-brand-50 px-2.5 text-[11px] font-semibold text-brand-700 transition-colors hover:bg-brand-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+                >
+                  <CalendarPlus className="h-3 w-3" aria-hidden="true" />
+                  カレンダーに復習メモを入れる
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleChangeExamDate('')}
+                  className="min-h-[30px] rounded px-2 text-[11px] font-semibold text-ink-muted hover:bg-surface-muted hover:text-ink"
+                >
+                  日付を消す
+                </button>
+              </>
+            ) : null}
+            {icsStatus ? (
+              <output className="w-full text-[11px] text-ink-secondary">{icsStatus}</output>
             ) : null}
           </div>
         ) : null}

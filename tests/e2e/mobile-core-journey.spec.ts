@@ -185,11 +185,8 @@ test.describe('Whyly mobile (375px) critical user journeys', () => {
       .fill('切片はxが0のときのスタート地点で、傾きは右に1進むと上にいくつ動くかだよ。');
     await page.getByRole('button', { name: 'ワイリーに説明してみる' }).click();
     await expect(page.getByText('バッチリ説明できた！')).toBeVisible();
-    await expect(
-      page.getByText(
-        'この記録は履歴ノートに残ったよ。ホーム画面に追加するとテスト前すぐ開けます。',
-      ),
-    ).toBeVisible();
+    await expect(page.getByText('この記録は履歴ノートに残ったよ。')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'ホーム画面に残す' })).toBeVisible();
     const card5 = page
       .locator('section')
       .filter({ has: page.getByRole('heading', { name: '5. ミニ先生チェック' }) });
