@@ -50,7 +50,11 @@ export const SOCIAL_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
             rows: [
               {
                 label: '気温（折れ線）',
-                values: ['年中高い（変化小）', '昼夜・夏の差が大きい', '四季がある（山型）'],
+                values: [
+                  '年中高い（変化小）',
+                  '昼夜・季節（夏と冬）の差が大きい',
+                  '四季がある（山型）',
+                ],
               },
               {
                 label: '雨量（棒グラフ）',
@@ -61,7 +65,7 @@ export const SOCIAL_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
         },
         textbook: {
           title: '世界の気候区分と雨温図',
-          body: 'まず最寒月の平均気温と年較差（気温差）を見て、次に年間降水量や季節配分から熱帯・乾燥帯・温帯・冷帯・寒帯を判定する。',
+          body: 'まず最寒月の平均気温と最暖月の平均気温・年較差（気温差）を見て、次に年間降水量や季節配分から熱帯・乾燥帯・温帯・冷帯・寒帯を判定する。',
           formulaTex: null,
         },
       },
@@ -201,7 +205,7 @@ export const SOCIAL_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
       whyExplanations: {
         analogy: {
           title: 'アルバイト代が払えないお店のチーム',
-          body: '店長（幕府）が「がんばったらボーナス出すよ！」と約束して働かせたのに、防衛戦だから売上が増えずボーナスがゼロになったら、店員（御家人）は離れていっちゃうよね。',
+          body: '店長（幕府）が「がんばったらボーナス出すよ！」と約束して働かせたのに、防衛戦だから売上が増えずボーナスがほとんど出なかったら、店員（御家人）は離れていっちゃうよね。',
         },
         visual: {
           title: '元寇から幕府衰退への因果ステップ',
@@ -530,7 +534,7 @@ export const SOCIAL_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
               {
                 marker: '1951年',
                 title: 'サンフランシスコ平和条約',
-                detail: '主権回復が決まり、同日に日米安全保障条約も調印',
+                detail: '調印（1952年発効で主権回復）。同日に日米安全保障条約も調印',
               },
               {
                 marker: '1956年',
@@ -556,7 +560,7 @@ export const SOCIAL_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
       answerPath: {
         steps: [
           '非軍事化と民主化を軸に、財閥解体・農地改革・日本国憲法制定（1946年公布・1947年施行）を実施',
-          '1951年サンフランシスコ平和条約で主権を回復し、1956年に国連加盟を果たした',
+          '1951年調印（1952年発効）のサンフランシスコ平和条約で主権を回復し、1956年に国連加盟を果たした',
         ],
         finalAnswerTex: '\\text{非軍事化・民主化と主権回復}',
       },

@@ -15,10 +15,10 @@ export const LIBRARY_ENGLISH_ASPECTS_TWINS_BY_SAMPLE_ID: Readonly<
     },
   },
   sample_eng_j1_be_vs_do_ta: {
-    problemText: '次の誤った英文を正しく直しなさい。\nHe is like music.',
-    hintText: 'be動詞と一般動詞が同居しているので、動作・気持ちの動詞だけ残して三単現にしよう！',
+    problemText: '次の誤った英文を正しく直しなさい。\nHe is likes music.',
+    hintText: 'be動詞と一般動詞が同居しているので、動作・気持ちの動詞だけ残そう！',
     answerPath: {
-      steps: ['不要な is を取り like を likes に'],
+      steps: ['不要な is を取る'],
       finalAnswerTex: '\\text{He likes music.}',
     },
   },
@@ -36,9 +36,13 @@ export const LIBRARY_ENGLISH_ASPECTS_TWINS_BY_SAMPLE_ID: Readonly<
     answerPath: { steps: ['主語は2人組の複数なので原形'], finalAnswerTex: '\\text{like}' },
   },
   sample_eng_j1_progressive_kb: {
-    problemText: '次の文を現在進行形にしなさい。\nHe swims now.',
+    problemText:
+      '次の文を「今泳いでいます」という意味の現在進行形に直しなさい。\nHe swims in the pool.',
     hintText: 'be動詞＋ing のセット。swim は末尾の子音字を重ねよう！',
-    answerPath: { steps: ['is ＋ swimming'], finalAnswerTex: '\\text{He is swimming now.}' },
+    answerPath: {
+      steps: ['is ＋ swimming'],
+      finalAnswerTex: '\\text{He is swimming in the pool.}',
+    },
   },
   sample_eng_j1_progressive_ta: {
     problemText:
@@ -76,7 +80,7 @@ export const LIBRARY_ENGLISH_ASPECTS_TWINS_BY_SAMPLE_ID: Readonly<
     answerPath: { steps: ['動詞の目的を説明＝副詞的用法'], finalAnswerTex: '\\text{副詞的用法}' },
   },
   sample_eng_j2_infinitive_ta: {
-    problemText: '「何か温かい食べ物」を英語に並べなさい（hot, something, to eat）。',
+    problemText: '「何か温かい食べ物」を英語の語順に並べ替えなさい（hot, something, to eat）。',
     hintText: '中心の名詞 → 短い1語の形容詞 → 長い to 不定詞の順だよ！',
     answerPath: {
       steps: ['something ＋ hot ＋ to eat'],
@@ -112,8 +116,8 @@ export const LIBRARY_ENGLISH_ASPECTS_TWINS_BY_SAMPLE_ID: Readonly<
     problemText: '「英語は世界中で話されています」を正しい英文にしなさい（speak を使う）。',
     hintText: '英語は「話される側」だから be動詞＋過去分詞を忘れずに！',
     answerPath: {
-      steps: ['English is spoken all over the world.'],
-      finalAnswerTex: '\\text{English is spoken all over the world.}',
+      steps: ['English is spoken all over the world.（または around the world）'],
+      finalAnswerTex: '\\text{English is spoken all over the world. (around the world も可)}',
     },
   },
   sample_eng_j3_present_perfect_kb: {
@@ -202,8 +206,9 @@ export const LIBRARY_ENGLISH_ASPECTS_TWINS_BY_SAMPLE_ID: Readonly<
     problemText: '次の英文を正しく直しなさい。\nBecause it rained, so we stayed home.',
     hintText: '文2つに対して接続詞は1つだけにするルールだよ！',
     answerPath: {
-      steps: ['Because か so のどちらか一方を削る'],
-      finalAnswerTex: '\\text{It rained, so we stayed home.}',
+      steps: ['Because か so のどちらか一方を削る（We stayed home because it rained. の語順も可）'],
+      finalAnswerTex:
+        '\\text{It rained, so we stayed home. (Because it rained, we stayed home. も可)}',
     },
   },
   sample_eng_j3_indirect_questions_kb: {

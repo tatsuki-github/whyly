@@ -144,7 +144,7 @@ export const LIBRARY_EXTRA_TWINS_BY_SAMPLE_ID: Readonly<Record<string, TwinChall
       'ドアホンが鳴って「あ、私が出るよ！」と今その場で決めたとき、will と be going to のどちらが自然ですか？',
     hintText: '前から予定していたことか、その瞬間に決めた意志か比べよう。',
     answerPath: {
-      steps: ['その場の意志・決断なので will が自然（I will get it!）'],
+      steps: ["その場の意志・決断なので will が自然（I'll get it!）"],
       finalAnswerTex: '\\text{will}',
     },
   },
@@ -184,7 +184,7 @@ export const LIBRARY_EXTRA_TWINS_BY_SAMPLE_ID: Readonly<Record<string, TwinChall
   },
   sample_eng_j3_relative_pronoun: {
     problemText:
-      '次の2文を1文につなぐとき、who と which のどちらを使いますか？\nI know the girl. / She plays the piano well.',
+      '次の2文を1文につなぐとき、who と which（または that）のどれを使いますか？\nI know the girl. / She plays the piano well.',
     hintText: '2文目の She が指している「the girl」は人かな、モノかな？',
     answerPath: {
       steps: [

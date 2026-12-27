@@ -299,7 +299,7 @@ export const MATH_ASPECTS_J3_SEED: readonly SampleProblemSeed[] = [
     textbook: [
       '分母の有理化',
       '分母に根号を含む分数の分母・分子に同じ根号を掛けて、分母を根号を含まない数（有理数）に直す操作。',
-      '\\frac{b}{\\sqrt{a}} = \\frac{b\\sqrt{a}}{a}',
+      '\\frac{b}{\\sqrt{a}} = \\frac{b\\sqrt{a}}{a} \\quad (a > 0)',
     ],
     hint: [
       '分母と分子の両方に $\\sqrt{3}$ を掛けて、分母を整数に直してみよう。',
@@ -393,8 +393,8 @@ export const MATH_ASPECTS_J3_SEED: readonly SampleProblemSeed[] = [
         kind: 'step_flow',
         caption: '(x + p)² = q の解き方',
         steps: [
-          { title: '1. ± を付けて外す', detail: 'x − 1 = ±3 と2つの道に分ける' },
-          { title: '2. −1 を移項', detail: 'x = 1 ± 3 の形に整える' },
+          { title: '1. ± を付けて外す', detail: '左辺の2乗を外し、右辺に ±√ を付ける' },
+          { title: '2. −1 を移項', detail: '定数項を右辺へ移項して整える' },
           { title: '3. 2つとも計算', detail: '足した値と引いた値を別々に出す' },
         ],
       },
@@ -445,7 +445,7 @@ export const MATH_ASPECTS_J3_SEED: readonly SampleProblemSeed[] = [
         columns: ['やり方', '出てくる解'],
         rows: [
           { label: '両辺を x で割る', values: ['0 の可能性を消す', '1個しか出ない（NG）'] },
-          { label: '左辺へ移項してくくる', values: ['x(x−5)=0 に変形', '2個とも出る（OK）'] },
+          { label: '左辺へ移項してくくる', values: ['x(x−p)=0 の形に変形', '2個とも出る（OK）'] },
         ],
       },
     },
@@ -504,7 +504,7 @@ export const MATH_ASPECTS_J3_SEED: readonly SampleProblemSeed[] = [
     },
     textbook: [
       '二次方程式の解の公式',
-      '$ax^2 + bx + c = 0$ の解は $x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$。',
+      '$ax^2 + bx + c = 0$（$a \\neq 0,\\; b^2 - 4ac \\ge 0$）の解は $x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$。',
       'x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}',
     ],
     hint: [
@@ -548,7 +548,7 @@ export const MATH_ASPECTS_J3_SEED: readonly SampleProblemSeed[] = [
     ],
     visual: {
       title: '正しい約分 vs よくあるNG約分',
-      body: '「3か所のハート（三角形）が全部割れるか」を確認しよう。',
+      body: '「分母と分子の2項、あわせて3か所すべてが同じ数で割れるか」を確認しよう。',
       diagram: {
         kind: 'compare_table',
         caption: '解の公式の約分チェック',
@@ -663,7 +663,7 @@ export const MATH_ASPECTS_J3_SEED: readonly SampleProblemSeed[] = [
         caption: '変化の割合の2つのルート',
         columns: ['計算方法', '特徴'],
         rows: [
-          { label: '定義どおり', values: ['Δy ÷ Δx を計算', 'どんな関数にも使える'] },
+          { label: '定義どおり', values: ['(yの増加量) ÷ (xの増加量)', 'どんな関数にも使える'] },
           { label: '裏ワザ公式', values: ['a × (p + q)', 'y=ax² 専用・1秒検算'] },
         ],
       },
@@ -671,11 +671,11 @@ export const MATH_ASPECTS_J3_SEED: readonly SampleProblemSeed[] = [
     textbook: [
       'y = ax² の変化の割合',
       '$x$ が $p$ から $q$ まで変化するとき、$\\frac{aq^2 - ap^2}{q - p} = a(p + q)$ が成り立つ。',
-      '\\frac{\\Delta y}{\\Delta x} = a(p + q)',
+      '\\text{変化の割合} = a(p + q)',
     ],
     hint: [
       'まず $x = -1$ のときと $x = 3$ のときの $y$ の値を符号に気をつけて出してみよう。',
-      '公式 $a(p + q)$ でも同じ値になりそうか、$-1 \\times (-1 + 3)$ と比べてみようかな？',
+      '公式 $a(p + q)$ でも同じ値になりそうか、比べてみようかな？',
     ],
     miniHint: '例：「因数分解で x の増加量が約分されるから…」で書いてみよう',
     steps: [
@@ -938,7 +938,7 @@ export const MATH_ASPECTS_J3_SEED: readonly SampleProblemSeed[] = [
     textbook: [
       '三平方の定理の変形',
       '直角三角形の斜辺を $c$、他辺を $a, b$ とすると $a^2 = c^2 - b^2$ が成り立つ。',
-      'a = \\sqrt{c^2 - b^2}',
+      'a = \\sqrt{c^2 - b^2} \\quad (c > b > 0)',
     ],
     hint: [
       '斜辺が $5$ cm なので、$x^2 + 3^2 = 5^2$ を移項して $x^2 =$ の形にしよう。',
@@ -1035,7 +1035,7 @@ export const MATH_ASPECTS_J3_SEED: readonly SampleProblemSeed[] = [
     textbook: [
       '円すいの高さと母線',
       '母線 $R$、底面半径 $r$、高さ $h$ の円すいでは $h^2 + r^2 = R^2$ が成り立つ。',
-      'h = \\sqrt{R^2 - r^2}',
+      'h = \\sqrt{R^2 - r^2} \\quad (R > r > 0)',
     ],
     hint: [
       '母線 $13$ と底面半径 $5$ の2乗をそれぞれ計算して引き算してみよう。',
@@ -1126,10 +1126,10 @@ export const MATH_ASPECTS_J3_SEED: readonly SampleProblemSeed[] = [
       body: '「比例式をそろえる → 解く → 妥当性チェック」だよ。',
       diagram: {
         kind: 'step_flow',
-        caption: '捕獲再捕獲法の計算ステップ',
+        caption: '標本調査で全体の数を推定するステップ',
         steps: [
-          { title: '1. 全体：印 の順で立式', detail: 'x : 100 = 40 : 10 と並べる' },
-          { title: '2. 割合から x を求める', detail: '印が 4 倍だから全体も 4 倍' },
+          { title: '1. 全体：印 の順で立式', detail: '（全体）:（元の印）=（標本）:（標本の印）' },
+          { title: '2. 割合から x を求める', detail: '標本は印の 4 倍（40÷10）。全体も印の 4 倍' },
           { title: '3. 元の100個より大きいか確認', detail: '印の数より少なくなったら逆！' },
         ],
       },
@@ -1161,11 +1161,8 @@ export const MATH_ASPECTS_J3_SEED: readonly SampleProblemSeed[] = [
     empathy: '「全部調べると商品が消えちゃう！」という視点があれば一発で見抜けるよ！',
     gap: '調べたあとに **壊れる・使い切ってしまう検査** や **数が膨大すぎる調査** は標本調査が必須。全員を守る健康診断は全数調査なんだ。',
     focus: [
-      [
-        '調べると壊れる？→ 標本調査',
-        '電池の寿命を全部使い切ったら、売る電池がゼロになっちゃうよね。',
-      ],
-      ['1人残らず必要？→ 全数調査', '学校の健康診断や国勢調査は漏れがあってはダメだよ。'],
+      ['調べると壊れる？→ 標本調査', '全部試すと商品として売れなくなってしまう検査があるよ。'],
+      ['1人残らず必要？→ 全数調査', '1人残らず把握しないと困る調査は全員を調べるよ。'],
     ],
     analogy: [
       'リンゴの糖度チェック',
@@ -1179,8 +1176,8 @@ export const MATH_ASPECTS_J3_SEED: readonly SampleProblemSeed[] = [
         caption: '調査方法の選び方',
         columns: ['向いている条件', '代表例'],
         rows: [
-          { label: '全数調査', values: ['漏れNG・少人数', '健康診断・国勢調査'] },
-          { label: '標本調査', values: ['破壊検査・母数膨大', '電池寿命・視聴率'] },
+          { label: '全数調査', values: ['漏れNG・少人数', '国勢調査・選挙の投票集計'] },
+          { label: '標本調査', values: ['破壊検査・母数膨大', 'お味噌汁の味見・テレビ視聴率'] },
         ],
       },
     },

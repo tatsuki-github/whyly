@@ -106,7 +106,7 @@ test.describe('Whyly mobile (375px) critical user journeys', () => {
 
     await page.getByRole('tab', { name: '図解イメージ' }).click();
     await expect(
-      page.getByRole('img', { name: '切片(0, -3)から「右1・上2」で伸びる直線' }),
+      page.getByRole('img', { name: '例：切片(0, -1)から「右1・上3」で伸びる直線' }),
     ).toBeVisible();
     await assertNoHorizontalOverflow(page);
 

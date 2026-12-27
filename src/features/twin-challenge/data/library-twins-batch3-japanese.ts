@@ -18,7 +18,7 @@ export const LIBRARY_BATCH3_JAPANESE_TWINS_BY_SAMPLE_ID: Readonly<
   },
   sample_jpn_j1_bunsetsu_relations_core: {
     problemText:
-      '次の傍線部の文節の関係を答えなさい。\n①【赤くて 丸い】りんご。\n②【とても 寒い】朝。',
+      '次の【　】内の文節の関係を答えなさい。\n①【赤くて 丸い】りんご。\n②【とても 寒い】朝。',
     hintText: '2文節の順番を入れ替えて声に出して自然かテストしてみよう！',
     answerPath: {
       steps: [
@@ -30,7 +30,7 @@ export const LIBRARY_BATCH3_JAPANESE_TWINS_BY_SAMPLE_ID: Readonly<
   },
   sample_jpn_j1_bunsetsu_relations_ta: {
     problemText:
-      'A「机の上に 本が ある。」と B「窓が 開けて ある。」のうち、補助の関係にあたるのはどちらですか？',
+      'A「【机の上に ある】。」と B「窓が 【開けて ある】。」のうち、補助の関係にあたるのはどちらですか？',
     hintText: '「ある」を「存在する」に言い換えて自然に通じるかどうか比べてみよう！',
     answerPath: {
       steps: [
@@ -168,7 +168,7 @@ export const LIBRARY_BATCH3_JAPANESE_TWINS_BY_SAMPLE_ID: Readonly<
     },
   },
   sample_jpn_j2_adjectives_adjverbs_core: {
-    problemText: '次の傍線部の活用形を答えなさい。\n①【速く】走る。\n②【元気なら】参加しよう。',
+    problemText: '次の【　】内の活用形を答えなさい。\n①【速く】走る。\n②【元気なら】参加しよう。',
     hintText: '①は用言「走る」に続く形、②は「もし〜なら」と仮定の条件を表す形だよ！',
     answerPath: {
       steps: ['①「速い」が用言に続く→連用形', '②「元気だ」が条件を表す→仮定形'],
@@ -463,7 +463,7 @@ export const LIBRARY_BATCH3_JAPANESE_TWINS_BY_SAMPLE_ID: Readonly<
   },
   sample_jpn_j3_letter_report_format_ta: {
     problemText:
-      '先生あての手紙で、自分の兄の動作を伝える表現として正しいのは、ア「兄が先生にうかがいます」イ「兄が先生にいらっしゃいます」のどちらですか？',
+      '先生あての手紙で、自分の兄の動作を伝える表現として正しいのは、ア「兄が先生のお宅へうかがいます」イ「兄が先生のお宅へいらっしゃいます」のどちらですか？',
     hintText: '外部の目上の人に対しては、自分の身内の動作をどう表すんだったかな？',
     answerPath: {
       steps: ['身内（兄）の動作には謙譲語「うかがう」を用いる'],

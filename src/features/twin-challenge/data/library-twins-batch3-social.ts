@@ -118,7 +118,7 @@ export const LIBRARY_BATCH3_SOCIAL_TWINS_BY_SAMPLE_ID: Readonly<
   sample_soc_j1_nara_heian_culture_ta: {
     problemText:
       '平安時代後期に浄土信仰が広まる中で、藤原頼通が京都の宇治に建てた阿弥陀堂を何といいますか？',
-    hintText: '10円硬貨の裏側にも描かれている有名な建物だよ！',
+    hintText: '10円硬貨の表側にも描かれている有名な建物だよ！',
     answerPath: {
       steps: ['藤原頼通が宇治に建てた浄土信仰の象徴は平等院鳳凰堂'],
       finalAnswerTex: '\\text{平等院鳳凰堂}',
@@ -256,7 +256,7 @@ export const LIBRARY_BATCH3_SOCIAL_TWINS_BY_SAMPLE_ID: Readonly<
   sample_soc_j2_industrial_revolutions_core: {
     problemText:
       '1840年にイギリスが清に対して起こした、アヘンの密貿易取り締まりをきっかけとする戦争は何ですか？',
-    hintText: '敗れた清が南京条約で香港をゆずり渡すことになった戦争だよ！',
+    hintText: '敗れた清が南京条約で香港島をゆずり渡すことになった戦争だよ！',
     answerPath: {
       steps: ['1840〜42年にイギリスが清に仕掛けた戦争はアヘン戦争'],
       finalAnswerTex: '\\text{アヘン戦争}',

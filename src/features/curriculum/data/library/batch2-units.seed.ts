@@ -13,7 +13,7 @@ export const BATCH2_UNITS_SEED: readonly UnitSeed[] = [
     domainCategory: '数と式',
     title: '素因数分解と約数・倍数',
     summary30s:
-      '素数は「1とその数でしか割れない数」。どんな整数も素数だけのかけ算に分解できるよ（1は素数じゃないよ！）。',
+      '素数は「1より大きい自然数のうち、1とその数でしか割れない数」（1は素数じゃないよ！）。2以上の自然数はすべて素数だけのかけ算に分解できるよ。',
     keyFormulaTex: '12 = 2^2 \\times 3',
   },
   {
@@ -55,7 +55,7 @@ export const BATCH2_UNITS_SEED: readonly UnitSeed[] = [
     domainCategory: '文法',
     title: '名詞の複数形と人称代名詞（格変化）',
     summary30s:
-      '「私は(I)・私の(my)・私を(me)・私のもの(mine)」のように、文の中で座る席によって代名詞の形が変わるよ。',
+      '「私は(I)・私の(my)・私を／私に(me)・私のもの(mine)」のように文中の役割で形が変わるよ。名詞の複数形（多くは -s / -es）とあわせて押さえよう。',
     keyFormulaTex: null,
   },
   {
@@ -65,7 +65,7 @@ export const BATCH2_UNITS_SEED: readonly UnitSeed[] = [
     domainCategory: '文法',
     title: '疑問詞（who / what / where / when / how）',
     summary30s:
-      'いちばん知りたい情報を文の先頭に置き、その直後は普通の疑問文（be動詞 or do/does）の語順をそのまま続けるよ。',
+      'いちばん知りたい情報を文の先頭に置き、その直後は普通の疑問文（be動詞 or do/does/did/can）の語順を続けるよ（主語をたずねる疑問文はそのまま動詞へ）。',
     keyFormulaTex: null,
   },
   {
@@ -85,7 +85,7 @@ export const BATCH2_UNITS_SEED: readonly UnitSeed[] = [
     domainCategory: '文法',
     title: '接続詞（when / if / because / that）',
     summary30s:
-      '2つの文を論理的につなぐ接着剤。when/if の中では未来のことでも現在形を使うルールがよくテストに出るよ！',
+      '2つの文を論理的につなぐ接着剤。時や条件を表す副詞節の when / if の中では、未来のことでも現在形を使うルールがよくテストに出るよ！',
     keyFormulaTex: null,
   },
   {
@@ -169,7 +169,7 @@ export const BATCH2_UNITS_SEED: readonly UnitSeed[] = [
     domainCategory: '歴史',
     title: '縄文・弥生・古墳時代の暮らしと変化',
     summary30s:
-      '狩猟採集の縄文から、稲作と定住・貧富の差が生まれた弥生、そして巨大な古墳とヤマト政権へ発展したよ。',
+      '狩猟採集と定住が始まった縄文から、水田稲作の広がりで貧富・身分の差が生まれた弥生、そして巨大な古墳とヤマト政権へ発展したよ。',
     keyFormulaTex: null,
   },
   {
@@ -211,7 +211,7 @@ export const BATCH2_UNITS_SEED: readonly UnitSeed[] = [
     domainCategory: '文法・語句',
     title: '和語・漢語・外来語の特徴と使い分け',
     summary30s:
-      'やまと言葉の和語（やわらかい）、漢字由来の漢語（かたい・簡潔）、カタカナの外来語（新しい概念）を使い分けるよ。',
+      '日本古来の和語（やわらかい）、中国由来の漢語（かたい・簡潔）、欧米などからの外来語（新しい概念）を使い分けるよ。',
     keyFormulaTex: null,
   },
   {
@@ -241,7 +241,7 @@ export const BATCH2_UNITS_SEED: readonly UnitSeed[] = [
     domainCategory: '文法・語句',
     title: '活用形（未然〜命令）の見抜き方',
     summary30s:
-      '覚えるのは「その言葉の直後に続く語」！ない＝未然、ます＝連用、。＝終止、とき＝連体、ば＝仮定、！＝命令。',
+      '動詞では「直後に続く語」で見抜けるよ！ない＝未然、ます＝連用、。＝終止、とき＝連体、ば＝仮定、！＝命令（形容詞・形容動詞には命令形がなく、「ない」は連用形に続く）。',
     keyFormulaTex: null,
   },
   {
@@ -251,7 +251,7 @@ export const BATCH2_UNITS_SEED: readonly UnitSeed[] = [
     domainCategory: '古典',
     title: '代表古典作品（枕草子・徒然草・平家物語）',
     summary30s:
-      '成立時代とジャンル（随筆・軍記物語・説話）と冒頭フレーズをセットで押さえると、鑑賞や知識問題で迷わないよ。',
+      '成立時代とジャンル（随筆・軍記物語など）と冒頭フレーズをセットで押さえると、鑑賞や知識問題で迷わないよ。',
     keyFormulaTex: null,
   },
 ];

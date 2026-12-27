@@ -37,9 +37,9 @@ export default function PrivacyPage() {
             {LEGAL_META.serviceName}（運営：{LEGAL_META.operatorName}
             ）は、中学生が安心して学べるよう、
             <strong className="text-ink">
-              氏名・学校名・メールアドレス・ノート元画像を本サービスのデータベースに保存しない設計
+              氏名・学校名・メールアドレスの登録欄を持たず、ノート元画像を本サービスのデータベースやストレージに保存しない設計
             </strong>
-            を徹底しています。
+            を採用しています。自由入力欄にお名前や学校名などの個人情報を書かないようご注意ください（メールアドレス・電話番号は検出時に自動マスクします）。
           </p>
         </section>
 
@@ -51,23 +51,28 @@ export default function PrivacyPage() {
               ハッシュおよび任意の引き継ぎコードのハッシュ値（生値は非保存）
             </li>
             <li>
-              <strong className="text-ink">学習記録：</strong>入力された問題文（PII
-              パターン検出時は自動マスク）、つまずき種別、カード進捗、ミニ先生チェックの短い説明文、類題の自己チェック結果
+              <strong className="text-ink">学習記録：</strong>
+              入力された問題文・ミニ先生チェックの短い説明文（メールアドレス・電話番号パターン検出時は自動マスク）、つまずき種別、カード進捗、1タップ深掘り結果、テスト範囲ピン留め情報（
+              <code className="rounded bg-surface-muted px-1 py-0.5 font-mono text-xs text-ink">
+                learner_exam_scopes
+              </code>
+              ）、保護者向け共有リンク設定（トークンはハッシュ保存）、類題の自己チェック結果
             </li>
             <li>
               <strong className="text-ink">ノート写真（OCR 利用時）：</strong>
-              端末内で縮小後に一時的にメモリ上で文字起こしを行い、元画像は一切保存せず即時破棄します
+              端末内で縮小後、外部の AI API（Google Gemini API
+              等）へ一時送信してメモリ上で文字起こしを行います。本サービスのデータベースやストレージには元画像を一切保存せず即時破棄します
             </li>
             <li>
               <strong className="text-ink">有料プラン決済情報：</strong>本サービス側には Stripe
-              の顧客 ID・契約
+              の顧客 ID・契約 ID・価格
               ID・ステータス・更新日・規約同意日時のみを保存し、カード番号・保護者メールアドレス・請求先住所は
               Stripe 側でのみ管理します
             </li>
             <li>
-              <strong className="text-ink">アクセスログ：</strong>
-              不正利用・レート制限判定のためにハッシュ化された IP アドレス、リクエスト
-              ID、遅延・エラーログ
+              <strong className="text-ink">アクセスログ・運用ログ：</strong>
+              不正利用・レート制限判定のためにハッシュ化された IP アドレス、内部の匿名
+              UUID（学習者・セッション識別用）、リクエスト ID、遅延・エラーログ
             </li>
           </ul>
         </section>
@@ -84,40 +89,53 @@ export default function PrivacyPage() {
 
         <section className="space-y-2">
           <h2 className="font-editorial text-base font-bold text-ink">
-            4. 外部サービスへの送信・委託先
+            4. 外部サービスへの送信・委託先（国外処理を含む）
           </h2>
           <p>
-            本サービスは機能提供のため以下の外部サービスを利用しており、各社のプライバシーポリシーおよびセキュリティ基準に基づき処理されます。法令に基づく場合を除き、本人の同意なく第三者へ販売・提供することはありません。
+            本サービスは機能提供のため以下の外部サービスを利用しており、米国等の日本国外のサーバーで処理される場合があります。各社のプライバシーポリシーおよびセキュリティ基準に基づき処理され、法令に基づく場合を除き、本人の同意なく第三者へ販売・提供することはありません。外部
+            AI API における入力データの保持・モデル学習への利用有無は各提供事業者の API
+            利用規約・契約プランに従います（氏名・学校名・第三者の個人情報を含む問題や画像の送信はお控えください）。
           </p>
           <ul className="list-disc space-y-1 pl-5">
-            <li>Cloudflare（ホスティング・D1 データベース・Workers AI）</li>
-            <li>Google LLC（Gemini API：テキスト解説・OCR 抽出処理）</li>
-            <li>Stripe, Inc.（有料プラン決済・サブスクリプション管理・領収書発行）</li>
+            <li>Cloudflare, Inc.（ホスティング・D1 データベース・Workers AI／米国等）</li>
+            <li>Google LLC（Gemini API：テキスト解説・OCR 抽出処理／米国等）</li>
+            <li>
+              OpenAI, L.L.C.（API キー設定時のフォールバック：テキスト解説・OCR 抽出処理／米国等）
+            </li>
+            <li>Stripe, Inc.（有料プラン決済・サブスクリプション管理・領収書発行／米国等）</li>
           </ul>
         </section>
 
         <section className="space-y-2">
-          <h2 className="font-editorial text-base font-bold text-ink">5. Cookie の利用</h2>
+          <h2 className="font-editorial text-base font-bold text-ink">
+            5. Cookie・ブラウザ保存領域の利用
+          </h2>
           <p>
             学習履歴およびプラン状態の識別に必須の{' '}
             <code className="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-xs text-ink">
               HttpOnly; SameSite=Lax
             </code>{' '}
-            Cookie のみを使用します。広告トラッキング目的のサードパーティ Cookie は使用しません。
+            Cookie、ならびにテスト範囲ピン留めの表示キャッシュ目的で{' '}
+            <code className="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-xs text-ink">
+              localStorage
+            </code>{' '}
+            を使用します。広告トラッキング目的のサードパーティ Cookie は使用しません。
           </p>
         </section>
 
         <section className="space-y-2">
           <h2 className="font-editorial text-base font-bold text-ink">
-            6. 開示・削除請求・お問い合わせ窓口
+            6. 保有期間・開示・削除請求・お問い合わせ窓口
           </h2>
           <p>
-            学習データの削除、特商法に基づく情報開示、その他個人情報の取り扱いに関するご相談は、
+            学習記録はサービスの継続提供に必要な期間保有し、保護者向け共有リンクは設定した有効期限（7日または30日）の経過または無効化操作により利用不可となります。運用ログは障害調査・不正防止に必要な期間を超えて保有しません。学習データの削除、特商法に基づく情報開示、その他個人情報の取り扱いに関するご相談は、
             <Link href="/contact" className="font-semibold text-brand-700 underline">
               お問い合わせ窓口
             </Link>
             （{LEGAL_META.supportEmail}
-            ）までご連絡ください。本人または保護者からの正当な請求であることを確認の上、遅滞なく対応します。
+            ）までご連絡ください。匿名ゲスト設計のため、本人確認には
+            <strong className="text-ink">引き継ぎコード（WHLY-…）または Stripe の契約 ID</strong>
+            をご提示いただいた上で、遅滞なく対応します。
           </p>
         </section>
       </article>

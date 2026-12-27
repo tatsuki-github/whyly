@@ -51,9 +51,9 @@ test.describe('Whyly mobile (375px) billing & legal compliance pages', () => {
     for (const item of routes) {
       await footerNav.getByRole('link', { name: item.label }).click();
       await expect(page).toHaveURL(new RegExp(`${item.path}$`));
-      const body = await page.locator('main').innerText();
+      const main = page.locator('main');
       for (const expected of item.mustContain) {
-        expect(body).toContain(expected);
+        await expect(main).toContainText(expected);
       }
       const overflow = await page.evaluate(() => ({
         scrollWidth: document.documentElement.scrollWidth,

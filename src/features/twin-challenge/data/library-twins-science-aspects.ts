@@ -56,7 +56,7 @@ export const LIBRARY_SCIENCE_ASPECTS_TWINS_BY_SAMPLE_ID: Readonly<
   },
   sample_sci_j2_chemical_reaction_kb: {
     problemText:
-      '次の化学反応式の空欄の係数を答えなさい。\n$\\text{2H}_2 + \\text{O}_2 \\to (\\;\\;)\\text{H}_2\\text{O}$',
+      '次の化学反応式の空欄の係数を答えなさい。\n$2\\text{H}_2 + \\text{O}_2 \\to (\\;\\;)\\text{H}_2\\text{O}$',
     hintText: '左辺にある水素原子と酸素原子の合計個数に合わせて右の係数を決めよう！',
     answerPath: { steps: ['H:4=4、O:2=2 になるのは 2'], finalAnswerTex: '2' },
   },
@@ -167,7 +167,7 @@ export const LIBRARY_SCIENCE_ASPECTS_TWINS_BY_SAMPLE_ID: Readonly<
     answerPath: { steps: ['質量は変わらない'], finalAnswerTex: '\\text{変わらない}' },
   },
   sample_sci_j1_earthquakes_strata_kb: {
-    problemText: 'アンモナイトとサンゴのうち、当時の「環境」を調べる**示相化石**はどちらですか？',
+    problemText: 'アンモナイトとサンゴのうち、当時の「環境」を調べる示相化石はどちらですか？',
     hintText: '暖かく浅い海に今も生きている方を選ぼう！',
     answerPath: {
       steps: ['サンゴは示相化石（アンモナイトは示準化石）'],
@@ -181,7 +181,7 @@ export const LIBRARY_SCIENCE_ASPECTS_TWINS_BY_SAMPLE_ID: Readonly<
     answerPath: { steps: ['最も粒が細かい泥'], finalAnswerTex: '\\text{泥}' },
   },
   sample_sci_j2_circuits_power_kb: {
-    problemText: '回路のどの点でも**電流の大きさ**が同じになるつなぎ方は直列と並列のどちらですか？',
+    problemText: '回路のどの点でも電流の大きさが同じになるつなぎ方は直列と並列のどちらですか？',
     hintText: '流れが枝分かれしない「一本道」の方を選ぼう！',
     answerPath: { steps: ['直列回路'], finalAnswerTex: '\\text{直列回路}' },
   },

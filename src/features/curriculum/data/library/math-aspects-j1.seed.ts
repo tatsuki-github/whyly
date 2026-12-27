@@ -86,18 +86,18 @@ export const MATH_ASPECTS_J1_SEED: readonly SampleProblemSeed[] = [
       '左に $7$ の力、右に $3$ の力で引っ張ったら、全体の向きは左に傾いて、差の分だけ進むよね。',
     ],
     visual: {
-      title: '数直線で打ち消し合いを見る',
-      body: 'スタートから右へ戻ると、ゼロよりまだ左に残ることがわかるよ。',
+      title: '数直線で打ち消し合いを見る（別の例）',
+      body: '例として $(-5)+(+2)$ を見ると、スタートから右へ戻ってもゼロよりまだ左に残ることがわかるよ。',
       diagram: {
         kind: 'number_line',
-        caption: '左向きと右向きの矢印を重ねるイメージ',
-        min: -9,
+        caption: '例：(−5) + (+2) で左向きと右向きの矢印を重ねるイメージ',
+        min: -7,
         max: 2,
         points: [
           { value: 0, label: '0' },
-          { value: -7, label: '起点' },
+          { value: -5, label: '起点(-5)' },
         ],
-        arrows: [{ from: -7, to: -4, label: '右へ戻す' }],
+        arrows: [{ from: -5, to: -3, label: '右へ+2' }],
       },
     },
     textbook: [
@@ -211,7 +211,7 @@ export const MATH_ASPECTS_J1_SEED: readonly SampleProblemSeed[] = [
     textbook: [
       '負の数を含む除法と逆数',
       'ある数でわることは、その数の逆数をかけることと同じ。符号は乗法と同様に同符号で正、異符号で負。',
-      '(-a) \\div \\left(-\\frac{b}{c}\\right) = a \\times \\frac{c}{b}',
+      '(-a) \\div \\left(-\\frac{b}{c}\\right) = a \\times \\frac{c}{b} \\quad (b, c \\neq 0)',
     ],
     hint: [
       'まずマイナスの個数が何個あるか数えて、答えの符号を決めよう。',
@@ -255,7 +255,7 @@ export const MATH_ASPECTS_J1_SEED: readonly SampleProblemSeed[] = [
       },
     },
     textbook: [
-      '指数法則とかっこの扱い',
+      '累乗の指数とかっこの扱い',
       '指数は直前の数値またはかっこ全体にのみ作用する。また、加減より累乗を先に計算する。',
       '-a^n = -(a^n), \\quad (-a)^2 = a^2',
     ],
@@ -305,7 +305,7 @@ export const MATH_ASPECTS_J1_SEED: readonly SampleProblemSeed[] = [
     },
     textbook: [
       '文字式の表し方',
-      '積では乗法記号を省き、数を文字の前に書き文字はアルファベット順にする。1や-1の1は省き、商は分数で書く。',
+      '積では乗法記号を省き、数を文字の前に書き文字はアルファベット順にする。文字の前の係数 1 や -1 の 1 は省き、商は分数で書く。',
       'a \\div b = \\frac{a}{b}',
     ],
     hint: [
@@ -358,7 +358,7 @@ export const MATH_ASPECTS_J1_SEED: readonly SampleProblemSeed[] = [
     },
     textbook: [
       '分数形の一次式の減法',
-      '分母の最小公倍数で通分し、各分子をかっこでくくってから分配法則で展開して同類項を整理する。',
+      '分母の最小公倍数で通分し、各分子をかっこでくくってから分配法則で展開して文字の部分が同じ項を整理する。',
       '\\frac{A}{m} - \\frac{B}{n} = \\frac{n(A) - m(B)}{mn}',
     ],
     hint: [
@@ -433,7 +433,7 @@ export const MATH_ASPECTS_J1_SEED: readonly SampleProblemSeed[] = [
     ],
     analogy: [
       '全員に同じクーポンを配る',
-      'お皿の上の全部の品物に同じ倍率をかけないと天秤が傾く。「整数のお皿」だけ飛ばしてはいけないよ。',
+      'お皿の上の全部の品物に同じ倍率をかけないと天秤が傾く。「整数のおもり」だけ飛ばしてはいけないよ。',
     ],
     visual: {
       title: '分母を払うときの安全3ステップ',
@@ -443,8 +443,8 @@ export const MATH_ASPECTS_J1_SEED: readonly SampleProblemSeed[] = [
         caption: '分数方程式を確実に解く手順',
         steps: [
           { title: '1. 全項に ×6 を書く', detail: '分数だけでなく +1 にも忘れず ×6 を付ける' },
-          { title: '2. かっこ付きで払う', detail: '3(x−1) + 6 = 2(x+2) のように整理' },
-          { title: '3. 展開・移項して解く', detail: '同類項をまとめて答えを検算する' },
+          { title: '2. かっこ付きで払う', detail: '分子をかっこ付きのまま書き残して整理' },
+          { title: '3. 展開・移項して解く', detail: '文字の部分が同じ項をまとめて答えを検算する' },
         ],
       },
     },
@@ -475,11 +475,11 @@ export const MATH_ASPECTS_J1_SEED: readonly SampleProblemSeed[] = [
     title: '個数と合計金額を文字で整理する基本',
     badge: '中1・ステップ図解',
     problemText:
-      '1本 $80$ 円の鉛筆と $1$ 冊 $120$ 円のノートを合わせて $10$ 個買ったら、合計 $960$ 円でした。鉛筆を何本買いましたか？',
+      '1本 $80$ 円の鉛筆と $1$ 冊 $120$ 円のノートを合わせて $10$ 点買ったら、合計 $960$ 円でした。鉛筆を何本買いましたか？',
     defaultStuckType: 'stuck_midway',
     sampleAttemptText: 'ノートの個数をどう文字で表せばいいか止まってしまった。',
     empathy: '2つ目の数量を「合計 − x」と置ければ、文章題の半分はクリアだよ！',
-    gap: '合わせて $10$ 個で片方が $x$ 本なら、**残りのノートは $(10 - x)$ 冊** と1文字だけで表せるんだ。',
+    gap: '合わせて $10$ 点で片方が $x$ 本なら、**残りのノートは $(10 - x)$ 冊** と1文字だけで表せるんだ。',
     focus: [
       [
         '求めたいものを x にする',
@@ -499,7 +499,7 @@ export const MATH_ASPECTS_J1_SEED: readonly SampleProblemSeed[] = [
         caption: '1元一次方程式の文章題手順',
         steps: [
           { title: '1. x と 10−x を決める', detail: '鉛筆 x 本、ノート (10−x) 冊' },
-          { title: '2. 代金をたす', detail: '80x + 120(10−x) = 960' },
+          { title: '2. 代金をたす', detail: '鉛筆代 ＋ ノート代 ＝ 合計金額' },
           { title: '3. 解いて確かめる', detail: '出た本数が 0〜10 の整数か確認' },
         ],
       },
@@ -532,7 +532,7 @@ export const MATH_ASPECTS_J1_SEED: readonly SampleProblemSeed[] = [
       '弟が分速 $60$ m で出発してから $5$ 分後に、兄が分速 $100$ m で追いかけます。兄は出発して何分後に追いつきますか？',
     defaultStuckType: 'dont_understand_problem',
     sampleAttemptText: '速さと時間のどれを＝で結べばいいか迷った。',
-    empathy: '「追いつく」って言葉の裏に、隠れた `＝` が潜んでいるんだよ！',
+    empathy: '「追いつく」って言葉の裏に、隠れた「＝」が潜んでいるんだよ！',
     gap: '追いついた瞬間は **2人が家から進んだ「道のり」がぴったり同じ** になるから、道のり＝道のりで式を作るんだ。',
     focus: [
       [
@@ -567,7 +567,7 @@ export const MATH_ASPECTS_J1_SEED: readonly SampleProblemSeed[] = [
       'v_1(x + t) = v_2 x',
     ],
     hint: [
-      '弟の道のり $60(x + 5)$ と兄の道のり $100x$ を `＝` でつないでみよう。',
+      '弟の道のり $60(x + 5)$ と兄の道のり $100x$ を「＝」でつないでみよう。',
       '展開して移項すると、兄が追いつくまでの時間 $x$ は何分になりそうかな？',
     ],
     miniHint: '例：「追いつく瞬間は2人の進んだ距離が…」で説明してみよう',
@@ -605,7 +605,7 @@ export const MATH_ASPECTS_J1_SEED: readonly SampleProblemSeed[] = [
         caption: '比例定数 a の求め方',
         steps: [
           { title: '1. y = ax を置く', detail: '比例の基本形を先に書く' },
-          { title: '2. (x, y) を代入', detail: '-12 = 3a として a を解く' },
+          { title: '2. (x, y) を代入', detail: 'わかった x, y を入れて a を解く' },
           { title: '3. 式に仕上げる', detail: '求めた a を y = ax に戻す' },
         ],
       },
@@ -613,7 +613,7 @@ export const MATH_ASPECTS_J1_SEED: readonly SampleProblemSeed[] = [
     textbook: [
       '比例の式の決定',
       '$y = ax$ に与えられた $x, y$ の組を代入して比例定数 $a$ を求め、$y = ax$ の形で答える。',
-      'a = \\frac{y}{x}',
+      'a = \\frac{y}{x} \\quad (x \\neq 0)',
     ],
     hint: [
       '$y = ax$ に $x = 3, y = -12$ を入れてみよう。',
@@ -662,7 +662,7 @@ export const MATH_ASPECTS_J1_SEED: readonly SampleProblemSeed[] = [
     },
     textbook: [
       'グラフ上の点の条件',
-      '点 $(p, q)$ が関数 $y = ax$ のグラフ上にあることと、$q = ap$ が成り立つことは同値である。',
+      '点 $(p, q)$ が関数 $y = ax$ のグラフ上にあることと、$q = ap$ が成り立つことは同じ意味である。',
       'q = ap',
     ],
     hint: [
@@ -714,7 +714,7 @@ export const MATH_ASPECTS_J1_SEED: readonly SampleProblemSeed[] = [
     textbook: [
       '反比例の式の決定',
       '$y = \\frac{a}{x}$ のとき常に $xy = a$ が成り立つ。1組の $(x, y)$ の積から比例定数 $a$ を求める。',
-      'a = xy,\\quad y = \\frac{a}{x}',
+      'a = xy,\\quad y = \\frac{a}{x} \\quad (a, x \\neq 0)',
     ],
     hint: [
       'まず $x = 4$ と $y = -3$ を掛け算して比例定数 $a$ を出してみよう。',
@@ -744,7 +744,7 @@ export const MATH_ASPECTS_J1_SEED: readonly SampleProblemSeed[] = [
       ],
       [
         '座標は必ず (x, y) のペアで数える',
-        '負×負でも $+6$ になるから、第3象限にも同じだけ点があるよ。',
+        '負×負でも $+6$ になるから、左下（負どうしの側）にも同じだけ点があるよ。',
       ],
     ],
     analogy: [
@@ -759,15 +759,15 @@ export const MATH_ASPECTS_J1_SEED: readonly SampleProblemSeed[] = [
         caption: '積が 6 になる整数の符号パターン',
         columns: ['x の候補', '点の場所'],
         rows: [
-          { label: '正の約数', values: ['1, 2, 3, 6', '右上（第1象限）'] },
-          { label: '負の約数', values: ['−1, −2, −3, −6', '左下（第3象限）'] },
+          { label: '正の約数', values: ['（＋, ＋）の組', '右上（x > 0, y > 0）'] },
+          { label: '負の約数', values: ['（−, −）の組', '左下（x < 0, y < 0）'] },
         ],
       },
     },
     textbook: [
-      '双曲線と格子点',
+      '双曲線上の整数の座標を持つ点',
       '$y = \\frac{a}{x}$ 上で $x, y$ が整数となる点は、$x$ が $a$ の正および負の約数であるときに限られる。',
-      'xy = 6 \\implies x \\in \\{\\pm 1, \\pm 2, \\pm 3, \\pm 6\\}',
+      'xy = a \\implies x \\text{ は } a \\text{ の正・負の約数}',
     ],
     hint: [
       'まず $6$ を割り切る正の整数を全部挙げて個数を数えよう。',
@@ -977,7 +977,7 @@ export const MATH_ASPECTS_J1_SEED: readonly SampleProblemSeed[] = [
     },
     textbook: [
       '円すいの側面積',
-      '$S = \\frac{1}{2}lr = \\frac{1}{2}(2\\pi r)R = \\pi Rr$（$R$: 母線, $r$: 底面半径）。',
+      '$S = \\frac{1}{2}lR = \\frac{1}{2}(2\\pi r)R = \\pi Rr$（$R$: 母線, $r$: 底面半径）。',
       'S_{\\text{側}} = \\pi R r',
     ],
     hint: [
@@ -1109,7 +1109,7 @@ export const MATH_ASPECTS_J1_SEED: readonly SampleProblemSeed[] = [
     ],
     analogy: [
       'レゴを一番小さいブロックまで分解',
-      '2個くっついたパーツのまま止めずに、これ以上割れない基本ブロック（素数）になるまでばらすイメージだよ。',
+      '2個くっついたパーツのまま止めずに、1とその数自身以外で割り切れない基本ブロック（素数）になるまでばらすイメージだよ。',
     ],
     visual: {
       title: '素因数分解の3ステップ',
@@ -1179,7 +1179,7 @@ export const MATH_ASPECTS_J1_SEED: readonly SampleProblemSeed[] = [
     },
     textbook: [
       '素因数分解と平方数',
-      '自然数 $N$ が平方数であるための必要十分条件は、素因数分解したときの各素因数の指数がすべて偶数であること。',
+      '自然数 $N$ が平方数になるのは、素因数分解したときの各素因数の指数がすべて偶数であること。',
       'N = p_1^{2k_1} p_2^{2k_2} \\cdots',
     ],
     hint: [

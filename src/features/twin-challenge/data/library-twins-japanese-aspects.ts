@@ -78,7 +78,7 @@ export const LIBRARY_JAPANESE_ASPECTS_TWINS_BY_SAMPLE_ID: Readonly<
   },
   sample_jpn_j2_keigo_ta: {
     problemText: '二重敬語「おっしゃられる」を正しい 1 重の敬語に直しなさい。',
-    hintText: '「〜られる」を外して元の尊敬語だけにしよう！',
+    hintText: 'おっしゃら＋「れる」の「れる」を外して、終止形（おっしゃる）に戻そう！',
     answerPath: { steps: ['おっしゃる'], finalAnswerTex: '\\text{おっしゃる}' },
   },
   sample_jpn_j2_argument_structure_kb: {
@@ -179,7 +179,7 @@ export const LIBRARY_JAPANESE_ASPECTS_TWINS_BY_SAMPLE_ID: Readonly<
     answerPath: { steps: ['格助詞'], finalAnswerTex: '\\text{格助詞}' },
   },
   sample_jpn_j2_particles_aux_ta: {
-    problemText: '「明日は宿題が**ない**。」の「ない」は、形容詞と助動詞のどちらですか？',
+    problemText: '「明日は宿題が【ない】。」の「ない」は、形容詞と助動詞のどちらですか？',
     hintText: '「ぬ」に言い換えられるか（「×宿題がぬ」）試してみよう！',
     answerPath: { steps: ['存在しない意味・置換不可＝形容詞'], finalAnswerTex: '\\text{形容詞}' },
   },

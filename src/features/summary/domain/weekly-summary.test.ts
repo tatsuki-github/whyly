@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { buildHomeEncouragementTips, getWeeklyWindow } from './weekly-summary';
+import {
+  buildHomeEncouragementTips,
+  getSummaryPeriodLabel,
+  getWeeklyWindow,
+} from './weekly-summary';
+
+describe('getSummaryPeriodLabel', () => {
+  it('maps summary windows to matching Japanese labels', () => {
+    expect(getSummaryPeriodLabel(7)).toBe('今週');
+    expect(getSummaryPeriodLabel(30)).toBe('直近30日');
+    expect(getSummaryPeriodLabel(90)).toBe('直近90日');
+  });
+});
 
 describe('getWeeklyWindow', () => {
   it('computes a 7-day UTC window ending at the given timestamp', () => {
@@ -56,7 +68,7 @@ describe('buildHomeEncouragementTips', () => {
         {
           unitId: 'elem_fraction_calc',
           unitTitle: '分数の通分・約分・四則',
-          gradeLevel: 5,
+          gradeLevel: 6,
           domainCategory: '数と式',
           count: 1,
           resolvedCount: 0,
@@ -64,6 +76,20 @@ describe('buildHomeEncouragementTips', () => {
       ],
     });
     expect(tips[0]?.message).toContain('1 回');
-    expect(tips[1]?.message).toContain('小5「分数の通分・約分・四則」');
+    expect(tips[1]?.message).toContain('小6「分数の通分・約分・四則」');
+  });
+
+  it('uses the selected period label when windowDays is 30 or 90', () => {
+    const tips30 = buildHomeEncouragementTips(
+      {
+        weeklySessionCount: 0,
+        explainedCount: 0,
+        masteredCount: 0,
+        twinSolvedCount: 0,
+        topStumbleUnits: [],
+      },
+      30,
+    );
+    expect(tips30[0]?.message).toContain('直近30日');
   });
 });

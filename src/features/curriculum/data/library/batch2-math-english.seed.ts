@@ -116,7 +116,7 @@ export const BATCH2_MATH_ENGLISH_SEED: readonly SampleProblemSeed[] = [
             caption: '「1組が平行かつ等しい」から平行四辺形へ',
             steps: [
               { title: '1. 対角線を引く', detail: '2つの三角形に分け、平行から錯角が等しいと確認' },
-              { title: '2. 合同を示す', detail: '2辺（等しい辺・共通辺）とその間の角で合同' },
+              { title: '2. 合同を示す', detail: '2組の辺とその間の角がそれぞれ等しいので合同' },
               { title: '3. もう1組も平行', detail: '対応する錯角が等しいので 2組目が平行に確定' },
             ],
           },
@@ -136,8 +136,8 @@ export const BATCH2_MATH_ENGLISH_SEED: readonly SampleProblemSeed[] = [
       miniTeacherPromptHint: '例：「対角線で分けると2つの三角形が合同になって…」と書いてみよう',
       answerPath: {
         steps: [
-          '対角線 $AC$ を引き、$AD=BC$、$AC$ 共通、$\\angle DAC = \\angle BCA$（錯角）より $\\triangle ABC \\equiv \\triangle CDA$',
-          'よって $\\angle BAC = \\angle DCA$（錯角）となり $AB \\parallel DC$ も成立し平行四辺形',
+          '対角線 $AC$ を引き、$AD=BC$、$AC$ 共通、$AD \\parallel BC$ の錯角で $\\angle DAC = \\angle BCA$ より 2組の辺とその間の角がそれぞれ等しく $\\triangle ABC \\equiv \\triangle CDA$',
+          '合同な図形の対応する角は等しいので $\\angle BAC = \\angle DCA$。錯角が等しいので $AB \\parallel DC$ も成立し平行四辺形',
         ],
         finalAnswerTex: '\\triangle ABC \\equiv \\triangle CDA \\text{ より } AB \\parallel DC',
       },
@@ -328,6 +328,10 @@ export const BATCH2_MATH_ENGLISH_SEED: readonly SampleProblemSeed[] = [
               { label: '主語（〜は）', values: ['動詞の前', 'I / he / she'] },
               { label: '所有格（〜の）', values: ['名詞の前', 'my / his / her'] },
               { label: '目的格（〜を/に）', values: ['動詞・前置詞の後ろ', 'me / him / her'] },
+              {
+                label: '所有代名詞（〜のもの）',
+                values: ['単独で名詞の代わり', 'mine / his / hers'],
+              },
             ],
           },
         },
@@ -379,7 +383,7 @@ export const BATCH2_MATH_ENGLISH_SEED: readonly SampleProblemSeed[] = [
       whyExplanations: {
         analogy: {
           title: '「質問マーク」を頭に付けてから普通の質問をする',
-          body: '「どこ？（Where）」とテーマを先に叫んでから、後ろにちゃんとした疑問文のセット（Do you live?）をくっつけるイメージで組み立てよう。',
+          body: '「どこ？（Where）」とテーマを先に叫んでから、後ろにちゃんとした疑問文のセット（Do you 〜?）をくっつけるイメージで組み立てよう。',
         },
         visual: {
           title: '疑問詞の疑問文を作る2ステップ',
@@ -403,7 +407,8 @@ export const BATCH2_MATH_ENGLISH_SEED: readonly SampleProblemSeed[] = [
         firstAction: 'まず「どこ」を抜いて「あなたは住んでいますか？」だけの英文を作ってみよう。',
         checkQuestion: '作った疑問文の一番前に「どこ」を表す単語を足すと完成しそうかな？',
       },
-      miniTeacherPromptHint: '例：「疑問詞の後ろには必ず普通の疑問文を…」で書いてみよう',
+      miniTeacherPromptHint:
+        '例：「主語をたずねる文以外では、疑問詞の後ろに普通の疑問文を…」で書いてみよう',
       answerPath: {
         steps: ['疑問詞 Where ＋ 一般動詞の疑問文 do you live?', 'Where do you live?'],
         finalAnswerTex: '\\text{Where do you live?}',
@@ -417,7 +422,7 @@ export const BATCH2_MATH_ENGLISH_SEED: readonly SampleProblemSeed[] = [
     title: 'must not と don’t have to が真逆になる理由',
     badge: '中2・比較表図解',
     problemText:
-      '「ここでは走ってはいけません」と「今日は急がなくてもいいよ」の否定表現の使い分けを説明しなさい。',
+      '「ここでは走ってはいけません」と「今日は急がなくてもいいよ」の否定表現（must と have to を使って）の使い分けを説明しなさい。',
     defaultStuckType: 'unconvinced_by_answer',
     sampleAttemptText: 'must = have to なら、否定も同じ意味かと思っていた。',
     explanation: {
@@ -428,12 +433,12 @@ export const BATCH2_MATH_ENGLISH_SEED: readonly SampleProblemSeed[] = [
         empathyMessage:
           '肯定では似ているのに否定で意味がガラッと変わるから、テストで超狙われるポイントだよ！',
         gapSummary:
-          'must not は **「するな！（強い禁止）」**、don’t have to は **「義務がない（しなくてもいい）」** で、否定する場所が違うんだ。',
+          '肯定では「〜しなければならない」に近い2つの表現でも、**否定の矢印が向かう先が違う** ため、意味が「禁止」と「不要」に大きく分かれるんだ。',
       },
       keyFocusPoints: [
         {
           title: '「〜しないことが絶対」→ 禁止',
-          explanation: 'must＋not(動作) の結びつきで、禁止ルールを表すよ。',
+          explanation: 'must（絶対）＋ not 〜（〜しないこと）の結びつきで、禁止ルールを表すよ。',
         },
         {
           title: '「義務が必要ない」→ 不要',
@@ -451,11 +456,11 @@ export const BATCH2_MATH_ENGLISH_SEED: readonly SampleProblemSeed[] = [
           body: '否定の矢印がどこに向いているか確認しよう。',
           diagram: {
             kind: 'compare_table',
-            caption: 'must と have to の否定の意味の違い',
-            columns: ['意味', '日本語のニュアンス'],
+            caption: 'must と have to の否定の仕組み',
+            columns: ['否定のかかり方', '日本語のニュアンス'],
             rows: [
-              { label: 'must not', values: ['強い禁止', '〜してはいけない！'] },
-              { label: 'don’t have to', values: ['義務の不要', '〜する必要はないよ'] },
+              { label: 'must の否定', values: ['（〜しないこと）が必須', 'ルール違反・強い禁止'] },
+              { label: 'have to の否定', values: ['（〜する義務）がない', 'してもしなくても自由'] },
             ],
           },
         },
@@ -470,7 +475,8 @@ export const BATCH2_MATH_ENGLISH_SEED: readonly SampleProblemSeed[] = [
           '2つの文のうち「ルール違反になる方」と「してもしなくても自由な方」を分けよう。',
         checkQuestion: '強い禁止のニュアンスに当てはまるのはどちらの形かな？',
       },
-      miniTeacherPromptHint: '例：「must notは禁止、don’t have toは義務がないから…」で書いてみよう',
+      miniTeacherPromptHint:
+        '例：「2つの否定は、否定が『動作』にかかるか『義務』にかかるかで…」で書いてみよう',
       answerPath: {
         steps: [
           '走ってはいけない（禁止）→ must not（You must not run here.）',
@@ -497,23 +503,23 @@ export const BATCH2_MATH_ENGLISH_SEED: readonly SampleProblemSeed[] = [
       misconceptionDiagnosis: {
         empathyMessage: 'tomorrow を見て未来だと反応できたのはすごくいい着眼点だよ！',
         gapSummary:
-          '英語では **「もし〜したら（if）」「〜するとき（when）」の条件の中身は、もうそうなった前提で現在形にする** 特別ルールがあるんだ。',
+          '英語では **時や条件を表す副詞節の「もし〜したら（if）」「〜するとき（when）」の中身は、もうそうなった前提で現在形にする** 特別ルールがあるんだ。',
       },
       keyFocusPoints: [
         {
           title: '主文と条件節で役割が違う',
-          explanation: '後ろの「家におります（結果）」には未来の will をしっかり使うよ。',
+          explanation: '後ろの「家にいる（結果）」には未来の will をしっかり使うよ。',
         },
         {
-          title: 'if / when の中だけ現在形（三単現のsも注意）',
+          title: '時・条件の副詞節（if / when）の中だけ現在形',
           explanation:
-            '条件のかたまりの中では、未来でも will を置かずに現在形にするのが鉄則なんだ。',
+            '時・条件のかたまりの中では、未来でも will を置かずに現在形にするのが鉄則なんだ。',
         },
       ],
       whyExplanations: {
         analogy: {
           title: 'タイムトラベルして「雨の場面」を仮定',
-          body: '「もし明日、雨が降っているとしたら」と一度その世界へワープして現在形で場面を描き、そこから「私たちは家にいるよ（will）」と未来の結果を言うイメージだよ。',
+          body: '「もし明日、雨が降っているとしたら」と一度その世界へワープして現在形で場面を描き、そこから「私たちは家にいることにするよ／家にいるだろう（will）」と未来の結果を言うイメージだよ。',
         },
         visual: {
           title: 'if 文の中と外の時制比較',
@@ -551,8 +557,7 @@ export const BATCH2_MATH_ENGLISH_SEED: readonly SampleProblemSeed[] = [
     unitId: 'eng_j3_indirect_questions',
     title: '間接疑問文で語順が元に戻る理由は？',
     badge: '中3・比較表図解',
-    problemText:
-      '次の2文を1文にするとき、正しい語順を選びなさい。\nI don’t know + Where does he live?',
+    problemText: '次の2文を1つの文にしなさい。\nI don’t know + Where does he live?',
     defaultStuckType: 'unconvinced_by_answer',
     sampleAttemptText: '元の疑問文をそのまま後ろに貼り付けたくなる。',
     explanation: {
@@ -570,8 +575,8 @@ export const BATCH2_MATH_ENGLISH_SEED: readonly SampleProblemSeed[] = [
           explanation: '最後にピリオド（.）が付く文だから、中に疑問の語順を二重に残さないよ。',
         },
         {
-          title: 'does が消えたら三単現の s を動詞へ返す',
-          explanation: 'does he live を he lives に戻すのが最大のひっかけポイントだよ！',
+          title: '助動詞 does が消えたあとの動詞の形に注意',
+          explanation: '普通の文の語順へ戻すとき、主語に合わせた三単現の s を忘れずに戻そう！',
         },
       ],
       whyExplanations: {

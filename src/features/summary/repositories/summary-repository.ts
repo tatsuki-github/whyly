@@ -86,7 +86,7 @@ export async function getWeeklySummary(
     windowDays,
     planTier,
     ...metrics,
-    homeTips: buildHomeEncouragementTips(metrics),
+    homeTips: buildHomeEncouragementTips(metrics, windowDays),
     privacyGuarantee: WEEKLY_PRIVACY_GUARANTEE,
   };
 }

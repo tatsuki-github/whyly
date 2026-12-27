@@ -32,7 +32,7 @@ export const BATCH3_JAPANESE_SEED: readonly SampleProblemSeed[] = [
       ],
       [
         'ひらがな表記の補助用言が目印',
-        '「いる・みる・おく・しまう・ない」などがひらがななら補助の合図だよ。',
+        '「（〜て）いる・みる・おく・しまう」などの補助動詞や、形容詞連用形に続く「（高く）ない」などの補助形容詞がひらがななら補助の合図だよ（※「食べない」の「ない」は助動詞なので1文節）。',
       ],
     ],
     analogy: [
@@ -78,7 +78,7 @@ export const BATCH3_JAPANESE_SEED: readonly SampleProblemSeed[] = [
     title: '並列と修飾は「順番を入れ替えても同じ意味か」で判別',
     badge: '中1・ステップ図解',
     problemText:
-      '次の2つの文の傍線部の文節の関係を、それぞれ答えなさい。\n①【山や 川を】見る。\n②【高い 山を】見る。',
+      '次の2つの文の【　】内の文節の関係を、それぞれ答えなさい。\n①【山や 川を】見る。\n②【高い 山を】見る。',
     defaultStuckType: 'stuck_midway',
     sampleAttemptText: 'どちらも2文節が連続しているから同じ修飾だと思ってしまった。',
     empathy:
@@ -87,7 +87,7 @@ export const BATCH3_JAPANESE_SEED: readonly SampleProblemSeed[] = [
     focus: [
       [
         '入れ替えテストでチェック',
-        '「川や 山を」でも意味はほぼ同じだけど、「山の 高いを」は不自然だよね。',
+        '「川や 山を」でも意味はほぼ同じだけど、「山 高いを」は不自然だよね。',
       ],
       ['「や・と・たり・くて」は並列サイン', '対等な2つをつなぐ言葉に注目すると迷わないよ。'],
     ],
@@ -131,7 +131,7 @@ export const BATCH3_JAPANESE_SEED: readonly SampleProblemSeed[] = [
     title: '同じ「いる」でも本動詞と補助の関係は意味で見分ける',
     badge: '中1・比較表図解',
     problemText:
-      '次の2文の「いる」を含む傍線部について、補助の関係にあたるものはAとBのどちらですか。理由も答えなさい。\nA「公園に いる。」\nB「椅子に 座って いる。」',
+      '次の2文の【　】内について、補助の関係にあたるものはAとBのどちらですか。理由も答えなさい。\nA「【公園に いる】。」\nB「椅子に 【座って いる】。」',
     defaultStuckType: 'unconvinced_by_answer',
     sampleAttemptText: '両方とも文末が「いる。」だから同じ関係だと思った。',
     empathy:
@@ -939,7 +939,7 @@ export const BATCH3_JAPANESE_SEED: readonly SampleProblemSeed[] = [
     title: '「静かに」「高く」の活用形は直後の「用言」で決定',
     badge: '中2・ステップ図解',
     problemText:
-      '次の2文の傍線部の活用形を、それぞれ答えなさい。\n①【静かに】歩く。\n②背が【高ければ】届く。',
+      '次の2文の【　】内の活用形を、それぞれ答えなさい。\n①【静かに】歩く。\n②背が【高ければ】届く。',
     defaultStuckType: 'stuck_midway',
     sampleAttemptText: '「静かに」を副詞、「高ければ」を未然形と間違えてしまった。',
     empathy:
@@ -995,7 +995,7 @@ export const BATCH3_JAPANESE_SEED: readonly SampleProblemSeed[] = [
     title: '「きれいな・大きな・すぐに」の三大ひっかけを完全識別',
     badge: '中2・比較表図解',
     problemText:
-      '「きれいな花」「大きな木」「すぐに帰る」の傍線部は、形容詞・形容動詞・連体詞・副詞のうち、それぞれどれですか？',
+      '「【きれいな】花」「【大きな】木」「【すぐに】帰る」の【　】内は、形容詞・形容動詞・連体詞・副詞のうち、それぞれどれですか？',
     defaultStuckType: 'unconvinced_by_answer',
     sampleAttemptText: '「きれいな」と「大きな」が同じ「〜な」だから両方形容動詞にした。',
     empathy:
@@ -1007,8 +1007,8 @@ export const BATCH3_JAPANESE_SEED: readonly SampleProblemSeed[] = [
         '語幹に「い」が入っていても言い切りは「だ」だから形容動詞だよ。',
       ],
       [
-        '「大きな・小さな・同じ」は連体詞',
-        '名詞の前にしか置けず、「×大きだ」と活用できないから要注意だよ。',
+        '「大きな・小さな・おかしな」は連体詞',
+        '名詞の前にしか置けず、「×大きだ」と活用できないから要注意だよ（※「同じ」は「同じだ。」と言い切れるため形容動詞の特殊活用）。',
       ],
     ],
     analogy: [
@@ -1284,7 +1284,7 @@ export const BATCH3_JAPANESE_SEED: readonly SampleProblemSeed[] = [
     title: '受け身・自発と使役「せる・させる」を文脈で識別',
     badge: '中2・ステップ図解',
     problemText:
-      '次のA・Bの傍線部の助動詞の意味を、それぞれ答えなさい。\nA「ふと故郷の景色が思い【出される】。」\nB「母は弟に部屋を片付け【させた】。」',
+      '次のA・Bの【　】内の助動詞の意味を、それぞれ答えなさい。\nA「ふと故郷の景色が思い出さ【れる】。」\nB「母は弟に部屋を片付け【させ】た。」',
     defaultStuckType: 'stuck_midway',
     sampleAttemptText: 'Aを「可能（出せる）」と混ぜてしまった。',
     empathy:
@@ -1696,7 +1696,7 @@ export const BATCH3_JAPANESE_SEED: readonly SampleProblemSeed[] = [
     title: '係り結びの結びを「元の終止形」と「意味」で正確に読む',
     badge: '中2・ステップ図解',
     problemText:
-      '「春こそ来れ。」と「花ぞ咲きける。」の係助詞の働きと、結びの語（「来れ」「咲きける」）の活用形をそれぞれ答えなさい。',
+      '「春こそ来れ。」と「花ぞ咲きける。」の係助詞の働きと、結びの語（「来れ」「ける」）の活用形をそれぞれ答えなさい。',
     defaultStuckType: 'unconvinced_by_answer',
     sampleAttemptText: '「来れ」が命令形っぽく見えたり、「ける」の意味まで迷ってしまった。',
     empathy:
@@ -1873,7 +1873,7 @@ export const BATCH3_JAPANESE_SEED: readonly SampleProblemSeed[] = [
     title: '誤用されやすい慣用句「役不足・情けは人のためならず」',
     badge: '中3・比較表図解',
     problemText:
-      '次の文の傍線部のうち、慣用句の使い方が**正しい**ものはアとイのどちらですか。\nア「実力のある彼にとって、その小さな役目は【役不足】だ。」\nイ「甘やかしはよくない。まさに【情けは人のためならず】だね。」',
+      '次の文の【　】内のうち、慣用句の使い方が正しいものはアとイのどちらですか。\nア「実力のある彼にとって、その小さな役目は【役不足】だ。」\nイ「甘やかしはよくない。まさに【情けは人のためならず】だね。」',
     defaultStuckType: 'unconvinced_by_answer',
     sampleAttemptText: '「役不足」を「力が足りない」という意味だと逆に取り違えていた。',
     empathy:
@@ -2074,7 +2074,10 @@ export const BATCH3_JAPANESE_SEED: readonly SampleProblemSeed[] = [
         caption: '疑問と反語の意味の向き',
         columns: ['読みと直訳イメージ', '本来の意味'],
         rows: [
-          { label: '疑問（何為〜や）', values: ['どうして〜か', '素直に尋ねる（疑問）'] },
+          {
+            label: '疑問（何為〜＝なんすれぞ〜）',
+            values: ['どうして〜か', '素直に尋ねる（疑問）'],
+          },
           { label: '反語（豈〜んや）', values: ['どうして〜だろうか', 'いや〜ない（強い否定）'] },
           {
             label: '反語＋否定（豈不〜や）',
@@ -2240,7 +2243,7 @@ export const BATCH3_JAPANESE_SEED: readonly SampleProblemSeed[] = [
     ],
     analogy: [
       '鏡合わせのレイアウトで景色を対比させる',
-      '「青い川には白い鳥」「緑の山には燃えるような花」。上下に同じパーツを並べることで色彩がくっきり浮かび上がるよ。',
+      '「緑（碧）の川には白い鳥」「青い山には燃えようとする花」。上下に同じパーツを並べることで色彩がくっきり浮かび上がるよ。',
     ],
     visual: {
       title: '漢詩の対句を見つける2ステップ',
@@ -2249,7 +2252,10 @@ export const BATCH3_JAPANESE_SEED: readonly SampleProblemSeed[] = [
         kind: 'step_flow',
         caption: '対句の識別と律詩ルール',
         steps: [
-          { title: '1. 1字ずつ対応を比べる', detail: '江⇔山、碧⇔青、鳥⇔花（白⇔燃えるような赤）' },
+          {
+            title: '1. 1字ずつ対応を比べる',
+            detail: '江⇔山、碧⇔青、鳥⇔花（白⇔欲然［白く⇔燃えるようだ］）',
+          },
           {
             title: '2. 律詩の対句位置を押さえる',
             detail: '8句のうち第3・4句（頷聯）と第5・6句（頸聯）',
@@ -2456,7 +2462,7 @@ export const BATCH3_JAPANESE_SEED: readonly SampleProblemSeed[] = [
     title: 'グラフ付き説明文は「軸・単位・母数」を先にチェック',
     badge: '中3・ステップ図解',
     problemText:
-      '資料やグラフを根拠として読み取るとき、棒の高さや折れ線の傾きより**先に**確認しておくべき最も大切な組み合わせはどれですか。\nア「グラフの色づかいとフォントの大きさ」\nイ「タイトル・縦軸と横軸の項目・単位（％や人数など）」\nウ「いちばん右にある棒の見た目だけの印象」',
+      '資料やグラフを根拠として読み取るとき、棒の高さや折れ線の傾きより先に確認しておくべき最も大切な組み合わせはどれですか。\nア「グラフの色づかいとフォントの大きさ」\nイ「タイトル・縦軸と横軸の項目・単位（％や人数など）」\nウ「いちばん右にある棒の見た目だけの印象」',
     defaultStuckType: 'dont_understand_problem',
     sampleAttemptText: '折れ線が上がっているのだけ見て、単位や軸を読み飛ばしてしまった。',
     empathy: 'グラフのひっかけの8割は **「見た目ではなく、軸の項目と単位」** に隠れているんだよ！',
@@ -2510,7 +2516,7 @@ export const BATCH3_JAPANESE_SEED: readonly SampleProblemSeed[] = [
     title: '資料から言える「事実」と筆者の「意見・推測」を切り分け',
     badge: '中3・比較表図解',
     problemText:
-      'ある調査で「紙の本を月に1冊以上読む中学生の割合が、2015年は60％、2025年は45％だった」と分かりました。この資料**だけ**から確実に言える事実はどれですか。\nア「中学生が本嫌いになったからだ。」\nイ「紙の本を月に1冊以上読む中学生の割合は15ポイント減った。」\nウ「電子書籍を含めた読書量も大きく減った。」',
+      'ある調査で「紙の本を月に1冊以上読む中学生の割合が、2015年は60％、2025年は45％だった」と分かりました。この資料だけから確実に言える事実はどれですか。\nア「中学生が本嫌いになったからだ。」\nイ「紙の本を月に1冊以上読む中学生の割合は15ポイント減った。」\nウ「電子書籍を含めた読書量も大きく減った。」',
     defaultStuckType: 'stuck_midway',
     sampleAttemptText: '「減った理由」や「電子書籍」まで資料に書いてある気がしてしまった。',
     empathy: 'ここ、国語の入試でめちゃくちゃよく出る **「事実 vs 解釈」** の鉄板問題だよ！',
@@ -2751,7 +2757,7 @@ export const BATCH3_JAPANESE_SEED: readonly SampleProblemSeed[] = [
     title: '依頼の手紙の「身内への尊敬語」と「前略」の誤用を修正',
     badge: '中3・比較表図解',
     problemText:
-      '次の依頼文には敬語や手紙形式の誤りが2か所あります。誤りの組み合わせを正しく指摘しなさい。\n「前略　春暖の候、先生におかれましてはますますご活躍のことと存じます。さて、父が先生にお会いになられることを楽しみにしております。　敬具」',
+      '次の依頼文には敬語や手紙形式の誤りが2か所あります。誤りの2か所と、正しい直し方を答えなさい。\n「前略　春暖の候、先生におかれましてはますますご活躍のことと存じます。さて、父が先生にお会いになられることを楽しみにしております。　敬具」',
     defaultStuckType: 'unconvinced_by_answer',
     sampleAttemptText:
       '丁寧そうに見えるから「春暖の候」や「お会いになられる」をそのままにしてしまった。',

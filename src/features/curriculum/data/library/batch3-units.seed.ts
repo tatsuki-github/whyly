@@ -14,7 +14,7 @@ export const BATCH3_UNITS_SEED: readonly UnitSeed[] = [
     domainCategory: '文法',
     title: '助動詞 can（できる・依頼）',
     summary30s:
-      'can は「〜できる／〜してもよい」を表す助動詞。後ろは必ず動詞の原形で、三単現の s もつかないよ。',
+      'can は「〜できる／〜してもよい／（疑問文で）〜してくれますか（依頼）」を表す助動詞。後ろは必ず動詞の原形で、三単現の s もつかないよ。',
     keyFormulaTex: null,
   },
   {
@@ -84,7 +84,7 @@ export const BATCH3_UNITS_SEED: readonly UnitSeed[] = [
     domainCategory: '文法',
     title: 'look / sound / become + 形容詞',
     summary30s:
-      '「〜に見える・聞こえる・なる」は be動詞の仲間のような動詞。後ろに名詞を置くときは look like 名詞 にするよ。',
+      '「〜に見える・聞こえる・なる」は be動詞の仲間のような動詞。look の後ろに名詞を置くときは look like 名詞 にするよ（become は like 不要で become + 名詞）。',
     keyFormulaTex: null,
   },
   {
@@ -94,7 +94,7 @@ export const BATCH3_UNITS_SEED: readonly UnitSeed[] = [
     domainCategory: '読解・表現',
     title: '比較の応用（which is better / one of the 最上級）',
     summary30s:
-      '2つのうちどちらかは Which 〜, A or B?、3つ以上の中で一番好きなものの1つは one of the 最上級 + 複数名詞だよ。',
+      '2つのうちどちらかは Which 〜, A or B?、3つ以上の中でもっとも〜なものの1つは one of the 最上級 + 複数名詞だよ。',
     keyFormulaTex: null,
   },
   {
@@ -124,7 +124,7 @@ export const BATCH3_UNITS_SEED: readonly UnitSeed[] = [
     domainCategory: '文法',
     title: 'want / tell / ask + 人 + to 不定詞',
     summary30s:
-      '「人に〜してほしい／するよう頼む・言う」。人の後ろに来る目的語は必ず me / him / them など目的格を使うよ。',
+      '「人に〜してほしい／するよう頼む・言う」。動詞の後ろに来る「人」（目的語）は必ず me / him / them など目的格を使い、その後に to ＋ 動詞の原形を続けるよ。',
     keyFormulaTex: null,
   },
   {
@@ -154,7 +154,7 @@ export const BATCH3_UNITS_SEED: readonly UnitSeed[] = [
     domainCategory: '文法',
     title: '原形不定詞（make / let / help + 人 + 原形）',
     summary30s:
-      'make（させる）・let（自由にさせる）・help（手伝う）の後ろは to をつけない動詞の原形！使役・知覚の基本形だよ。',
+      'make（強制的にさせる）・let（させてくれる）・help（手伝う）の後ろは to をつけない動詞の原形！使役動詞などの基本形だよ（help は to をつけることもできる）。',
     keyFormulaTex: null,
   },
   {
@@ -439,7 +439,7 @@ export const BATCH3_UNITS_SEED: readonly UnitSeed[] = [
     domainCategory: '歴史',
     title: '第一次世界大戦・世界恐慌とファシズム',
     summary30s:
-      '総力戦と国際連盟の誕生のあと、1929年世界恐慌への対応でブロック経済（米英仏）とファシズム（独伊）に分かれたよ。',
+      '総力戦と国際連盟の誕生のあと、1929年世界恐慌への対応でニューディール政策（米）・ブロック経済（英仏）とファシズム（独伊）に分かれたよ。',
     keyFormulaTex: null,
   },
   {

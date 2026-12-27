@@ -119,7 +119,7 @@ export const MATH_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
             caption: '比例と反比例の性質くらべ',
             columns: ['比例 y = ax', '反比例 y = a/x'],
             rows: [
-              { label: '一定になるもの', values: ['y ÷ x = a', 'x × y = a'] },
+              { label: '一定になるもの', values: ['y ÷ x = a (x ≠ 0)', 'x × y = a'] },
               {
                 label: 'x = 0 のとき',
                 values: ['y = 0（原点を通る）', '0 で割れない（通らない）'],
@@ -130,7 +130,7 @@ export const MATH_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
         },
         textbook: {
           title: '反比例の性質と双曲線',
-          body: '定数 $a \\neq 0$ に対し $y = \\frac{a}{x}$（つまり $xy = a$）を反比例といい、$x = 0$ は定義域に含まれないためグラフは軸に近づきつつも交わらない。',
+          body: '定数 $a \\neq 0$ に対し $y = \\frac{a}{x}$（つまり $xy = a$）を反比例といい、$x = 0$ のときは $y$ の値が決まらないためグラフは軸に近づきつつも交わらない。',
           formulaTex: 'y = \\frac{a}{x} \\iff xy = a \\quad (a \\neq 0)',
         },
       },
@@ -141,8 +141,8 @@ export const MATH_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
       miniTeacherPromptHint: '例：「横と縦をかけて12にしたいのに、横が0だと…」と説明してみよう',
       answerPath: {
         steps: [
-          '$y = \\frac{12}{x}$ は $xy = 12$ と同値であり、$x = 0$ のとき $0 \\times y = 12$ を満たす数がない（0で割れない）',
-          'よって $x = 0$（および $y = 0$）を通らず、第1・第3象限に分かれた2本の双曲線になる',
+          '$y = \\frac{12}{x}$ は $xy = 12$ と同じ関係であり、$x = 0$ のとき $0 \\times y = 12$ を満たす数がない（0で割れない）',
+          'よって $x$ 軸・$y$ 軸と交わらず、座標平面の右上と左下にわかれた2本の双曲線になる',
         ],
         finalAnswerTex: '\\text{0で割れず } xy=12 \\text{ が成り立たないため}',
       },
@@ -233,7 +233,7 @@ export const MATH_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
       misconceptionDiagnosis: {
         empathyMessage: '2つの代表値を比べて「おや？」と気づけたのが鋭いね！',
         gapSummary:
-          '極端に高い・低い値（外れ値）が1人まじったときに、引っ張られる代表値と引っ張られない代表値の違いを見てみよう。',
+          '極端に高い・低い値が1人まじったときに、引っ張られる代表値と引っ張られない代表値の違いを見てみよう。',
       },
       keyFocusPoints: [
         {
@@ -258,10 +258,13 @@ export const MATH_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
           diagram: {
             kind: 'compare_table',
             caption: '平均値・中央値・最頻値の特徴',
-            columns: ['平均値', '中央値'],
+            columns: ['平均値', '中央値', '最頻値'],
             rows: [
-              { label: '求め方', values: ['合計 ÷ 個数', '小さい順に並べて真ん中'] },
-              { label: '外れ値の影響', values: ['受けやすい', '受けにくい'] },
+              {
+                label: '求め方',
+                values: ['合計 ÷ 個数', '小さい順に並べて真ん中', '最も度数が多い値'],
+              },
+              { label: '極端な値の影響', values: ['受けやすい', '受けにくい', '受けにくい'] },
             ],
           },
         },
@@ -304,7 +307,7 @@ export const MATH_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
       outOfScopeMessage: null,
       identifiedUnitId: 'j2_polynomial_ops',
       misconceptionDiagnosis: {
-        empathyMessage: '前のかっこの $x$ のほうはバッチリ符号を変えられているね！',
+        empathyMessage: '後ろのかっこの $x$ のほうはバッチリ符号を変えられているね！',
         gapSummary:
           '後ろのかっこの前の「−」は、かっこの中の **最初の項だけでなく全員** にかかる合図なんだ。',
       },
@@ -539,7 +542,7 @@ export const MATH_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
             caption: '底角が等しいことの証明ステップ',
             steps: [
               { title: '1. 補助線を引く', detail: '∠A の二等分線を引いて交点を D とおく' },
-              { title: '2. 3つの条件を確認', detail: '2辺とその間の角がそれぞれ等しいか見る' },
+              { title: '2. 3つの条件を確認', detail: '2組の辺とその間の角がそれぞれ等しいか見る' },
               { title: '3. 合同から角へ', detail: '対応する角が等しいと結論づける' },
             ],
           },
@@ -559,7 +562,7 @@ export const MATH_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
       answerPath: {
         steps: [
           '$\\angle A$ の二等分線と $BC$ の交点を $D$ とする',
-          '$AB = AC$（仮定）、$AD$ 共通、$\\angle BAD = \\angle CAD$（作図）より、2辺とその間の角がそれぞれ等しく $\\triangle ABD \\equiv \\triangle ACD$',
+          '$AB = AC$（仮定）、$AD$ 共通、$\\angle BAD = \\angle CAD$（$AD$ は $\\angle A$ の二等分線だから）より、2組の辺とその間の角がそれぞれ等しく $\\triangle ABD \\equiv \\triangle ACD$',
           '合同な図形の対応する角は等しいので $\\angle B = \\angle C$',
         ],
         finalAnswerTex:
@@ -637,7 +640,7 @@ export const MATH_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
     id: 'sample_j3_similarity',
     subjectId: 'math',
     unitId: 'j3_similarity',
-    title: '相似比が 1:2 なのに面積比が 1:4 な理由',
+    title: '相似比が 1:2 のとき面積比が長さと同じ比にならない理由',
     badge: '中3・比較表図解',
     problemText: '相似比が $1 : 2$ の2つの三角形があります。面積比はどうなりますか？',
     defaultStuckType: 'unconvinced_by_answer',
@@ -741,12 +744,12 @@ export const MATH_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
             caption: '標本調査で全体を推定する手順',
             steps: [
               { title: '1. 標本の割合を見る', detail: '40匹の中に印つきが4匹いる割合' },
-              { title: '2. 全体の比例式', detail: 'x : 50 ＝ 40 : 4 の同じ順で並べる' },
+              { title: '2. 全体の比例式', detail: '（全体の数）:（印つきの数）の同じ順で並べる' },
             ],
           },
         },
         textbook: {
-          title: '標本調査（標識再捕獲法）',
+          title: '標本調査（池の魚などの総数推定）',
           body: '母集団から無作為に抽出した標本における割合は、母集団全体の割合にほぼ等しいとみなして比例式で推定する。',
           formulaTex: 'N : M = n : m',
         },

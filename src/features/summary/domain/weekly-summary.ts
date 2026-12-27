@@ -116,16 +116,23 @@ function buildCategoryTip(unit: WeeklyStumbleUnit): HomeEncouragementTip {
   };
 }
 
+export function getSummaryPeriodLabel(windowDays: SummaryWindowDays = 7): string {
+  if (windowDays === 30) return '直近30日';
+  if (windowDays === 90) return '直近90日';
+  return '今週';
+}
+
 export function buildHomeEncouragementTips(
   metrics: WeeklySummaryMetrics,
+  windowDays: SummaryWindowDays = 7,
 ): readonly HomeEncouragementTip[] {
+  const periodLabel = getSummaryPeriodLabel(windowDays);
   if (metrics.weeklySessionCount === 0) {
     return [
       {
         id: 'empty-start',
         label: 'はじめるきっかけ',
-        message:
-          '今週はまだ学習記録がありません。「1分だけ図解カードを見てみる？」と、テスト前ではなく気楽なタイミングで声をかけてみてください。',
+        message: `${periodLabel}はまだ学習記録がありません。「1分だけ図解カードを見てみる？」と、テスト前ではなく気楽なタイミングで声をかけてみてください。`,
       },
       {
         id: 'empty-stance',
@@ -141,20 +148,20 @@ export function buildHomeEncouragementTips(
   if (metrics.twinSolvedCount > 0) {
     tips.push({
       id: 'twin-win',
-      label: '今週の大きな前進',
+      label: `${periodLabel}の大きな前進`,
       message: `類題を自分の力で ${metrics.twinSolvedCount} 問クリアできました！「解説を見たあとにもう1問チャレンジできたね」と、ぜひそのまま伝えてみてください。`,
     });
   } else if (metrics.explainedCount > 0) {
     tips.push({
       id: 'explain-win',
       label: 'アウトプットを応援',
-      message: `今週は ${metrics.explainedCount} 問で「自分の言葉で説明する」ことに挑戦しました。「今日の問題、10秒だけ先生になって教えて？」と聞くと理解がさらに深まります。`,
+      message: `${periodLabel}は ${metrics.explainedCount} 問で「自分の言葉で説明する」ことに挑戦しました。「今日の問題、10秒だけ先生になって教えて？」と聞くと理解がさらに深まります。`,
     });
   } else {
     tips.push({
       id: 'started-win',
       label: 'まずは取り組めたこと',
-      message: `今週は ${metrics.weeklySessionCount} 回「なぜ？」に向き合えました。「わからない問題をそのままにしなかったね」と、最初の一歩を認めてあげてください。`,
+      message: `${periodLabel}は ${metrics.weeklySessionCount} 回「なぜ？」に向き合えました。「わからない問題をそのままにしなかったね」と、最初の一歩を認めてあげてください。`,
     });
   }
 

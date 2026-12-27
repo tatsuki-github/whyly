@@ -69,7 +69,7 @@ export default function TermsPage() {
               <Link href="/pricing" className="font-semibold text-brand-700 underline">
                 /pricing
               </Link>
-              ）の「プランを管理・解約する」からいつでも行えます。次回更新日の前日までに手続きすると翌月以降の課金が停止され、支払い済み期間の終了まで利用できます。
+              ）の「プランを管理・解約する」からいつでも行えます。次回更新日時の前（目安：日本時間の前日）までに手続きすると翌月以降の課金が停止され、支払い済み期間の終了まで利用できます。
             </li>
             <li>
               デジタルサービスの性質上、決済完了後の返金および日割り返金は原則お受けできません（当方のシステム障害などによる場合を除きます）。通信販売のため特定商取引法上のクーリングオフは適用されません。
@@ -106,25 +106,39 @@ export default function TermsPage() {
 
         <section className="space-y-2">
           <h2 className="font-editorial text-base font-bold text-ink">
-            6. サービスの変更・停止・終了
+            6. 送信コンテンツの取り扱い
+          </h2>
+          <p>
+            利用者が入力した問題文・説明文および送信したノート画像は、段階的解説カード・類題・フィードバックの生成および学習記録の表示のためにのみ処理し、運営者が広告配信や第三者への販売・無断公開に利用することはありません。外部
+            AI API での取り扱い（米国等での処理・学習利用の有無）は各提供事業者の API
+            利用規約・契約プランに従います。なお、市販教材等の著作権で保護された内容の第三者への再配布は行わないでください。
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-editorial text-base font-bold text-ink">
+            7. サービスの変更・停止・終了および規約の変更
           </h2>
           <p>
             運営者は、システム保守・外部 API
-            障害・やむを得ない事由により、本サービスの内容を変更または一時停止することがあります。有料プランに重大な影響がある変更またはサービス終了を行う場合は、合理的な期間を設けて本サービス上で告知します。
+            障害・やむを得ない事由により、本サービスの内容を変更または一時停止することがあります。有料プランに重大な影響がある変更またはサービス終了を行う場合は、合理的な期間を設けて本サービス上で告知します。また、民法第
+            548 条の 4
+            の定めに従い、法令改正や機能追加等に応じて本規約を変更することがあります。重要な変更を行う場合は、効力発生時期と変更内容を本サービス上で事前に周知します。
           </p>
         </section>
 
         <section className="space-y-2">
-          <h2 className="font-editorial text-base font-bold text-ink">7. 免責事項・準拠法</h2>
+          <h2 className="font-editorial text-base font-bold text-ink">8. 免責事項・準拠法</h2>
           <p>
-            本サービスの利用により生じた損害について、運営者の故意または重過失による場合を除き、過去
-            1
-            か月間に受領した利用料金を上限として責任を負います。本規約は日本法を準拠法とし、紛争が生じた場合は運営者の所在地を管轄する裁判所を第一審の専属的合意管轄裁判所とします。
+            本サービスの利用により生じた損害について、運営者の故意または重過失による場合を除き、有料プラン利用者は過去
+            1 か月間に受領した利用料金、無料プラン利用者は 1 か月分の {WHYLY_PLUS_PLAN.name}
+            料金（税込 {formatJpy(WHYLY_PLUS_PLAN.priceJpy)}
+            ）を上限として責任を負います。本規約は日本法を準拠法とし、紛争が生じた場合は日本の法令（民事訴訟法等）に基づき管轄権を有する裁判所を第一審の管轄裁判所とします。
           </p>
         </section>
 
         <section className="space-y-2">
-          <h2 className="font-editorial text-base font-bold text-ink">8. お問い合わせ</h2>
+          <h2 className="font-editorial text-base font-bold text-ink">9. お問い合わせ</h2>
           <p>
             本規約に関するご質問は、
             <Link href="/contact" className="font-semibold text-brand-700 underline">

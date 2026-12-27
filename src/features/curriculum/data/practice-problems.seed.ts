@@ -32,25 +32,25 @@ export const EXTRA_PRACTICE_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
             '隠れている $-1$ をかっこ内のすべての項に配る（分配法則）と、全部の符号が反転するよ。',
         },
         {
-          title: '同類項どうしだけまとめる',
+          title: '文字の部分が同じ項どうしだけまとめる',
           explanation: '$x$ がついた項と、ただの数字の項はグループが別なので混ぜずに整理しよう。',
         },
       ],
       whyExplanations: {
         analogy: {
           title: '「キャンセル箱」に入っているセット',
-          body: '「りんご2個（$2x$）から割引券5円（$-5$）を引いたセット」をまるごと**取り消す（−）**と考えてみて。りんご2個は減るけれど、**割引の取り消しはプラスに戻る**よね。だからかっこの中は全員サインが逆になるんだ。',
+          body: '「りんご2個分の値段（$2x$円）から5円引き（$-5$円）したセット」をまるごと**取り消す（−）**と考えてみて。りんご2個分の値段は引かれるけれど、**割引の取り消しはプラスに戻る**よね。だからかっこの中は全員サインが逆になるんだ。',
         },
         visual: {
           title: '−1 を配ってから整理する流れ',
           body: 'いきなり暗算せず、隠れた $-1$ を書いて矢印2本で配るのがミスゼロのコツだよ。',
           diagram: {
             kind: 'step_flow',
-            caption: 'かっこの前のマイナスを外す2ステップ',
+            caption: 'かっこの前のマイナスを外す3ステップ',
             steps: [
               { title: '1. −1 を全部に配る', detail: '2x と −5 の両方に −1 をかける' },
               { title: '2. 符号を確認', detail: 'プラスとマイナスが入れ替わる' },
-              { title: '3. 同類項を整理', detail: 'x の項どうしをまとめる' },
+              { title: '3. 同じ文字の項を整理', detail: 'x の項どうしをまとめる' },
             ],
           },
         },
@@ -66,7 +66,10 @@ export const EXTRA_PRACTICE_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
       },
       miniTeacherPromptHint: '例：「かっこの前のマイナスは全員の符号を…」で書いてみよう',
       answerPath: {
-        steps: ['−1 を分配してかっこを外す：$3x - 2x + 5$', '同類項 $3x - 2x$ をまとめる：$x + 5$'],
+        steps: [
+          '−1 を分配してかっこを外す：$3x - 2x + 5$',
+          '文字の部分が同じ項 $3x - 2x$ をまとめる：$x + 5$',
+        ],
         finalAnswerTex: 'x + 5',
       },
     },
@@ -97,8 +100,7 @@ export const EXTRA_PRACTICE_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
         },
         {
           title: '同じ金額を2通りで表して「＝」で結ぶ',
-          explanation:
-            '「定価の8割（$0.8x$）」と「実際に払った $1600$ 円」が左右つり合う天秤だよ。',
+          explanation: '「定価 × 実際に払う割合」と「実際に払った金額」が左右つり合う天秤だよ。',
         },
       ],
       whyExplanations: {
@@ -108,13 +110,13 @@ export const EXTRA_PRACTICE_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
         },
         visual: {
           title: '天秤の左右を「支払額」でそろえる',
-          body: '左は「$x$ 円を使った式」、右は「問題文にある支払額」でつり合わせよう。',
+          body: '左は「定価 $x$ 円と残りの割合を使った式」、右は「問題文にある支払額」でつり合わせよう。',
           diagram: {
             kind: 'balance_scale',
-            caption: '定価の80% と 1,600円 が同じ重さ',
-            leftSideTex: '0.8x',
-            rightSideTex: '1600',
-            operationNote: '両辺を 0.8 で割る（または 10倍して整数に）',
+            caption: '定価×残りの割合 と 支払額 が同じ重さ',
+            leftSideTex: '\\text{定価} \\times \\text{残りの割合}',
+            rightSideTex: '\\text{支払額}',
+            operationNote: '両辺を 10倍して整数に → 係数で割る',
           },
         },
         textbook: {
@@ -124,8 +126,9 @@ export const EXTRA_PRACTICE_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
         },
       },
       nextStepHint: {
-        firstAction: '小数を見やすくするために、方程式 $0.8x = 1600$ の両辺を $10$ 倍してみよう。',
-        checkQuestion: '$8x = 16000$ になったら、両辺をいくつで割れば定価がわかるかな？',
+        firstAction: '定価を $x$ 円として、「残りの割合 × $x$ ＝ 支払額」の方程式を立ててみよう。',
+        checkQuestion:
+          '小数が出たら両辺を $10$ 倍して整数に直そう。係数で割ると定価はいくらになるかな？',
       },
       miniTeacherPromptHint: '例：「20%引きは80%を払うことだから…」と説明してみよう',
       answerPath: {
@@ -170,26 +173,26 @@ export const EXTRA_PRACTICE_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
       whyExplanations: {
         analogy: {
           title: '1歩ごとに下るすべり台',
-          body: '原点（0階）からスタートして、**右に1歩あるくたびに地下へ2階ずつおりていく**すべり台を想像しよう。右に進むほど高さが低くなるので、全体としては「右下がり」の線になるんだ。',
+          body: '原点（0階）からスタートして、**右に1歩あるくたびに地下へ決まった段数ずつおりていく**すべり台を想像しよう。右に進むほど高さが低くなるので、全体としては「右下がり」の線になるんだ。',
         },
         visual: {
-          title: '原点と「右1・下2」をプロット',
-          body: '点 $(0, 0)$ から右に $1$、下に $2$ 進んだ点を通る直線を見てみよう。',
+          title: '原点と「右1・下3」をプロット（別の例）',
+          body: '例として $y = -3x$ で、点 $(0, 0)$ から右に $1$、下に $3$ 進んだ点を通る直線を見てみよう。',
           diagram: {
             kind: 'coordinate_plane',
-            caption: '比例定数が負なので右下がりの直線になる',
-            slope: -2,
+            caption: '例：y = −3x のように比例定数が負の直線',
+            slope: -3,
             intercept: 0,
             highlightPoints: [
               { x: 0, y: 0, label: '原点(0, 0)' },
-              { x: 1, y: -2, label: '右1・下2' },
+              { x: 1, y: -3, label: '右1・下3' },
             ],
           },
         },
         textbook: {
           title: '比例 $y = ax$ のグラフの向き',
           body: '比例のグラフは原点 $(0, 0)$ を通る直線。比例定数 $a > 0$ のとき右上がり、$a < 0$ のとき右下がりの直線になる。',
-          formulaTex: 'y = ax \\quad (a < 0 \\implies \\text{右下がり})',
+          formulaTex: 'a > 0 \\implies \\text{右上がり},\\; a < 0 \\implies \\text{右下がり}',
         },
       },
       nextStepHint: {
@@ -211,7 +214,7 @@ export const EXTRA_PRACTICE_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
     id: 'sample_j1_plane_geometry',
     subjectId: 'math',
     unitId: 'j1_plane_geometry',
-    title: 'おうぎ形の弧と面積、なぜ360で割る？',
+    title: 'おうぎ形の弧の長さ、なぜ360で割る？',
     badge: '中1・ステップ図解',
     problemText: '半径 6cm、中心角 60° のおうぎ形の弧の長さを求めなさい。',
     defaultStuckType: 'unconvinced_by_answer',
@@ -230,7 +233,7 @@ export const EXTRA_PRACTICE_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
         {
           title: 'おうぎ形は「ホールケーキを切った一部」',
           explanation:
-            '円一周はいつでも $360^\\circ$。そのうち中心角ぶんの「割合」だけ切り取った形だよ。',
+            '円の中心角一周はいつでも $360^\\circ$。そのうち中心角ぶんの「割合」だけ切り取った形だよ。',
         },
         {
           title: '弧の長さのベースは「円周」',
@@ -446,8 +449,8 @@ export const EXTRA_PRACTICE_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
       ],
       whyExplanations: {
         analogy: {
-          title: 'おつりが同じ「180円チケット」',
-          body: '合計180円から $\\angle C$ 円ぶんを引いたおつりは、**三角形の残り2人（$\\angle A$ と $\\angle B$）を合わせた金額**と同じだよね。これが「外角＝となり合わない2つの内角の和」の正体だよ。',
+          title: '残りが同じ「180°の枠」',
+          body: '合計180°から $\\angle C$ を引いた残りは、**三角形の残り2つ（$\\angle A$ と $\\angle B$）を合わせた大きさ**と同じだよね。これが「外角＝となり合わない2つの内角の和」の正体だよ。',
         },
         visual: {
           title: '2つの「180°」をつなげて見る',
@@ -532,7 +535,7 @@ export const EXTRA_PRACTICE_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
           },
         },
         textbook: {
-          title: '三角形の合同条件（2辺夾角）',
+          title: '三角形の合同条件（2組の辺とその間の角）',
           body: '合同条件は「形と大きさがただ1通りに決定する条件」。2辺とその**間の角**が決まるときのみ、向かい合う第3の辺の位置が1通りに決まる。',
           formulaTex:
             'AB=DE,\\; AC=DF,\\; \\angle A = \\angle D \\implies \\triangle ABC \\equiv \\triangle DEF',
@@ -547,7 +550,7 @@ export const EXTRA_PRACTICE_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
       answerPath: {
         steps: [
           '間の角でない角を固定すると、もう1辺を円弧のように回転させたとき直線と2点で交わることがある',
-          'そのため鋭角三角形と鈍角三角形の2通りの異なる形が作れてしまう（1通りに決まらない）',
+          'そのため内側に折れた形と外側に開いた形の2通りの異なる三角形が作れてしまう（1通りに決まらない）',
         ],
         finalAnswerTex: '\\text{反例あり（2通り作図可能）}',
       },
@@ -645,7 +648,7 @@ export const EXTRA_PRACTICE_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
         {
           title: 'およその大きさを数直線に置いてみよう',
           explanation:
-            '$\\sqrt{2} \\approx 1.41$、$\\sqrt{3} \\approx 1.73$、$\\sqrt{5} \\approx 2.24$ だよ。',
+            '$\\sqrt{2} \\approx 1.414$、$\\sqrt{3} \\approx 1.732$、$\\sqrt{5} \\approx 2.236$ だよ。',
         },
         {
           title: '足し算を2乗すると「真ん中の項」が生まれる',
@@ -662,15 +665,15 @@ export const EXTRA_PRACTICE_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
           body: 'だいたいの位置を並べてみると、明らかなスキマがあるのがひと目でわかるよ。',
           diagram: {
             kind: 'number_line',
-            caption: '√5(約2.24) と √2+√3(約3.14) はまったく別の点',
+            caption: '√5(約2.24) と √2+√3(約3.15) はまったく別の点',
             min: 0,
             max: 4,
             points: [
-              { value: 1.41, label: '√2(約1.4)' },
-              { value: 2.24, label: '√5(約2.2)' },
-              { value: 3.14, label: '√2+√3(約3.1)' },
+              { value: 1.41, label: '√2(約1.41)' },
+              { value: 2.24, label: '√5(約2.24)' },
+              { value: 3.15, label: '√2+√3(約3.15)' },
             ],
-            arrows: [{ from: 1.41, to: 3.14, label: '+√3(約+1.7)' }],
+            arrows: [{ from: 1.41, to: 3.15, label: '+√3(約+1.73)' }],
           },
         },
         textbook: {
@@ -687,7 +690,7 @@ export const EXTRA_PRACTICE_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
       miniTeacherPromptHint: '例：「およその数や2乗で比べると…」のように一言で説明しよう',
       answerPath: {
         steps: [
-          'およその数：$\\sqrt{2} + \\sqrt{3} \\approx 1.41 + 1.73 = 3.14$、$\\sqrt{5} \\approx 2.24$',
+          'およその数：$\\sqrt{2} + \\sqrt{3} \\approx 1.414 + 1.732 = 3.146$（約 $3.15$）、$\\sqrt{5} \\approx 2.24$',
           '2乗で比較：$\\left(\\sqrt{2} + \\sqrt{3}\\right)^2 = 5 + 2\\sqrt{6} \\neq 5 = (\\sqrt{5})^2$',
         ],
         finalAnswerTex: '\\sqrt{2}+\\sqrt{3} \\neq \\sqrt{5}',
@@ -734,10 +737,10 @@ export const EXTRA_PRACTICE_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
           body: '「①共通因数 → ②乗法公式」の順番を習慣にすると応用問題が一気に解けるよ。',
           diagram: {
             kind: 'step_flow',
-            caption: '共通因数を先にくくる2ステップ',
+            caption: '共通因数を先にくくる3ステップ',
             steps: [
               { title: '1. 共通因数を出す', detail: '2x² と −18 を同じ数でくくる' },
-              { title: '2. かっこ内を観察', detail: 'x² − 9 が「2乗 − 2乗」に見える' },
+              { title: '2. かっこ内を観察', detail: '「2乗 − 2乗」の形になっていないか確認' },
               { title: '3. 公式で仕上げ', detail: '和と差の積に分解して完了' },
             ],
           },
@@ -799,16 +802,15 @@ export const EXTRA_PRACTICE_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
           body: '直線は一定スピードの階段だからどこで測っても傾きが同じ。でも $y = x^2$ は進むほど急に加速して上る放物線！ だから $x$ の区間が違えば「平均の上がり方」も変わるんだ。',
         },
         visual: {
-          title: '「スタート」と「ゴール」の坂道を見る',
-          body: '直線（参考グラフ）と違って、2点のあいだをまっすぐ結んだときの傾きを測るイメージだよ。',
+          title: '2つの点を結ぶ「平均の坂道」を出す手順',
+          body: '放物線では場所によって急さが変わるので、開始点と終了点を直線で結んだ傾きを3ステップで測るよ。',
           diagram: {
-            kind: 'coordinate_plane',
-            caption: '点(1, 1)と点(3, 9)を結ぶ直線の傾きが変化の割合',
-            slope: 4,
-            intercept: -3,
-            highlightPoints: [
-              { x: 1, y: 1, label: '開始(1, 1)' },
-              { x: 2, y: 5, label: '平均の坂道' },
+            kind: 'step_flow',
+            caption: '変化の割合を求める3ステップ（放物線の例）',
+            steps: [
+              { title: '1. 両端の y を出す', detail: 'x の開始値・終了値をそれぞれ式に代入' },
+              { title: '2. 増加量をそれぞれ引く', detail: 'y の増加量と x の増加量を計算' },
+              { title: '3. 割り算する', detail: 'y の増加量 ÷ x の増加量 が平均の坂道' },
             ],
           },
         },
@@ -865,7 +867,7 @@ export const EXTRA_PRACTICE_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
       whyExplanations: {
         analogy: {
           title: '同じ長さの2本の棒がつくる「2倍ミラー」',
-          body: '中心 $O$ と点 $P$ を結ぶと、左右に2つのそっくりな二等辺三角形ができるよ。それぞれの**上の角を1つずつ足したもの**が円周角、**2つずつ足したもの**が中心角に集まるんだ。',
+          body: '中心 $O$ と点 $P$ を結ぶと、左右に2つの二等辺三角形ができるよ（中心 $O$ が角の内部にある場合）。それぞれの**上の角を1つずつ足したもの**が円周角、**2つずつ足したもの**が中心角に集まるんだ。',
         },
         visual: {
           title: '円の定理の裏にある3ステップ',
@@ -882,7 +884,7 @@ export const EXTRA_PRACTICE_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
         },
         textbook: {
           title: '円周角の定理',
-          body: '1つの弧に対する円周角の大きさは、その弧に対する中心角の大きさの半分であり、どこにとっても一定になる。',
+          body: '1つの弧に対する円周角の大きさは、その弧に対する中心角の大きさの半分であり、その弧を除いた円周上のどの点にとっても一定になる（中心 $O$ が $\\angle APB$ の辺上や外部にある場合も同様に証明できるよ）。',
           formulaTex: '\\angle APB = \\frac{1}{2}\\angle AOB',
         },
       },
@@ -933,7 +935,7 @@ export const EXTRA_PRACTICE_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
       whyExplanations: {
         analogy: {
           title: '3つの正方形タイルをパズル合体',
-          body: '長さ $3$ の正方形タイル（面積 $9$）と、長さ $4$ の正方形タイル（面積 $16$）のすき間を合わせて敷き詰めると、斜辺の上にぴったり乗る**大きな正方形**の面積と等しくなるんだ！',
+          body: '長さ $3$ の正方形タイル（面積 $9$）と、長さ $4$ の正方形タイル（面積 $16$）のすき間なく並べ替えて敷き詰めると、斜辺の上にぴったり乗る**大きな正方形**の面積と等しくなるんだ！',
         },
         visual: {
           title: '面積→長さへ戻す3ステップ',

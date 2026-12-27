@@ -96,7 +96,7 @@ export const LIBRARY_SOCIAL_ASPECTS_TWINS_BY_SAMPLE_ID: Readonly<
   sample_soc_j2_modern_wars_ta: {
     problemText: '1925年の普通選挙法で、新しく選挙権が認められたのは何歳以上の人ですか？',
     hintText: '女性にはまだ認められていない、当時の年齢だよ！',
-    answerPath: { steps: ['満25歳以上の全男性'], finalAnswerTex: '\\text{満25歳以上の男性}' },
+    answerPath: { steps: ['満25歳以上の男子'], finalAnswerTex: '\\text{満25歳以上の男性}' },
   },
   sample_soc_j3_showa_postwar_kb: {
     problemText:
@@ -198,7 +198,7 @@ export const LIBRARY_SOCIAL_ASPECTS_TWINS_BY_SAMPLE_ID: Readonly<
   sample_soc_j3_finance_local_gov_ta: {
     problemText:
       '住民が新しい「条例」の制定や改廃を直接請求するとき、有権者の何分の 1 以上の署名が必要ですか？',
-    hintText: '解散・解職（1/3）よりずっと低いハードルだよ！',
+    hintText: '解散・解職（1/3、有権者40万人超は緩和規定あり）よりずっと低いハードルだよ！',
     answerPath: { steps: ['50 分の 1 以上'], finalAnswerTex: '\\frac{1}{50}\\text{以上}' },
   },
 };

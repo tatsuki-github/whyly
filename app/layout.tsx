@@ -86,7 +86,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   </span>
                 </p>
                 <p>
-                  中学5教科の「わかったつもり」を卒業する学習ノート。ノート画像・氏名・学校名は保存しません。
+                  中学5教科の「わかったつもり」を卒業する学習ノート。登録不要・ノート元画像は保存しません。
                 </p>
               </div>
               <Link

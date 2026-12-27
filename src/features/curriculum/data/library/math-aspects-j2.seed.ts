@@ -199,8 +199,8 @@ export const MATH_ASPECTS_J2_SEED: readonly SampleProblemSeed[] = [
     },
     textbook: [
       '等式の変形',
-      '指定された文字のみを左辺に残すよう、等式の性質（同値変形）を繰り返し適用する。',
-      'A = \\frac{1}{n}B \\iff nA = B',
+      '指定された文字のみを左辺に残すよう、等式の性質を繰り返し適用する。',
+      'A = \\frac{1}{n}B \\iff nA = B \\quad (n \\neq 0)',
     ],
     hint: [
       'まず左右を入れ替えて両辺を $2$ 倍してみよう。',
@@ -242,15 +242,15 @@ export const MATH_ASPECTS_J2_SEED: readonly SampleProblemSeed[] = [
         caption: '等式変形での約分ルール',
         columns: ['形', '注意点'],
         rows: [
-          { label: 'まとめて分数', values: ['(−2x + 6) / 3', '分子の一部だけ約分NG'] },
-          { label: '項ごとに分ける', values: ['−(2/3)x + 2', '両方の項を 3 で割る'] },
+          { label: 'まとめて分数', values: ['(−ax + c) / b', '分子の一部だけ約分NG'] },
+          { label: '項ごとに分ける', values: ['−(a/b)x + c/b', '両方の項を b で割る'] },
         ],
       },
     },
     textbook: [
       '1次方程式型の等式変形',
       '$ax + by = c$ を $y$ について解く場合、$by = -ax + c$ と移項してから両辺全体を $b$ で割る。',
-      'y = \\frac{-ax + c}{b} = -\\frac{a}{b}x + \\frac{c}{b}',
+      'y = \\frac{-ax + c}{b} = -\\frac{a}{b}x + \\frac{c}{b} \\quad (b \\neq 0)',
     ],
     hint: [
       'まず $2x$ を右辺に移項して $3y =$ の形を作ろう。',
@@ -487,22 +487,22 @@ export const MATH_ASPECTS_J2_SEED: readonly SampleProblemSeed[] = [
       '左端は高い所、右端は低い所。高さの範囲を言うときは「低い所から高い所まで」の順で言うよね。',
     ],
     visual: {
-      title: '右下がりの直線と変域の対応',
-      body: '端の点を2つ確認して、高さの最小〜最大を読もう。',
+      title: '右下がりの直線と変域の対応（別の例）',
+      body: '例として $y = -2x + 4$ で、端の点を2つ確認して高さの最小〜最大を読もう。',
       diagram: {
         kind: 'coordinate_plane',
-        caption: 'y = −x + 5 は右下がりの直線',
-        slope: -1,
-        intercept: 5,
+        caption: '例：y = −2x + 4 のように右下がりの直線',
+        slope: -2,
+        intercept: 4,
         highlightPoints: [
-          { x: 1, y: 4, label: 'x=1(高)' },
-          { x: 4, y: 1, label: 'x=4(低)' },
+          { x: 0, y: 4, label: '左端(高)' },
+          { x: 2, y: 0, label: '右端(低)' },
         ],
       },
     },
     textbook: [
       '一次関数の変域',
-      '$a < 0$ の一次関数 $y = ax + b$ は単調に減少するため、変域の端点で最小・最大が入れ替わる。',
+      '$a < 0$ の一次関数 $y = ax + b$ は $x$ が増えるほど $y$ が減るため、変域の端点で最小・最大が入れ替わる。',
       'a < 0,\\; p \\leqq x \\leqq q \\implies aq + b \\leqq y \\leqq ap + b',
     ],
     hint: [
@@ -521,7 +521,7 @@ export const MATH_ASPECTS_J2_SEED: readonly SampleProblemSeed[] = [
     title: '水槽の水が減るグラフで「x軸との交点」の意味',
     badge: '中2・ステップ図解',
     problemText:
-      '水が $24$ L 入った水槽から毎分 $3$ L ずつ水を抜くとき、水が残量 $y$ L になる式を書き、空になるのは何分後か答えなさい。',
+      '水が $24$ L 入った水槽から毎分 $3$ L ずつ水を抜くとき、$x$ 分後の水の残量 $y$ L を $x$ の式で表し、空になるのは何分後か答えなさい。',
     defaultStuckType: 'dont_understand_problem',
     sampleAttemptText: '「空になる」を式にどう翻訳すればいいかわからなかった。',
     empathy: 'グラフの日本語訳ができれば、文章題も怖くないよ！',
@@ -639,7 +639,10 @@ export const MATH_ASPECTS_J2_SEED: readonly SampleProblemSeed[] = [
         caption: '2点を通る直線の解き方',
         columns: ['手順', '向いている場面'],
         rows: [
-          { label: '変化の割合法', values: ['a = Δy / Δx を先出し', '座標が簡単なとき最速'] },
+          {
+            label: '変化の割合法',
+            values: ['a = (yの増加量) ÷ (xの増加量)', '座標が簡単なとき最速'],
+          },
           { label: '連立方程式法', values: ['2点を代入して引き算', '分数が出るとき確実'] },
         ],
       },
@@ -690,7 +693,7 @@ export const MATH_ASPECTS_J2_SEED: readonly SampleProblemSeed[] = [
         kind: 'step_flow',
         caption: 'n角形の内角の和',
         steps: [
-          { title: '1. 1頂点から対角線', detail: '五角形は三角形が3個に分かれる' },
+          { title: '1. 1頂点から対角線', detail: 'n角形は三角形が (n − 2) 個に分かれる' },
           { title: '2. 180° × 三角形の数', detail: 'n角形なら 180° × (n − 2)' },
         ],
       },
@@ -716,7 +719,7 @@ export const MATH_ASPECTS_J2_SEED: readonly SampleProblemSeed[] = [
     title: '平行線にはさまれた「くの字の角」の補助線',
     badge: '中2・ステップ図解',
     problemText:
-      '平行線 $l \\parallel m$ の間で、折れ曲がった内角 $\\angle x$ が上側の錯角 $35^\\circ$ と下側の錯角 $45^\\circ$ で作られています。$\\angle x$ の求め方を説明しなさい。',
+      '平行線 $l \\parallel m$ の間で、折れ曲がった内角 $\\angle x$ があり、上側の直線 $l$ との角が $35^\\circ$、下側の直線 $m$ との角が $45^\\circ$ になっています。$\\angle x$ の求め方を説明しなさい。',
     defaultStuckType: 'dont_understand_problem',
     sampleAttemptText: '折れ目のところで平行線が使えなくなって止まった。',
     empathy: '折れ目に「もう1本だけ平行線」をスッと足すのが図形の快感ポイントだよ！',
@@ -777,7 +780,7 @@ export const MATH_ASPECTS_J2_SEED: readonly SampleProblemSeed[] = [
     defaultStuckType: 'stuck_midway',
     sampleAttemptText: '「2辺とその間の角」か「1辺とその両端の角」か文字で迷う。',
     empathy: 'アルファベットを2回見て共通している文字を探せば、図を描かなくても分かるよ！',
-    gap: '辺 $AB$ と辺 $BC$ に共通する頂点は **$B$**。だから $\\angle B$ はちょうど **「2辺にはさまれた間の角」** なんだ。',
+    gap: '辺 $AB$ と辺 $BC$ に共通する頂点は **$B$**。だから $\\angle B$ はちょうど **「2つの辺に共通する頂点の角」** なんだ。',
     focus: [
       ['辺の本数と角の個数を数える', '今回は「辺2つ・角1つ」なので候補は1つだけに絞れるよ。'],
       ['間の角かどうかを頂点で確認', '2つの辺のどちらにも含まれる文字なら「間の角」で合格だよ。'],
@@ -794,14 +797,17 @@ export const MATH_ASPECTS_J2_SEED: readonly SampleProblemSeed[] = [
         caption: '三角形の合同条件（3種類）',
         columns: ['辺・角の数', '条件名'],
         rows: [
-          { label: 'SSS', values: ['辺3つ', '3組の辺がそれぞれ等しい'] },
-          { label: 'SAS', values: ['辺2つ・間の角1つ', '2組の辺とその間の角'] },
-          { label: 'ASA', values: ['辺1つ・両端の角2つ', '1組の辺とその両端の角'] },
+          { label: '条件①', values: ['辺3組', '3組の辺がそれぞれ等しい'] },
+          { label: '条件②', values: ['辺2組・間の角1組', '2組の辺とその間の角がそれぞれ等しい'] },
+          {
+            label: '条件③',
+            values: ['辺1組・両端の角2組', '1組の辺とその両端の角がそれぞれ等しい'],
+          },
         ],
       },
     },
     textbook: [
-      '三角形の合同条件（SAS）',
+      '三角形の合同条件（2組の辺とその間の角）',
       '2組の辺とその間の角がそれぞれ等しい2つの三角形は合同である。',
       'AB=DE,\\; BC=EF,\\; \\angle B=\\angle E \\implies \\triangle ABC \\equiv \\triangle DEF',
     ],
@@ -887,7 +893,7 @@ export const MATH_ASPECTS_J2_SEED: readonly SampleProblemSeed[] = [
     ],
     analogy: [
       'おつりを2人で山分け',
-      '全体の予算180°から頂角の取り分50°を払って、残った金額を仲良く2等分するイメージだよ。',
+      '合計180°から頂角の50°を引いて、残った角度を仲良く2等分するイメージだよ。',
     ],
     visual: {
       title: '底角を出す2ステップ',
@@ -925,17 +931,17 @@ export const MATH_ASPECTS_J2_SEED: readonly SampleProblemSeed[] = [
     defaultStuckType: 'dont_understand_problem',
     sampleAttemptText: '長方形かひし形かで迷い、両方合わせた形を思い浮かべられなかった。',
     empathy: '2つの性質を「両方ぜんぶ」満たす最強キャラが答えだよ！',
-    gap: '対角線が等しいのが **長方形**、垂直に交わるのが **ひし形**。その両方を持つのが **正方形** なんだ。',
+    gap: '対角線が等しいのが **長方形**、垂直に交わるのが **ひし形**。その両方を持つ特別な平行四辺形を考えよう。',
     focus: [
       [
         '性質を分解して1つずつ判定',
         '「長さが等しい」→角が90°のグループ、「垂直」→辺が等しいグループだよ。',
       ],
-      ['いいとこ取り＝正方形', '長方形とひし形の両方の条件がそろうと正方形に確定するよ。'],
+      ['2つの性質がそろう図形', '長方形の性質とひし形の性質を両方持つ四角形が答えだよ。'],
     ],
     analogy: [
       '2つの能力を合体したキャラクター',
-      '角がぜんぶ直角の性質と、辺がぜんぶ等しい性質。2枚を重ねるとパーフェクトな正方形だけが残るよ。',
+      '角がぜんぶ直角の性質と、辺がぜんぶ等しい性質。2枚を重ねると、角も辺もぜんぶ等しい完璧な形だけが残るよ。',
     ],
     visual: {
       title: '特別な平行四辺形の対角線くらべ',
@@ -945,16 +951,16 @@ export const MATH_ASPECTS_J2_SEED: readonly SampleProblemSeed[] = [
         caption: '特別な四角形の対角線の性質',
         columns: ['長さが等しい', '垂直に交わる'],
         rows: [
-          { label: '長方形', values: ['○', '×'] },
-          { label: 'ひし形', values: ['×', '○'] },
-          { label: '正方形', values: ['○', '○'] },
+          { label: '長方形', values: ['○', '△（一般には×）'] },
+          { label: 'ひし形', values: ['△（一般には×）', '○'] },
+          { label: '？の四角形', values: ['○', '○'] },
         ],
       },
     },
     textbook: [
       '特別な平行四辺形の対角線',
-      '長方形は対角線が等しく、ひし形は対角線が直交する。両方を満たす四角形は正方形である。',
-      '\\text{長方形} \\cap \\text{ひし形} = \\text{正方形}',
+      '長方形は4つの角が等しく対角線が等しい平行四辺形、ひし形は4つの辺が等しく対角線が直交する平行四辺形。両方の性質をあわせもつ四角形を考えよう。',
+      null,
     ],
     hint: [
       'まず「対角線の長さが等しい」だけなら何という四角形か表で確かめよう。',
@@ -996,14 +1002,14 @@ export const MATH_ASPECTS_J2_SEED: readonly SampleProblemSeed[] = [
         kind: 'step_flow',
         caption: '同様に確からしく数える3ステップ',
         steps: [
-          { title: '1. 2枚に名前を付ける', detail: 'AとBと区別して全部で4通りにする' },
-          { title: '2. 当てはまる組を探す', detail: '(表,裏) と (裏,表) の2通り' },
+          { title: '1. 2枚に名前を付ける', detail: 'AとBと区別してすべて書き出す' },
+          { title: '2. 当てはまる組を探す', detail: '条件に合う組をすべて拾う' },
           { title: '3. 分数にして約分', detail: '当てはまる数 ÷ 全体の数 を約分' },
         ],
       },
     },
     textbook: [
-      '同様に確からしい根元事象',
+      '同様に確からしい場合の数',
       '複数の同種物でも区別して数えることで各場合が同様に確からしくなり、確率 $P = \\frac{a}{n}$ が適用できる。',
       'P = \\frac{a}{n}',
     ],
@@ -1032,7 +1038,7 @@ export const MATH_ASPECTS_J2_SEED: readonly SampleProblemSeed[] = [
     gap: '「少なくとも1枚は表」の反対は **「1枚も表が出ない（＝全部裏）」** のたった1通りだけだから、全体 $1$ から引くんだ。',
     focus: [
       [
-        '反対の出来事（余事象）を探す',
+        '反対の出来事（「〜ない」の場合）を探す',
         '1枚・2枚・3枚と3パターン数えるより、全部裏の1パターンだけ見る方が超速いよ。',
       ],
       ['確率は 1 −（逆の確率）', '全部の場合を足すと必ず $1$ になる性質を利用しよう。'],
@@ -1049,15 +1055,15 @@ export const MATH_ASPECTS_J2_SEED: readonly SampleProblemSeed[] = [
         caption: '3枚投げの確率の数え方',
         columns: ['調べるパターン数', '計算のしやすさ'],
         rows: [
-          { label: '正面から数える', values: ['7通り（1〜3枚表）', '数え漏れしやすい'] },
-          { label: '余事象（反対）', values: ['1通り（全部裏）', '1 − 逆 で一瞬'] },
+          { label: '正面から数える', values: ['1枚・2枚・3枚表の全部', '数え漏れしやすい'] },
+          { label: '反対の出来事', values: ['1通り（全部裏）', '1 − 逆 で一瞬'] },
         ],
       },
     },
     textbook: [
-      '余事象の確率',
-      'ある事象 A の起こらない事象を $\\bar{A}$ とすると、$P(A) = 1 - P(\\bar{A})$ が成り立つ。',
-      'P(\\text{少なくとも1枚表}) = 1 - P(\\text{すべて裏})',
+      '「起こらない確率」の活用',
+      '事象 A が起こる確率は、1 から「A が起こらない確率」を引いても求められる。',
+      'P(A) = 1 - P(A\\text{ が起こらない})',
     ],
     hint: [
       '3枚のコインの全部の出方は $2 \\times 2 \\times 2$ で何通りになるかな？',
@@ -1081,7 +1087,7 @@ export const MATH_ASPECTS_J2_SEED: readonly SampleProblemSeed[] = [
     defaultStuckType: 'stuck_midway',
     sampleAttemptText: '対角線が同じ長さでないと平行四辺形じゃないと勘違いした。',
     empathy: '「全体の長さ」が等しくなくても、「それぞれが真ん中で半分こ」なら平行四辺形になるよ！',
-    gap: '$OA = OC$ かつ $OB = OD$ はまさに **「対角線がそれぞれの中点で交わる」** という平行四辺形の条件そのものなんだ。',
+    gap: '$OA = OC$ かつ $OB = OD$ は、**「2本の対角線がそれぞれの中点で交わる」** ことを表しているよ。どの四角形の条件に当てはまるか見てみよう。',
     focus: [
       [
         'OA=OC と OB=OD の意味を読む',
@@ -1091,7 +1097,7 @@ export const MATH_ASPECTS_J2_SEED: readonly SampleProblemSeed[] = [
     ],
     analogy: [
       '長さの違う2本の棒を真ん中でピン留め',
-      '長い棒と短い棒でも、ちょうどど真ん中どうしでクロスして4つの端を結ぶと、絶対にきれいな平行四辺形ができるよ。',
+      '長い棒と短い棒でも、ちょうどど真ん中どうしでクロスして4つの端を結ぶと、向かい合う辺どうしが平行になる特別な四角形ができるよ。',
     ],
     visual: {
       title: '条件文を判定する2ステップ',
@@ -1101,14 +1107,17 @@ export const MATH_ASPECTS_J2_SEED: readonly SampleProblemSeed[] = [
         caption: '対角線条件からの判定',
         steps: [
           { title: '1. 各対角線が半分ずつ', detail: 'OA=OC（ACの中点）、OB=OD（BDの中点）' },
-          { title: '2. 5条件に当てはまる', detail: '「それぞれの中点で交わる」で平行四辺形確定' },
+          {
+            title: '2. 5条件に当てはまる',
+            detail: '「対角線がそれぞれの中点で交わる」に該当する形を確認',
+          },
         ],
       },
     },
     textbook: [
-      '平行四辺形になるための条件（対角線）',
-      '対角線がそれぞれの中点で交わる四角形は平行四辺形である。',
-      'OA = OC,\\; OB = OD \\implies \\text{平行四辺形}',
+      '四角形の対角線の条件',
+      '「2組の対辺がそれぞれ平行・等しい」「2組の対角が等しい」「対角線がそれぞれの中点で交わる」などの5つの条件を使って特別な四角形を判定する。',
+      null,
     ],
     hint: [
       '$O$ は線分 $AC$ にとって、また線分 $BD$ にとってどんな位置の点かな？',
@@ -1126,21 +1135,21 @@ export const MATH_ASPECTS_J2_SEED: readonly SampleProblemSeed[] = [
     title: '「1組が平行、もう1組が等しい」はダメな理由',
     badge: '中2・比較表図解',
     problemText:
-      '「1組の対辺が平行で、**もう1組** の対辺の長さが等しい四角形」は必ず平行四辺形と言えますか？反例を挙げて説明しなさい。',
+      '「1組の対辺が平行で、もう1組の対辺の長さが等しい四角形」は必ず平行四辺形と言えますか？反例を挙げて説明しなさい。',
     defaultStuckType: 'unconvinced_by_answer',
     sampleAttemptText: '平行と等しいの2条件があるから平行四辺形になると思っていた。',
     empathy: '言葉が1語だけ入れ替わった、証明問題で最強クラスのひっかけだよ！',
-    gap: '平行な辺と **「同じ組」** が等しいなら確定するけど、**「別の組」** が等しいだけだと **等脚台形** が作れてしまうんだ。',
+    gap: '平行な辺と **「同じ組」** が等しいなら確定するけど、**「別の組」** が等しいだけだと、平行四辺形ではない反例が作れてしまうんだ。',
     focus: [
       ['「その」か「もう1組」かを確認', '条件の文章で主語が変わっていないか指差しチェックしよう。'],
       [
         '反例を1つ見つけたら「言えない」',
-        '上下が平行で左右の斜めの辺が同じ等脚台形を描けば一発で反証できるよ。',
+        '上下が平行で、上だけ短い台形の左右の辺を同じ長さにして描いてみよう。',
       ],
     ],
     analogy: [
       '台形の左右の足を同じ長さにする',
-      '上の短い棒と下の長い棒を平行に置いて、左右を同じ長さの棒でつなげば、左右対称な台形ができちゃうよね。',
+      '上の短い棒と下の長い棒を平行に置いて、左右を同じ長さの棒でつなげば、左右対称な別の四角形ができちゃうよね。',
     ],
     visual: {
       title: '成立する条件 vs 成立しない罠',
@@ -1151,13 +1160,13 @@ export const MATH_ASPECTS_J2_SEED: readonly SampleProblemSeed[] = [
         columns: ['条件の中身', '結論'],
         rows: [
           { label: '同じ1組', values: ['AD∥BC かつ AD=BC', '必ず平行四辺形'] },
-          { label: '別の1組', values: ['AD∥BC かつ AB=DC', '等脚台形もありNG'] },
+          { label: '別の1組', values: ['AD∥BC かつ AB=DC', '反例がありNG'] },
         ],
       },
     },
     textbook: [
       '平行四辺形の条件と反例',
-      '「1組の対辺が平行でその長さが等しい」ことは十分条件だが、平行な組と異なる組の長さが等しい場合は等脚台形が反例となる。',
+      '「1組の対辺が平行でその長さが等しい」ことは条件になるが、平行な組と異なる組の長さが等しい場合は反例があるため十分とはいえない。',
       'AD \\parallel BC,\\; AB = DC \\not\\implies \\text{平行四辺形}',
     ],
     hint: [

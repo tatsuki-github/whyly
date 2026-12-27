@@ -318,7 +318,7 @@ export function PracticeGallery({
             </>
           ) : (
             <span className="text-ink-muted">
-              各カードのしおりボタンで「今回のテスト範囲」をピン留めできます（この端末のみ保存）
+              各カードのしおりボタンで「今回のテスト範囲」をピン留めできます（引き継ぎコードで別端末にも同期）
             </span>
           )}
         </div>

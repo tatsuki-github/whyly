@@ -53,12 +53,13 @@ const MATH_UNITS_SEED: readonly UnitSeed[] = [
   {
     id: 'elem_fraction_calc',
     subjectId: 'math',
-    gradeLevel: 5,
+    gradeLevel: 6,
     domainCategory: '数と式',
     title: '分数の通分・約分・四則',
     summary30s:
       'たし算・ひき算は分母をそろえる（通分）！わり算は「わる数の分母と分子をひっくり返してかける」だけ。',
-    keyFormulaTex: '\\frac{a}{b} \\div \\frac{c}{d} = \\frac{a}{b} \\times \\frac{d}{c}',
+    keyFormulaTex:
+      '\\frac{a}{b} \\div \\frac{c}{d} = \\frac{a}{b} \\times \\frac{d}{c} \\quad (b, c, d \\neq 0)',
   },
   {
     id: 'elem_decimal_calc',
@@ -87,13 +88,13 @@ const MATH_UNITS_SEED: readonly UnitSeed[] = [
     domainCategory: '関数',
     title: '比例・反比例（算数）',
     summary30s:
-      '片方が2倍、3倍になると、もう片方も2倍、3倍になるのが比例。半分、3分の1になるのが反比例だよ。',
+      '片方が2倍、3倍になると、もう片方も2倍、3倍になるのが比例。もう片方が2分の1、3分の1になるのが反比例だよ。',
     keyFormulaTex: 'y = ax',
   },
   {
     id: 'elem_area_basic',
     subjectId: 'math',
-    gradeLevel: 5,
+    gradeLevel: 6,
     domainCategory: '図形',
     title: '三角形・四角形・円の面積',
     summary30s:
@@ -130,7 +131,7 @@ const MATH_UNITS_SEED: readonly UnitSeed[] = [
     title: '正負の数のかけ算・わり算・累乗',
     summary30s:
       'マイナスが偶数個なら＋、奇数個なら−！(-3)² と -3² は「かっこまで2乗するか」で符号が変わるよ。',
-    keyFormulaTex: '(-a) \\times (-b) = +ab',
+    keyFormulaTex: '(-a) \\times (-b) = ab',
   },
   {
     id: 'j1_algebraic_expr',
@@ -139,7 +140,7 @@ const MATH_UNITS_SEED: readonly UnitSeed[] = [
     domainCategory: '数と式',
     title: '文字式の表し方・計算',
     summary30s:
-      '文字は「中身がまだわからない箱」。同じ文字どうし（同類項）だけ係数（前の数）をたし算・ひき算できるよ。',
+      '文字は「中身がまだわからない箱」。文字の部分がまったく同じ項どうしだけ係数（前の数）をたし算・ひき算できるよ。',
     keyFormulaTex: '3x + 2x = 5x',
   },
   {
@@ -169,7 +170,7 @@ const MATH_UNITS_SEED: readonly UnitSeed[] = [
     domainCategory: '関数',
     title: '比例と座標・グラフ',
     summary30s:
-      'y = ax は原点 (0, 0) を通るまっすぐな線。a は「xが1増えたときにyがどれだけ増えるか」の傾きを表すよ。',
+      'y = ax は原点 (0, 0) を通るまっすぐな線。a は「xが1増えたときにyがどれだけ増えるか」の比例定数を表すよ。',
     keyFormulaTex: 'y = ax',
   },
   {
@@ -189,7 +190,7 @@ const MATH_UNITS_SEED: readonly UnitSeed[] = [
     domainCategory: '図形',
     title: '平面図形とおうぎ形',
     summary30s:
-      'おうぎ形は「円をケーキみたいに切った一部」。弧の長さも面積も、円全体に「中心角÷360°」をかけるだけ！',
+      'おうぎ形は「円をケーキみたいに切った一部」。弧の長さも面積も、円周の長さ・円の面積に「中心角÷360°」をかけるだけ！',
     keyFormulaTex: 'l = 2\\pi r \\times \\frac{a}{360}',
   },
   {
@@ -209,8 +210,8 @@ const MATH_UNITS_SEED: readonly UnitSeed[] = [
     domainCategory: 'データの活用',
     title: '度数分布・代表値（平均/中央/最頻値）',
     summary30s:
-      '平均値は全員の合計を人数で割る。中央値は小さい順に並べたど真ん中。最頻値は一番よく出る値だよ。',
-    keyFormulaTex: '\\text{相対度数} = \\frac{\\text{階級の度数}}{\\text{合計}}',
+      '平均値は全員の合計を人数で割る。中央値は小さい順に並べたど真ん中（偶数個なら中央2つの平均）。最頻値は一番よく出る値（度数分布表では最も度数の多い階級の階級値）だよ。',
+    keyFormulaTex: '\\text{相対度数} = \\frac{\\text{階級の度数}}{\\text{度数の合計}}',
   },
 
   // 中学2年（grade 8）
@@ -261,7 +262,7 @@ const MATH_UNITS_SEED: readonly UnitSeed[] = [
     domainCategory: '関数',
     title: '一次関数とグラフ（傾き・切片）',
     summary30s:
-      '比例のグラフを上下に b だけスライドしたもの！切片 b は「x=0 のスタート地点」、傾き a は「右に1進むと上にどれだけ進むか」。',
+      '比例のグラフを y軸の方向に b だけスライドしたもの！切片 b は「x=0 のスタート地点」、傾き a は「右に1進むと上にどれだけ進むか」。',
     keyFormulaTex: 'y = ax + b',
   },
   {
@@ -271,7 +272,7 @@ const MATH_UNITS_SEED: readonly UnitSeed[] = [
     domainCategory: '関数',
     title: '一次関数の式の求め方・交点',
     summary30s:
-      '2直線の交点の座標は「両方の式を同時に満たす点」なので、2つの式を連立方程式で解くと一発で出るよ！',
+      '平行でない2直線の交点の座標は「両方の式を同時に満たす点」なので、2つの式を連立方程式で解くと一発で出るよ！',
     keyFormulaTex: 'a = \\frac{y_2 - y_1}{x_2 - x_1}',
   },
   {
@@ -291,7 +292,7 @@ const MATH_UNITS_SEED: readonly UnitSeed[] = [
     domainCategory: '図形',
     title: '三角形の合同と証明',
     summary30s:
-      '「ぴったり重なる」ことを3条件（3辺 / 2辺とその間の角 / 1辺とその両端の角）のどれかを使って論理的に示そう。',
+      '「ぴったり重なる」ことを3条件（3組の辺がそれぞれ等しい / 2組の辺とその間の角がそれぞれ等しい / 1組の辺とその両端の角がそれぞれ等しい）のどれかを使って論理的に示そう。',
     keyFormulaTex: '\\triangle ABC \\equiv \\triangle DEF',
   },
   {
@@ -343,7 +344,7 @@ const MATH_UNITS_SEED: readonly UnitSeed[] = [
     domainCategory: '数と式',
     title: '平方根（√の計算・有理化）',
     summary30s:
-      '√a は「2乗すると a になるプラスの数」。足し引きは同じ√どうしだけ！分母の√は上下に同じ√をかけて消そう。',
+      '√a は「2乗すると a になる0以上の数（a = 0 のときは 0）」。足し引きは同じ√どうしだけ！分母の√は上下に同じ√をかけて消そう。',
     keyFormulaTex: '(\\sqrt{a})^2 = a \\quad (a \\ge 0)',
   },
   {
@@ -373,7 +374,7 @@ const MATH_UNITS_SEED: readonly UnitSeed[] = [
     domainCategory: '図形',
     title: '図形の相似と平行線・比',
     summary30s:
-      '形は同じで大きさだけ拡大・縮小した関係。相似比が m:n なら、面積比は m²:n²、体積比は m³:n³ になるよ！',
+      '形は同じで大きさだけ拡大・縮小した関係。相似比が m:n なら、平面図形の面積比（立体では表面積比）は m²:n²、立体の体積比は m³:n³ になるよ！',
     keyFormulaTex: '\\triangle ABC \\sim \\triangle DEF',
   },
   {
@@ -383,7 +384,7 @@ const MATH_UNITS_SEED: readonly UnitSeed[] = [
     domainCategory: '図形',
     title: '円周角の定理',
     summary30s:
-      '同じ弧に対する円周角はどこにあっても同じで、中心角のちょうど半分！直径に対する円周角はいつでも90°だよ。',
+      '同じ弧に対する円周角はその弧を除いた円周上のどの点にとっても同じで、中心角のちょうど半分！直径に対する円周角はいつでも90°だよ。',
     keyFormulaTex: '\\text{円周角} = \\frac{1}{2} \\times \\text{中心角}',
   },
   {
@@ -403,8 +404,8 @@ const MATH_UNITS_SEED: readonly UnitSeed[] = [
     domainCategory: 'データの活用',
     title: '標本調査',
     summary30s:
-      '全部を調べられないとき、かたよりなく選んだ一部（標本）の割合を使って全体の数を比で予測するよ。',
-    keyFormulaTex: 'N : n = M : m',
+      '全部を調べられないとき、かたよりなく選んだ一部（標本）の割合を使って全体の数を比で予測するよ（全体N : 印M = 標本n : 標本の印m）。',
+    keyFormulaTex: 'N : M = n : m',
   },
 ];
 
@@ -438,7 +439,7 @@ const MATH_UNIT_PREREQUISITES_SEED: readonly UnitPrerequisiteSeed[] = [
     unitId: 'j1_linear_equations',
     prerequisiteUnitId: 'j1_algebraic_expr',
     strength: 3,
-    reasonTemplate: '移項したあとに同類項をまとめる力が必要だよ',
+    reasonTemplate: '移項したあとに文字の部分が同じ項をまとめる力が必要だよ',
   },
   {
     unitId: 'j1_linear_equations',
@@ -628,7 +629,7 @@ const MATH_UNIT_PREREQUISITES_SEED: readonly UnitPrerequisiteSeed[] = [
     unitId: 'j3_quadratic_eq',
     prerequisiteUnitId: 'j3_square_roots',
     strength: 3,
-    reasonTemplate: '解の公式や平方完成で√の計算・整理を使うよ',
+    reasonTemplate: '解の公式や2乗の形を作る変形で√の計算・整理を使うよ',
   },
   {
     unitId: 'j3_quadratic_func',

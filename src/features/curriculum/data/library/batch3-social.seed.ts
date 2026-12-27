@@ -185,7 +185,7 @@ export const BATCH3_SOCIAL_SEED: readonly SampleProblemSeed[] = [
     title: '三大宗教は「発祥地・聖典・礼拝所」のセットで識別',
     badge: '中1・比較表図解',
     problemText:
-      '世界の三大宗教のうち、唯一神アッラーを信仰し、聖典『クルアーン（コーラン）』を重んじて1日5回メッカの方角へ礼拝する宗教は何ですか？',
+      '世界の三大宗教のうち、唯一神アッラーを信仰し、聖典『クルアーン（コーラン）』を重んじて1日5回マッカ（メッカ）の方角へ礼拝する宗教は何ですか？',
     defaultStuckType: 'stuck_midway',
     sampleAttemptText: 'キリスト教と聖典や礼拝所の名前が混ざってしまった。',
     empathy: '西アジア発祥の2つの宗教は似ている点もあって混ざりやすいよね！',
@@ -234,7 +234,7 @@ export const BATCH3_SOCIAL_SEED: readonly SampleProblemSeed[] = [
       'モスクや「ラマダン（断食月）」ともセットで思い出してみよう。',
     ],
     miniHint: '例：「ムハンマドが開いた、モスクで礼拝する…」で書いてみよう',
-    steps: ['唯一神アッラー・聖典クルアーン・メッカへの礼拝はイスラム教の特徴'],
+    steps: ['唯一神アッラー・聖典クルアーン・マッカ（メッカ）への礼拝はイスラム教の特徴'],
     finalAnswerTex: '\\text{イスラム教}',
   }),
   soc({
@@ -271,7 +271,7 @@ export const BATCH3_SOCIAL_SEED: readonly SampleProblemSeed[] = [
         rows: [
           { label: '熱帯（東南アジア等）', values: ['高温多湿・スコール', '高床式で風通し重視'] },
           { label: '乾燥帯（西アジア等）', values: ['昼夜の気温差・砂嵐', '厚い壁と小さな窓'] },
-          { label: '寒帯（シベリア等）', values: ['厳寒・永久凍土', '二重窓・高い床'] },
+          { label: '冷帯〜寒帯（シベリア等）', values: ['厳寒・永久凍土', '二重窓・高い床'] },
         ],
       },
     },
@@ -401,7 +401,7 @@ export const BATCH3_SOCIAL_SEED: readonly SampleProblemSeed[] = [
           },
           {
             marker: '前1600年ごろ',
-            title: '黄河・長江流域の国家（殷）',
+            title: '黄河流域の国家（殷）',
             detail: '漢字のもととなる甲骨文字や青銅器を使う',
           },
           {
@@ -518,7 +518,10 @@ export const BATCH3_SOCIAL_SEED: readonly SampleProblemSeed[] = [
         columns: ['参加のしかた', '参加できる人の範囲'],
         rows: [
           { label: '古代アテネ', values: ['民会で市民が直接決定', '成年男性市民のみ（制限大）'] },
-          { label: '現代の日本', values: ['代表者を通す間接民主制', '満18歳以上のすべての国民'] },
+          {
+            label: '現代の日本',
+            values: ['代表者を通す間接民主制', '原則として満18歳以上のすべての国民'],
+          },
         ],
       },
     },
@@ -552,7 +555,7 @@ export const BATCH3_SOCIAL_SEED: readonly SampleProblemSeed[] = [
     defaultStuckType: 'stuck_midway',
     sampleAttemptText: '飛鳥時代の法隆寺と奈良時代の寺院を混同した。',
     empathy: '飛鳥・奈良・平安の有名なお寺がいっぺんに出ると、時代がズレやすいよね！',
-    gap: '法隆寺は **飛鳥時代（聖徳太子）**、問題文の2つは **710年の平城京遷都後の奈良時代** で、唐や西アジアの影響を強く受けたセットなんだ。',
+    gap: '法隆寺は **飛鳥時代（聖徳太子／厩戸王）**、問題文の2つは **710年の平城京遷都後の奈良時代** で、唐や西アジアの影響を強く受けたセットなんだ。',
     focus: [
       ['聖武天皇と大仏造立のねらい', '災害や流行病をしずめ、仏教の力で国を安定させようとしたよ。'],
       [
@@ -574,7 +577,7 @@ export const BATCH3_SOCIAL_SEED: readonly SampleProblemSeed[] = [
           {
             marker: '607年ごろ',
             title: '飛鳥文化（法隆寺など）',
-            detail: '聖徳太子のもと仏教文化が本格的に花開く',
+            detail: '聖徳太子（厩戸王）のもと仏教文化が本格的に花開く',
           },
           {
             marker: '710年',
@@ -758,7 +761,7 @@ export const BATCH3_SOCIAL_SEED: readonly SampleProblemSeed[] = [
           {
             marker: '1338年',
             title: '足利尊氏が征夷大将軍に',
-            detail: '京都の室町に幕府の基盤ができる',
+            detail: '京都に幕府を開く（1378年に室町へ御所移転）',
           },
           {
             marker: '1392年',
@@ -855,7 +858,7 @@ export const BATCH3_SOCIAL_SEED: readonly SampleProblemSeed[] = [
     unitId: 'soc_j1_muromachi_trade_culture',
     mextAspect: 'thinking',
     difficulty: 3,
-    title: '金閣の北山 vs 銀閣の東山は「華やかか、わび・さびか」',
+    title: '室町の2つの文化は「華やかか、わび・さびか」で見分ける',
     badge: '中1・比較表図解',
     problemText:
       '室町時代の「北山文化」と「東山文化」のうち、書院造（たたみ・ふすま・床の間）や雪舟の水墨画が生まれ、現代の和室や「わび・さび」につながった文化はどちらですか？また、その中心となる建物を何といいますか？',
@@ -948,7 +951,7 @@ export const BATCH3_SOCIAL_SEED: readonly SampleProblemSeed[] = [
         rows: [
           {
             label: '北部（北九州など）',
-            values: ['炭田と港の近さ', '鉄鋼・化学（北九州工業地域）'],
+            values: ['かつての炭田と港の近さ', '鉄鋼・化学（北九州工業地域）'],
           },
           { label: '中部（熊本・大分）', values: ['阿蘇のカルデラ・温泉', '観光・地熱発電'] },
           {
@@ -1104,11 +1107,11 @@ export const BATCH3_SOCIAL_SEED: readonly SampleProblemSeed[] = [
     defaultStuckType: 'stuck_midway',
     sampleAttemptText: '京浜や阪神と同じ印刷・化学だと思ってしまった。',
     empathy: '太平洋ベルトの工業地帯は「それぞれの看板商品」で見分けると一発だよ！',
-    gap: '京浜（出版・印刷・情報関連も強い）、阪神（金属・化学などバランス型）に対して、**中京は輸送用機械（特に1つの乗り物）の比率が飛び抜けて高い** のが特色だよ。',
+    gap: '京浜（出版・印刷・情報通信機械も強い）、阪神（金属・化学などバランス型）に対して、**中京は輸送用機械（特に1つの乗り物）の比率が飛び抜けて高い** のが特色だよ。',
     focus: [
       [
         'グラフの棒が1つだけ極端に長ければ中京',
-        '関連する部品工場も豊田市や浜松市周辺に広く集まっているよ。',
+        '関連する部品工場も豊田市周辺（隣接する東海工業地域の浜松市などを含む）に広く集まっているよ。',
       ],
       [
         '豊田市周辺に部品工場が広く集まる',
@@ -1127,7 +1130,7 @@ export const BATCH3_SOCIAL_SEED: readonly SampleProblemSeed[] = [
         caption: '太平洋ベルトの三大工業地帯の特色',
         columns: ['中心地域', '目立つ工業の特徴'],
         rows: [
-          { label: '京浜工業地帯', values: ['東京・神奈川', '出版・情報・電気機械など'] },
+          { label: '京浜工業地帯', values: ['東京・神奈川', '出版・情報通信機械・電気機械など'] },
           { label: '中京工業地帯', values: ['愛知・三重・岐阜等', '輸送用機械の割合が圧倒的'] },
           { label: '阪神工業地帯', values: ['大阪・兵庫', '金属・化学・食品など多様'] },
         ],
@@ -1139,7 +1142,7 @@ export const BATCH3_SOCIAL_SEED: readonly SampleProblemSeed[] = [
       null,
     ],
     hint: [
-      '豊田市や浜松市周辺で世界的に有名な「輸送用機械」は何かな？',
+      '豊田市周辺（隣接する東海工業地域の浜松市などを含む）で世界的に有名な「輸送用機械」は何かな？',
       '「〇〇工業」または「輸送用機械」の言葉で答えてみよう。',
     ],
     miniHint: '例：「豊田市周辺で盛んな…工業」と書いてみよう',
@@ -1210,7 +1213,7 @@ export const BATCH3_SOCIAL_SEED: readonly SampleProblemSeed[] = [
     unitId: 'soc_j2_chubu_kanto_tohoku_hokkaido',
     mextAspect: 'thinking',
     difficulty: 3,
-    title: '東京の「近郊農業」と北海道の「大規模畑作」は強みが別',
+    title: '関東の野菜づくりと北海道の大規模畑作は強みが別',
     badge: '中2・比較表図解',
     problemText:
       '大消費地の東京に近い関東地方（千葉・茨城・埼玉など）で、鮮度が落ちやすい葉物野菜などを安く早く届けるために発達した農業形態を何といいますか？また、北海道の大規模畑作（十勝平野など）と比べた強みを1つ挙げなさい。',
@@ -1278,7 +1281,7 @@ export const BATCH3_SOCIAL_SEED: readonly SampleProblemSeed[] = [
     unitId: 'soc_j2_edo_reforms_culture',
     mextAspect: 'knowledge',
     difficulty: 1,
-    title: '三大改革は「享保・寛政・天保」の順と担当者で固定',
+    title: '江戸の三大改革は「順番」と「担当者」で固定',
     badge: '中2・年表図解',
     problemText:
       '江戸時代の三大改革のうち、8代将軍・徳川吉宗が「上げ米の制」や「目安箱」「公事方御定書」などを進めた改革は何ですか？',
@@ -1407,7 +1410,7 @@ export const BATCH3_SOCIAL_SEED: readonly SampleProblemSeed[] = [
     unitId: 'soc_j2_edo_reforms_culture',
     mextAspect: 'thinking',
     difficulty: 3,
-    title: '元禄＝上方の華、化政＝江戸の庶民で作品を一発分類',
+    title: '江戸時代の2つの町人文化を「時期と地域」で一発分類',
     badge: '中2・比較表図解',
     problemText:
       '江戸時代の「元禄文化」と「化政文化」のうち、上方（京都・大坂）の町人を中心に栄え、井原西鶴の浮世草子や近松門左衛門の人形浄瑠璃が生まれたのはどちらですか？また、葛飾北斎や歌川広重の浮世絵はどちらの文化ですか？',
@@ -1654,7 +1657,7 @@ export const BATCH3_SOCIAL_SEED: readonly SampleProblemSeed[] = [
     unitId: 'soc_j2_treaty_revision_economy',
     mextAspect: 'knowledge',
     difficulty: 1,
-    title: '条約改正は「1894・陸奥」→「1911・小村」の2段ジャンプ',
+    title: '条約改正は「1894年→1911年」の2段ジャンプで整理',
     badge: '中2・年表図解',
     problemText:
       '江戸末期に結ばれた不平等条約の改正で、1894年に領事裁判権の撤廃に成功した外務大臣と、1911年に関税自主権の回復に成功した外務大臣を順に答えなさい。',
@@ -2015,7 +2018,7 @@ export const BATCH3_SOCIAL_SEED: readonly SampleProblemSeed[] = [
           },
           {
             label: '意思決定ルール',
-            values: ['総会・理事会とも全会一致', '総会は多数決、安保理に拒否権'],
+            values: ['総会・理事会とも重要事項は全会一致', '総会は多数決、安保理に拒否権'],
           },
           {
             label: '制裁手段',
@@ -2026,7 +2029,7 @@ export const BATCH3_SOCIAL_SEED: readonly SampleProblemSeed[] = [
     },
     textbook: [
       '国際連盟の限界',
-      '提唱国アメリカの不参加、総会・理事会の全会一致原則、軍事的制裁手段の欠如などから、1930年代の侵略行動を十分に抑止できなかった。',
+      '提唱国アメリカの不参加、総会・理事会の重要事項の全会一致原則、軍事的制裁手段の欠如などから、1930年代の侵略行動を十分に抑止できなかった。',
       null,
     ],
     hint: [
@@ -2036,9 +2039,9 @@ export const BATCH3_SOCIAL_SEED: readonly SampleProblemSeed[] = [
     miniHint: '例：「…の不参加と、…の原則（または軍事制裁なし）」と書いてみよう',
     steps: [
       '提唱国であるアメリカが参加しなかった（独・ソも当初不参加）',
-      '全会一致の原則で決定が難しく、軍事的制裁の手段を持たなかった',
+      '重要事項の全会一致の原則で決定が難しく、軍事的制裁の手段を持たなかった',
     ],
-    finalAnswerTex: '\\text{アメリカの不参加・全会一致の原則}',
+    finalAnswerTex: '\\text{アメリカの不参加・重要事項の全会一致}',
   }),
 
   // 12. soc_j3_cold_war_modern_japan
@@ -2054,7 +2057,7 @@ export const BATCH3_SOCIAL_SEED: readonly SampleProblemSeed[] = [
     defaultStuckType: 'stuck_midway',
     sampleAttemptText: '1956年の日ソ共同宣言や1960年の改定と時期がずれた。',
     empathy: '戦後外交は「1951・1956・1960・1972」と年号が並ぶから1本の軸に並べよう！',
-    gap: '冷戦が深まる中で **GHQの占領が終わった年（1951年）** に、**48か国との講和** と **米軍駐留の約束** の2本が同日にセットで署名されたんだよ。',
+    gap: '冷戦が深まる中、1951年に **48か国との講和** と **米軍駐留の約束** の2本が同日に署名され、**翌1952年の発効でGHQの占領が終了** したんだよ。',
     focus: [
       [
         '1951年はソ連・中国などが不参加',
@@ -2133,7 +2136,7 @@ export const BATCH3_SOCIAL_SEED: readonly SampleProblemSeed[] = [
       ['その後の日本企業の進化', '省エネルギー技術や自動車・電気機器の効率化が一気に進んだよ。'],
     ],
     analogy: [
-      'ガソリンが突然4倍の値段になったら',
+      '原油価格が突然4倍になったら',
       'トラックも工場も電気も全部原油まかせだったところに値上げが直撃して、物の値段が急上昇（狂乱物価）し、成長がピタッと止まったんだよ。',
     ],
     visual: {
@@ -2937,7 +2940,7 @@ export const BATCH3_SOCIAL_SEED: readonly SampleProblemSeed[] = [
           {
             marker: '1945年',
             title: '国際連合の発足',
-            detail: '第二次大戦の反省からニューヨークに本部設立',
+            detail: '第二次大戦の反省から発足（本部はニューヨーク）',
           },
           {
             marker: '1992年',

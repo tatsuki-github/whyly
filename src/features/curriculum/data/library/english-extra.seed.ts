@@ -11,7 +11,8 @@ export const ENGLISH_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
     unitId: 'eng_j1_be_vs_do',
     title: 'be動詞と一般動詞、なぜ一緒に置かない？',
     badge: '中1・比較表図解',
-    problemText: '次の英文が不自然な理由を説明して直しなさい。\nI am play soccer.',
+    problemText:
+      '次の英文が文法的に誤っている理由を説明し、「ふだんサッカーをする」という意味で正しく直しなさい。\nI am play soccer.',
     defaultStuckType: 'unconvinced_by_answer',
     sampleAttemptText: '「私は〜です」だからつい am を入れたくなった。',
     explanation: {
@@ -38,7 +39,7 @@ export const ENGLISH_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
       whyExplanations: {
         analogy: {
           title: 'ステージのセンターは1人まで',
-          body: 'バンドのボーカル（動詞）が1つの曲に2人同時に別々のメロディで歌ったらごちゃごちゃになるよね。play がもう歌っているときは、am はマイクを渡して下がるイメージだよ。',
+          body: 'バンドのボーカル（動詞）が1つの曲に2人同時に別々のメロディで歌ったらごちゃごちゃになるよね。一般動詞がもう歌っているときは、be動詞はマイクを渡して下がるイメージだよ。',
         },
         visual: {
           title: '2種類の動詞を役割で比較',
@@ -58,7 +59,7 @@ export const ENGLISH_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
         },
         textbook: {
           title: '単文の述語動詞のルール',
-          body: '英語の現在形のふつうの文では、1つの主語に対して be動詞か一般動詞のどちらか一方だけを用いる。',
+          body: '英語の基本文（進行形・受動態・完了形を除く）では、1つの主語に対して be動詞か一般動詞のどちらか一方だけを用いる。',
           formulaTex: null,
         },
       },
@@ -68,7 +69,10 @@ export const ENGLISH_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
       },
       miniTeacherPromptHint: '例：「英語の1文には動詞が1つだけだから、動きの…」で書いてみよう',
       answerPath: {
-        steps: ['play（一般動詞）があるため be動詞 am を外す', 'I play soccer.'],
+        steps: [
+          'play（一般動詞）があるため be動詞 am を外す（今している途中なら I am playing soccer.）',
+          'I play soccer.',
+        ],
         finalAnswerTex: '\\text{I play soccer.}',
       },
     },
@@ -80,7 +84,7 @@ export const ENGLISH_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
     title: '現在進行形になぜ be動詞がいるの？',
     badge: '中1・比較表図解',
     problemText:
-      '「彼女は今、英語を勉強しています」を現在進行形にするとき、必要な2つの部品を説明しなさい。',
+      '「彼女は今、英語を勉強しています」を現在進行形にするとき、必要な2つの部品を説明して英文を完成させなさい。',
     defaultStuckType: 'dont_understand_problem',
     sampleAttemptText: 'studying だけで良さそうなのに、なぜ is を足すのか不思議。',
     explanation: {
@@ -105,7 +109,7 @@ export const ENGLISH_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
       whyExplanations: {
         analogy: {
           title: '「勉強中」の札を首からかける',
-          body: 'studying は「勉強中」というシールみたいなもの。それだけでは「彼女は、勉強中。」と少し不完全なので、あいだに「＝（です）」の be動詞を入れて「彼女は＝勉強中です」とつなぐイメージだよ。',
+          body: '動詞の -ing 形は「〜中」というシールみたいなもの。それだけでは「彼女は、〜中。」と少し不完全なので、あいだに「＝（です）」の be動詞を入れてつなぐイメージだよ。',
         },
         visual: {
           title: '現在形と現在進行形のちがい',
@@ -116,7 +120,7 @@ export const ENGLISH_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
             columns: ['現在形', '現在進行形'],
             rows: [
               { label: '表す時間', values: ['ふだんの習慣・事実', 'まさに今やっている途中'] },
-              { label: '使う部品', values: ['一般動詞だけ', 'be動詞 ＋ 動詞ing'] },
+              { label: '使う部品', values: ['一般動詞（または be動詞）', 'be動詞 ＋ 動詞ing'] },
             ],
           },
         },
@@ -177,12 +181,12 @@ export const ENGLISH_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
           body: '書類の左上に「過去」という赤いスタンプ（Did）をもう押してあるから、後ろの動詞にもう一回スタンプを押すと二重押しになっちゃうよね。だから後ろはまっさらな原形でいいんだ。',
         },
         visual: {
-          title: 'ふつうの文と疑問文の比較',
+          title: '肯定文と疑問文の比較',
           body: '過去の印がどこに付いているかを並べて見てみよう。',
           diagram: {
             kind: 'compare_table',
             caption: '過去形の肯定文と疑問文の役割分担',
-            columns: ['ふつうの文', '疑問文'],
+            columns: ['肯定文', '疑問文'],
             rows: [
               { label: '過去の印を持つ語', values: ['後ろの一般動詞', '先頭の Did'] },
               { label: '動詞の姿', values: ['過去形に変化', 'もとの形（原形）'] },
@@ -191,7 +195,7 @@ export const ENGLISH_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
         },
         textbook: {
           title: '一般動詞の過去の疑問文・否定文',
-          body: '過去の疑問文は「Did＋主語＋動詞の原形〜？」、否定文は「didn’t＋動詞の原形」を用いる。',
+          body: '一般動詞の過去の疑問文は「Did＋主語＋動詞の原形〜？」、否定文は「didn’t＋動詞の原形」を用いる。',
           formulaTex: null,
         },
       },
@@ -246,7 +250,7 @@ export const ENGLISH_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
       whyExplanations: {
         analogy: {
           title: '切符を買ってある旅 vs 思いつきの寄り道',
-          body: 'もう映画のチケットを予約して予定表に書いてあるなら「そこに向かって進んでいる」感覚。今友達と話していて「よし、行こうかな」とその場で決めたなら瞬間スイッチの感覚だよ。',
+          body: 'もう映画のチケットを予約して予定表に書いてあるなら「そこに向かって進んでいる」感覚。今友達と話していて「よし、行こう！」とその場で決めたなら瞬間スイッチの感覚だよ。',
         },
         visual: {
           title: '2つの未来表現のニュアンス比較',
@@ -310,14 +314,13 @@ export const ENGLISH_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
         },
         {
           title: '目的や原因を表すなら文全体を説明',
-          explanation:
-            '動詞のアクションが終わったあとに「なぜその行動をするか」を足すなら副詞的用法なんだ。',
+          explanation: '行動の目的や感情の原因・理由を足すなら副詞的用法なんだ。',
         },
       ],
       whyExplanations: {
         analogy: {
           title: '前の名詞にくっつく付箋（ふせん）',
-          body: '「a book（1冊の本）」のすぐ後ろに「読むための！」と小さな付箋をペタッと貼っているイメージ。前のモノを説明するセットで1つの塊として読もう。',
+          body: '「water（水）」などの名詞のすぐ後ろに「飲むための！」と小さな付箋をペタッと貼っているイメージ。前のモノを説明するセットで1つの塊として読もう。',
         },
         visual: {
           title: '不定詞3用法の位置と見分け方',
@@ -395,7 +398,7 @@ export const ENGLISH_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
           diagram: {
             kind: 'compare_table',
             caption: '比較級・最上級のパターン比較',
-            columns: ['短い語（1〜2音節）', '長い語（音節が多い）'],
+            columns: ['短い語（主に1音節など）', '長い語（音節が多い）'],
             rows: [
               { label: '比較級', values: ['語尾に -er を付ける', '前に more を置く'] },
               { label: '最上級', values: ['語尾に -est を付ける', '前に most を置く'] },
@@ -416,7 +419,7 @@ export const ENGLISH_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
       answerPath: {
         steps: [
           'tall は短い1音節の語なので taller',
-          'interesting は音節が長く -ing 型の語なので more interesting',
+          'interesting は音節が多く（3〜4音節） -ing 型の語なので more interesting',
         ],
         finalAnswerTex: '\\text{taller / more interesting}',
       },
@@ -456,7 +459,7 @@ export const ENGLISH_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
       whyExplanations: {
         analogy: {
           title: '過去分詞は「〜された状態」のシール',
-          body: '「割られた」というシールだけでは、昨日割られたのか今割られているのか分からないよね。だから先頭の be動詞が「今は」か「そのときは」かの時計役を務めるんだ。',
+          body: '「作られた」「掃除された」というシールだけでは、昨日されたのか今されている（習慣・状態）のか分からないよね。だから先頭の be動詞が「今は」か「そのときは」かの時計役を務めるんだ。',
         },
         visual: {
           title: '現在と過去の受動態を比較',
@@ -525,7 +528,7 @@ export const ENGLISH_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
       whyExplanations: {
         analogy: {
           title: 'スポットライトが「する側」か「される側」か',
-          body: 'カメラが「走っている犬」に向いているときは能動（-ing）、「誰かに作られたケーキ」に向いているときは受け身（過去分詞）。矢印が自分から出るか、外から受けるかで見よう。',
+          body: 'カメラが「公園で走っている犬（a dog running in the park）」に向いているときは能動（-ing）、「誰かに作られたケーキ（a cake made by him）」に向いているときは受け身（過去分詞）。矢印が自分から出るか、外から受けるかで見よう。',
         },
         visual: {
           title: '現在分詞と過去分詞の矢印くらべ',
@@ -535,7 +538,10 @@ export const ENGLISH_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
             caption: '分詞の後置修飾の見分け方',
             columns: ['現在分詞 (-ing)', '過去分詞'],
             rows: [
-              { label: '意味の関係', values: ['〜している（能動）', '〜されている（受動）'] },
+              {
+                label: '意味の関係',
+                values: ['〜している（能動）', '〜されている／〜された（受動）'],
+              },
               { label: 'つながる文法', values: ['現在進行形と同じ', '受動態と同じ'] },
             ],
           },
@@ -602,7 +608,7 @@ export const ENGLISH_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
             columns: ['前の名詞が「人」', '前の名詞が「モノ・動物」'],
             rows: [
               { label: '専用の語', values: ['who', 'which'] },
-              { label: '共通で使える語', values: ['that', 'that'] },
+              { label: '制限用法で共通（前置詞直後除く）', values: ['that', 'that'] },
             ],
           },
         },

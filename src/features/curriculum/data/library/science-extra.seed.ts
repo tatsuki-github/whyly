@@ -10,7 +10,7 @@ export const SCIENCE_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
     subjectId: 'science',
     unitId: 'sci_j1_plants',
     title: '植物は昼間、呼吸をしていないの？',
-    badge: '中1・比較表図解',
+    badge: '中2範囲・比較表図解',
     problemText: '植物が昼間に行う光合成と呼吸の関係を説明しなさい。',
     defaultStuckType: 'unconvinced_by_answer',
     sampleAttemptText: '昼は光合成、夜は呼吸だけと切り替わると思っていた。',
@@ -56,7 +56,7 @@ export const SCIENCE_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
         },
         textbook: {
           title: '光合成と呼吸の並行',
-          body: '植物は常に呼吸を行っているが、十分な光がある昼間は光合成の速度が呼吸を上回るため、見かけ上は二酸化炭素を吸収し酸素を放出する。',
+          body: '植物は常に呼吸を行っているが、十分な光がある昼間は光合成の速度が呼吸を上回るため、見かけ上は二酸化炭素を吸収し酸素を放出する（現行の学習指導要領では中2の範囲）。',
           formulaTex: null,
         },
       },
@@ -149,7 +149,7 @@ export const SCIENCE_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
     subjectId: 'science',
     unitId: 'sci_j1_pressure',
     title: '同じ重さなのに、とがった方が痛い理由は？',
-    badge: '中1・ステップ図解',
+    badge: '中2範囲・ステップ図解',
     problemText:
       '同じ重さのペットボトルでも、キャップを下にした方が手のひらに食い込んで痛く感じます。圧力の考え方で説明しなさい。',
     defaultStuckType: 'dont_understand_problem',
@@ -193,7 +193,7 @@ export const SCIENCE_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
         },
         textbook: {
           title: '圧力の定義と公式',
-          body: '単位面積あたりに垂直にはたらく力を圧力（単位: Pa）といい、力（N）÷ 面積（m²）で求める。',
+          body: '単位面積あたりに垂直にはたらく力を圧力（単位: Pa）といい、力（N）÷ 面積（m²）で求める（現行の学習指導要領では中2の範囲）。',
           formulaTex: 'P = \\frac{F}{S}',
         },
       },
@@ -321,7 +321,7 @@ export const SCIENCE_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
       whyExplanations: {
         analogy: {
           title: '動けない植物の「自給自足ハウス」',
-          body: '植物は自分の足でお弁当を買いに行けないし、骨もないよね。だから「頑丈なレンガ壁（細胞壁）」「太陽光キッチン（葉緑体）」「大きな水タンク（液胞）」を自分の部屋に備えているんだ。',
+          body: '植物は自分の足でお弁当を買いに行けないし、骨もないよね。だから「頑丈なレンガ壁」「太陽光キッチン」「大きな水タンク」を自分の部屋に備えているんだ。',
         },
         visual: {
           title: '共通パーツと植物だけのパーツ比較',
@@ -332,10 +332,10 @@ export const SCIENCE_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
             columns: ['動物細胞', '植物細胞'],
             rows: [
               { label: '共通の基本', values: ['核・細胞膜・細胞質', '核・細胞膜・細胞質'] },
-              { label: '体を支える壁', values: ['なし（骨で支える）', '細胞壁がある'] },
+              { label: '体を支える壁', values: ['なし（骨で支える）', '（体を支える外壁あり）'] },
               {
                 label: '光合成・大きな貯水',
-                values: ['なし（液胞は小さい）', '葉緑体・大きな液胞'],
+                values: ['なし（液胞は小さい）', '（光合成の粒・大きな袋あり）'],
               },
             ],
           },
@@ -349,7 +349,8 @@ export const SCIENCE_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
       nextStepHint: {
         firstAction:
           '「骨がない」「光で栄養を作る」の2つにそれぞれ対応するパーツ名をつなげてみよう。',
-        checkQuestion: 'もし動物が葉緑体を持っていたら、ご飯を食べなくてもどうなりそうかな？',
+        checkQuestion:
+          'もし動物が光で栄養を作るつくりを持っていたら、ご飯を食べなくてもどうなりそうかな？',
       },
       miniTeacherPromptHint: '例：「植物は骨がなく動けないから、壁・キッチン・…」で説明してみよう',
       answerPath: {
@@ -490,7 +491,7 @@ export const SCIENCE_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
         },
         textbook: {
           title: '分離の法則と顕性・潜性',
-          body: '対になっている遺伝子は減数分裂によって別々の生殖細胞に入る（分離の法則）。孫の代では遺伝子型の比が AA : Aa : aa = 1 : 2 : 1、形質の比が 丸 : しわ = 3 : 1 になる。',
+          body: '対になっている遺伝子は減数分裂によって別々の生殖細胞に入る（分離の法則）。孫の代では遺伝子の組み合わせの比が AA : Aa : aa = 1 : 2 : 1、形質の比が 丸 : しわ = 3 : 1 になる。',
           formulaTex: null,
         },
       },

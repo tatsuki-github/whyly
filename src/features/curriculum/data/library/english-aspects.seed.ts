@@ -17,7 +17,7 @@ export const ENGLISH_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     unitId: 'eng_j1_be_vs_do',
     mextAspect: 'knowledge',
     difficulty: 1,
-    title: 'be動詞の否定・疑問の基本ルール',
+    title: 'be動詞の疑問文の基本ルール',
     badge: '中1・ステップ図解',
     problemText: '次の文を疑問文に直しなさい。\nShe is a student.',
     defaultStuckType: 'stuck_midway',
@@ -64,7 +64,8 @@ export const ENGLISH_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     difficulty: 3,
     title: 'be動詞と一般動詞が「1つの文で同居NG」な理由',
     badge: '中1・比較表図解',
-    problemText: '次の英文が不自然な理由を説明して正しく直しなさい。\nI am play soccer.',
+    problemText:
+      '次の英文が文法的に誤っている理由を説明し、「ふだんサッカーをする」という意味で正しく直しなさい。\nI am play soccer.',
     defaultStuckType: 'unconvinced_by_answer',
     sampleAttemptText: '「私は〜です」の意味だと思って I am をいつも先頭に書いてしまった。',
     empathy: '「I = am」ってセットで覚えちゃうから、つい前に出しちゃうよね！',
@@ -103,7 +104,7 @@ export const ENGLISH_ASPECTS_SEED: readonly SampleProblemSeed[] = [
       '「ふだんサッカーをする」と言いたいなら、どちらの動詞を残せば自然かな？',
     ],
     miniHint: '例：「ふつうの文には動詞を2つ並べないから…」で書いてみよう',
-    steps: ['不要な am を取る', 'I play soccer.'],
+    steps: ['不要な am を取る（今している途中なら I am playing soccer.）', 'I play soccer.'],
     finalAnswerTex: '\\text{I play soccer.}',
   }),
 
@@ -121,7 +122,7 @@ export const ENGLISH_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     empathy: '三単現の s は「1つの文に1回だけ」と覚えておけばミスがゼロになるよ！',
     gap: '疑問文で先頭に **does を出した時点で、s のマークは does に引っ越し済み** だから、後ろの動詞は原形に戻すんだ。',
     focus: [
-      ['主語が I/you 以外の単数1人', '現在の話なら一般動詞に s / es が付くよ。'],
+      ['主語が I/you 以外の単数1人・1つ', '現在の話なら一般動詞に s / es が付くよ。'],
       ['Does / doesn’t の後ろは原形', 's を2回付けると二重表示になってしまうよ。'],
     ],
     analogy: [
@@ -158,17 +159,17 @@ export const ENGLISH_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     unitId: 'eng_j1_third_singular',
     mextAspect: 'thinking',
     difficulty: 3,
-    title: 'Ken and Mike は複数！s が要らない判定',
+    title: 'and でつないだ主語は複数！s が要らない判定',
     badge: '中1・比較表図解',
     problemText: '次の（　）に合う形を選びなさい。\nKen and Mike ( play / plays ) baseball.',
     defaultStuckType: 'unconvinced_by_answer',
     sampleAttemptText: '直前の Mike が1人だから plays を選んでしまった。',
     empathy: '直前の単語だけ見ちゃうと引っかかる、定番の主語チェック問題だよ！',
-    gap: '主語は **「Ken and Mike」全体で2人（＝ they と同じ複数）** だから、三人称「単数」のルールは当てはまらないんだ。',
+    gap: '主語が **「A and B」の2人組（＝ they と同じ複数）** のときは、三人称「単数」のルールは当てはまらないんだ。',
     focus: [
       [
         '主語を代名詞1語に置き換える',
-        'Ken and Mike → they、My sister → she のように変換してみよう。',
+        'Tom and Yuki → they、My sister → she のように変換してみよう。',
       ],
       ['he / she / it のときだけ s', 'they・we・I・you に置き換わるなら動詞は原形のままだよ。'],
     ],
@@ -185,7 +186,7 @@ export const ENGLISH_ASPECTS_SEED: readonly SampleProblemSeed[] = [
         columns: ['代名詞換算', '動詞の語尾'],
         rows: [
           { label: 'My brother', values: ['he（単数）', 's が必要'] },
-          { label: 'Ken and Mike', values: ['they（複数）', '原形のまま'] },
+          { label: 'Tom and Yuki', values: ['they（複数）', '原形のまま'] },
         ],
       },
     },
@@ -198,7 +199,7 @@ export const ENGLISH_ASPECTS_SEED: readonly SampleProblemSeed[] = [
       '「Ken and Mike」の2人をひとまとめにして代名詞に変えると何になるかな？',
       'それが複数なら、動詞には s を付けるべきか外すべきかな？',
     ],
-    miniHint: '例：「Ken and Mike は2人で they と同じだから…」で書いてみよう',
+    miniHint: '例：「主語は2人組で複数扱いだから…」で書いてみよう',
     steps: ['主語は2人組（they と同等の複数）', '原形 play を選ぶ'],
     finalAnswerTex: '\\text{play}',
   }),
@@ -216,12 +217,12 @@ export const ENGLISH_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     defaultStuckType: 'stuck_midway',
     sampleAttemptText: 'They running にして be動詞を落としたり、runing と n を1つにした。',
     empathy: '「be動詞」と「つづり（n を重ねる）」の2つを順番に確認すれば完璧だよ！',
-    gap: '進行形は必ず **am / is / are ＋ 動詞の ing 形** の2点セットで、run のような短母音＋子音字は最後の子音を重ねるんだ。',
+    gap: '**現在**進行形は必ず **am / is / are ＋ 動詞の ing 形** の2点セットで、「1音節（またはアクセントのある）短母音＋子音字1文字」で終わる動詞は最後の子音を重ねるんだ。',
     focus: [
-      ['主語に合う be動詞をセット', 'They の相棒は are だよ。'],
+      ['主語に合う be動詞をセット', 'I→am、単数→is、you / 複数→are と使い分けるよ。'],
       [
-        'run の ing 形は子音を2つ重ねる',
-        '「短母音＋子音1文字」で終わる短い動詞は末尾をダブルにするルールだよ。',
+        '短母音＋子音1文字は末尾を重ねる',
+        '「1音節（またはアクセントのある）短母音＋子音1文字」で終わる動詞は末尾をダブルにするルールだよ（open / visit のようにアクセントが前にある語は重ねないよ）。',
       ],
     ],
     analogy: [
@@ -235,8 +236,8 @@ export const ENGLISH_ASPECTS_SEED: readonly SampleProblemSeed[] = [
         kind: 'step_flow',
         caption: '現在進行形の組み立て',
         steps: [
-          { title: '1. 主語に合う be動詞', detail: 'They なら are を動詞の前に置く' },
-          { title: '2. 動詞を ing 形へ', detail: 'run → 末尾の子音を重ねて ing' },
+          { title: '1. 主語に合う be動詞', detail: '単数なら is、複数なら are を動詞の前に置く' },
+          { title: '2. 動詞を ing 形へ', detail: 'swim 等は末尾の子音を重ねて ing' },
         ],
       },
     },
@@ -249,7 +250,7 @@ export const ENGLISH_ASPECTS_SEED: readonly SampleProblemSeed[] = [
       '主語 They に対応する be動詞は何を置けばいいかな？',
       '動詞 run に ing を付けるとき、最後の文字 n はどうなるか思い出せるかな？',
     ],
-    miniHint: '例：「be動詞＋ing のセットにして、run は n を…」で書いてみよう',
+    miniHint: '例：「be動詞＋ing のセットにして、末尾の子音を…」で書いてみよう',
     steps: ['are ＋ running', 'They are running in the park.'],
     finalAnswerTex: '\\text{They are running in the park.}',
   }),
@@ -258,7 +259,7 @@ export const ENGLISH_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     unitId: 'eng_j1_progressive',
     mextAspect: 'thinking',
     difficulty: 3,
-    title: 'know や like を進行形にしない理由',
+    title: '状態動詞を進行形にしない理由',
     badge: '中1・比較表図解',
     problemText:
       '次のうち、現在進行形として自然な英文はどちらですか？\n(A) She is reading a book.　(B) She is knowing him.',
@@ -269,7 +270,7 @@ export const ENGLISH_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     focus: [
       [
         '途中で「ストップ！」できるか試す',
-        '「読む」は途中で止められる動作だけど、「知っている」は止められない状態だよ。',
+        '「走る・食べる」は途中で止められる動作だけど、「好き・欲しい」は止められない状態だよ。',
       ],
       ['代表の状態動詞をチェック', 'know / like / have（持っている）はふつう現在形で表すよ。'],
     ],
@@ -285,8 +286,8 @@ export const ENGLISH_ASPECTS_SEED: readonly SampleProblemSeed[] = [
         caption: '進行形にできる動詞・できない動詞',
         columns: ['途中で止められるか', '進行形'],
         rows: [
-          { label: '動作動詞 (read/run)', values: ['止められる', '○（OK）'] },
-          { label: '状態動詞 (know/like)', values: ['続けられる状態', '×（現在形を使う）'] },
+          { label: '動作動詞 (play/run)', values: ['止められる', '○（OK）'] },
+          { label: '状態動詞 (like/want)', values: ['止められない（状態）', '×（現在形を使う）'] },
         ],
       },
     },
@@ -316,10 +317,10 @@ export const ENGLISH_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     defaultStuckType: 'stuck_midway',
     sampleAttemptText: 'Did he went と過去形のまま残してしまった。',
     empathy: '過去形でも Does とまったく同じ！「Did を出したら動詞は原形」だよ。',
-    gap: '先頭の **Did がすでに過去を表している** から、後ろの **went は元の形 go に戻す** んだ。',
+    gap: '先頭の **Did がすでに過去を表している** から、後ろの **過去形の動詞は原形に戻す** んだ。',
     focus: [
-      ['過去の合図は文頭の Did', 'went をそのままにすると過去が二重になってしまうよ。'],
-      ['不規則動詞のペアを戻せるように', 'go ↔ went、see ↔ saw、eat ↔ ate はセットで覚えよう。'],
+      ['過去の合図は文頭の Did', '後ろの動詞も過去形のままにすると過去が二重になってしまうよ。'],
+      ['不規則動詞のペアを戻せるように', 'see ↔ saw、eat ↔ ate、buy ↔ bought はセットで覚えよう。'],
     ],
     analogy: [
       'タイムマシンのボタンを押す役目',
@@ -333,7 +334,7 @@ export const ENGLISH_ASPECTS_SEED: readonly SampleProblemSeed[] = [
         caption: '過去疑問文の組み立て',
         steps: [
           { title: '1. 先頭に Did を置く', detail: '主語が何人でも過去はすべて Did' },
-          { title: '2. 過去形を原形に戻す', detail: '不規則動詞 went の原形に戻す' },
+          { title: '2. 過去形を原形に戻す', detail: '不規則動詞（ate → eat など）も原形に' },
         ],
       },
     },
@@ -346,7 +347,7 @@ export const ENGLISH_ASPECTS_SEED: readonly SampleProblemSeed[] = [
       'went の元の形（原形）は何という単語だったかな？',
       '先頭に Did を置いてその原形と並べるとどんな疑問文になるかな？',
     ],
-    miniHint: '例：「Did が過去を表すから went を原形に…」で書いてみよう',
+    miniHint: '例：「Did が過去を表すから動詞を原形に…」で書いてみよう',
     steps: ['先頭に Did、went を go に戻す', 'Did he go to Kyoto yesterday?'],
     finalAnswerTex: '\\text{Did he go to Kyoto yesterday?}',
   }),
@@ -511,17 +512,17 @@ export const ENGLISH_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     defaultStuckType: 'stuck_midway',
     sampleAttemptText: '「本を読むこと」と無理やり名詞的に訳してしまった。',
     empathy: '日本語訳を3つあてはめて「どの単語を飾っているか」を見ると一発だよ！',
-    gap: '「〜する**ため**に」と目的で動詞を飾るときは **副詞的用法** なんだ。',
+    gap: 'to 不定詞は **「名詞的（こと）」「形容詞的（ための）」「副詞的（ために／して）」** の3つを、文の中での働きから見分けられるんだ。',
     focus: [
       [
         '文の骨組みから独立しているか',
-        'I went to the library. だけでも文は成り立つよ（理由・目的を足しているだけ）。',
+        'to の手前の文だけで成り立つか試してみよう（理由・目的を足しているだけのこともあるよ）。',
       ],
       ['3つの訳をテスト', 'こと（名詞）・ための（形容詞）・ために（副詞）を当てて確認しよう。'],
     ],
     analogy: [
       '「なんで行ったの？」への答えカード',
-      '図書館へ行った（骨格）＋ 何しに？（本を読む**ため**に）。動詞の動きの理由を説明するカードが副詞的用法だよ。',
+      '駅へ走った（骨格）＋ 何しに？（バスに乗る**ため**に）。動詞の動きの目的を説明するカードが副詞的用法だよ。',
     ],
     visual: {
       title: 'to 不定詞の3用法チェック表',
@@ -538,7 +539,7 @@ export const ENGLISH_ASPECTS_SEED: readonly SampleProblemSeed[] = [
       },
     },
     textbook: [
-      '不定詞の副詞的用法（目的）',
+      'to 不定詞の3用法と目的の副詞的用法',
       '動詞の後ろに置かれて「〜するために」と動作の目的を表す to＋動詞の原形は副詞的用法である。',
       null,
     ],
@@ -555,9 +556,9 @@ export const ENGLISH_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     unitId: 'eng_j2_infinitive',
     mextAspect: 'thinking',
     difficulty: 3,
-    title: 'something cold to drink の語順が逆っぽくなる理由',
+    title: 'something＋形容詞＋to不定詞の語順が逆っぽくなる理由',
     badge: '中2・ステップ図解',
-    problemText: '「何か冷たい飲み物」を英語に並べなさい（cold, to drink, something）。',
+    problemText: '「何か冷たい飲み物」を英語の語順に並べ替えなさい（cold, to drink, something）。',
     defaultStuckType: 'dont_understand_problem',
     sampleAttemptText: 'cold something to drink と日本語の語順どおりに並べてしまった。',
     empathy: '形容詞と不定詞の両方が -thing を飾るとき、テストで超よく狙われる語順だよ！',
@@ -566,12 +567,12 @@ export const ENGLISH_ASPECTS_SEED: readonly SampleProblemSeed[] = [
       ['-thing は形容詞を後ろに置く', 'ふつうは cold water だけど、something は必ず後ろへ回すよ。'],
       [
         'to 不定詞は一番後ろのまとめ役',
-        '短い1語（cold）を先に置き、長い塊（to drink）を末尾へ逃がす英語のリズムだよ。',
+        '短い1語の形容詞を先に置き、長い to 不定詞の塊を末尾へ逃がす英語のリズムだよ。',
       ],
     ],
     analogy: [
       '軽い荷物を前、長い荷物を後ろ',
-      '中心（something）のすぐ隣に短い形容詞（cold）を置いて、長い説明（to drink）を最後尾に回すと聞き取りやすいんだ。',
+      '中心（something）のすぐ隣に短い形容詞（hot）を置いて、長い説明（to eat）を最後尾に回すと聞き取りやすいんだ。',
     ],
     visual: {
       title: 'something の語順3ステップ',
@@ -581,8 +582,8 @@ export const ENGLISH_ASPECTS_SEED: readonly SampleProblemSeed[] = [
         caption: '-thing ＋ 形容詞 ＋ 不定詞',
         steps: [
           { title: '1. something を先頭へ', detail: '-thing 系は後ろから飾られる特別ルール' },
-          { title: '2. 1語の形容詞', detail: 'cold / hot / interesting など' },
-          { title: '3. to 不定詞を最後へ', detail: 'to drink / to read などの説明句' },
+          { title: '2. 1語の形容詞', detail: 'hot / interesting / sweet など' },
+          { title: '3. to 不定詞を最後へ', detail: 'to eat / to read などの説明句' },
         ],
       },
     },
@@ -654,10 +655,10 @@ export const ENGLISH_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     unitId: 'eng_j2_gerund',
     mextAspect: 'thinking',
     difficulty: 3,
-    title: 'stop to smoke と stop smoking で意味が激変する理由',
+    title: 'stop to talk と stop talking で意味が激変する理由',
     badge: '中2・比較表図解',
     problemText:
-      '「雨を見て歩くのをやめた」には stop to walk と stop walking のどちらを使いますか？',
+      '「雨が降ってきたので歩くのをやめた」には stop to walk と stop walking のどちらを使いますか？',
     defaultStuckType: 'unconvinced_by_answer',
     sampleAttemptText: 'どちらも「歩くのをやめる」だと思って to walk を選んでしまった。',
     empathy: '高校入試でも大人気！意味が真逆になるおもしろいペアだよ。',
@@ -812,7 +813,7 @@ export const ENGLISH_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     defaultStuckType: 'stuck_midway',
     sampleAttemptText: 'is built と現在形にしてしまったり、was を抜かした。',
     empathy: '「built」だけ見て安心しがちだけど、**時制は前の be動詞が担当** しているよ！',
-    gap: '受動態は **be動詞（時制） ＋ 過去分詞（受け身）**。last year があるから be動詞を **過去形の was** にするんだ。',
+    gap: '受動態は **be動詞（時制） ＋ 過去分詞（受け身）**。時の言葉に合わせて **be動詞を現在形か過去形に切り替える** んだ。',
     focus: [
       [
         '主語の単数/複数と時制を確認',
@@ -959,7 +960,7 @@ export const ENGLISH_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     title: '現在完了で yesterday を使えない理由',
     badge: '中3・比較表図解',
     problemText:
-      '次の英文が文法的に不自然な理由を説明して直しなさい。\nI have visited Nara yesterday.',
+      '次の英文が文法的に誤っている理由を説明して直しなさい。\nI have visited Nara yesterday.',
     defaultStuckType: 'unconvinced_by_answer',
     sampleAttemptText: '「昨日行ったことがある」でも良さそうに思えてしまった。',
     empathy: 'ここ、現在完了の「核心」をつく超良問だよ！',
@@ -993,7 +994,7 @@ export const ENGLISH_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     },
     textbook: [
       '現在完了形と明確な過去時制語の共起制限',
-      'yesterday, last 〜, 〜 ago, When ...? など過去の特定時点を示す語句とは現在完了形を用いず、過去形を使用する。',
+      'yesterday, last 〜, 〜 ago, When ...? など過去の特定時点を示す語句とは現在完了形を用いず、過去形を使用する（※ただし起点を示す since 〜 ago の形を除く）。',
       null,
     ],
     hint: [
@@ -1011,10 +1012,10 @@ export const ENGLISH_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     unitId: 'eng_j3_participle',
     mextAspect: 'knowledge',
     difficulty: 1,
-    title: '現在分詞（ing）と過去分詞（ed）の「する／される」判定',
+    title: '現在分詞（ing）と過去分詞（p.p.）の「する／される」判定',
     badge: '中3・比較表図解',
     problemText:
-      '「テーブルの上にある、ケンによって書かれた手紙」で正しい形を選びなさい。\na letter ( writing / written ) by Ken',
+      '「ケンによって書かれた手紙」で正しい形を選びなさい。\na letter ( writing / written ) by Ken',
     defaultStuckType: 'stuck_midway',
     sampleAttemptText: 'by を見落として ing の方を選んでしまった。',
     empathy: '飾られる名詞（a letter）に「自分で書くの？書かれるの？」と聞くだけで一発だよ！',
@@ -1039,7 +1040,7 @@ export const ENGLISH_ASPECTS_SEED: readonly SampleProblemSeed[] = [
         columns: ['名詞との関係', '例'],
         rows: [
           { label: '現在分詞 (~ing)', values: ['〜している（能動）', 'a boy running fast'] },
-          { label: '過去分詞 (p.p.)', values: ['〜された（受動）', 'a book read by many'] },
+          { label: '過去分詞 (p.p.)', values: ['〜された（受動）', 'a book read by many people'] },
         ],
       },
     },
@@ -1091,7 +1092,7 @@ export const ENGLISH_ASPECTS_SEED: readonly SampleProblemSeed[] = [
         caption: '前置修飾と後置修飾のルール',
         steps: [
           { title: '1. 1語だけなら前', detail: 'a sleeping baby のように直前へ置く' },
-          { title: '2. 2語以上なら後ろ', detail: 'a baby sleeping in the bed と後ろへ' },
+          { title: '2. 2語以上なら後ろ', detail: 'a baby sleeping on the bed と後ろへ' },
         ],
       },
     },
@@ -1148,7 +1149,7 @@ export const ENGLISH_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     },
     textbook: [
       '関係代名詞 who / which / that',
-      '主格の関係代名詞は、先行詞が人のとき who、人以外（物・動物）のとき which を用いる。that は両方に使える。',
+      '主格の関係代名詞は、先行詞が人のとき who、人以外（物・動物）のとき which を用いる。中学で扱う制限用法（カンマなし・前置詞の直後を除く）では、that は両方に使える。',
       null,
     ],
     hint: [
@@ -1225,7 +1226,7 @@ export const ENGLISH_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     defaultStuckType: 'stuck_midway',
     sampleAttemptText: 'boxs / citys のようにただ s を付けてしまった。',
     empathy: '語尾の発音のしやすさで変化パターンが決まっているんだよ！',
-    gap: '**s / x / sh / ch / o で終わる語は -es**、**子音字＋y は y を i に変えて -es** を付けるルールなんだ。',
+    gap: '**s / x / sh / ch と一部の o（tomatoes 等）で終わる語は -es**（※piano / photo / radio などは -s）、**子音字＋y は y を i に変えて -es** を付けるルールなんだ。',
     focus: [
       ['box は x で終わるので -es', '「ボックスズ」と言いやすくするために e がはさまるよ。'],
       [
@@ -1284,7 +1285,7 @@ export const ENGLISH_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     ],
     analogy: [
       '「私の〜（途中）」vs「私のもの（完結）」',
-      '「このカバンは私の。」と途切れて終わらないよう、名詞ごと包んだ mine でピシッと文を締めるよ。',
+      '「このペンはあなたの。」と途切れて終わらないよう、名詞ごと包んだ所有代名詞でピシッと文を締めるよ。',
     ],
     visual: {
       title: '所有格 vs 所有代名詞の比較',
@@ -1295,7 +1296,7 @@ export const ENGLISH_ASPECTS_SEED: readonly SampleProblemSeed[] = [
         columns: ['後ろの名詞', '例'],
         rows: [
           { label: 'my / your', values: ['必ず必要', 'This is my bag.'] },
-          { label: 'mine / yours', values: ['置かない（単体）', 'This bag is mine.'] },
+          { label: 'mine / yours', values: ['置かない（単体）', 'This pen is yours.'] },
         ],
       },
     },
@@ -1382,7 +1383,10 @@ export const ENGLISH_ASPECTS_SEED: readonly SampleProblemSeed[] = [
         'Who が「誰が（主語）」か「誰を（目的語）」か',
         '主語が分からないときは、主語を Who に入れ替えるだけで完成するよ。',
       ],
-      ['Who はいつでも三人称単数扱い', 'Who plays / Who is のように単数形で受けるのが原則だよ。'],
+      [
+        '複数と決まっていなければ三人称単数扱い',
+        'Who plays / Who is のように原則は単数形で受けるよ（Who are they? のように複数を受ける場合もある）。',
+      ],
     ],
     analogy: [
       '犯人の席を「？」に入れ替えただけ',
@@ -1402,7 +1406,7 @@ export const ENGLISH_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     },
     textbook: [
       '疑問詞が主語の疑問文',
-      'who / what 自体が主語になるときは do/does/did を用いず、平叙文の語順で三人称単数扱いとする。',
+      'who / what 自体が主語になるとき、肯定の文では do/does/did を用いず、平叙文の語順で複数と決まっていなければ原則として三人称単数扱いとする（否定文では Who didn’t come? のように用いる）。',
       null,
     ],
     hint: [
@@ -1478,8 +1482,8 @@ export const ENGLISH_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     gap: '「〜しなければならなかった」の過去表現には **must ではなく have to の過去形 had to** を使うんだ。',
     focus: [
       [
-        'must には過去形・未来形がない',
-        '過去は had to、未来は will have to がすべて代役を務めるよ。',
+        'must には過去形・未来形の語形変化がない',
+        '過去形がないので過去は had to を使うよ。未来も will have to で表せる（I must go tomorrow. のように現在の形で未来の義務を表すことも可能）。',
       ],
       ['had to の後ろも原形', '動詞の stay は原形のまま続けられるよ。'],
     ],
@@ -1596,8 +1600,14 @@ export const ENGLISH_ASPECTS_SEED: readonly SampleProblemSeed[] = [
         caption: '理由と結果の接続詞（排他ルール）',
         columns: ['置く場所', '正しい例文'],
         rows: [
-          { label: 'because', values: ['理由の文の頭', 'Because I was tired, I slept.'] },
-          { label: 'so', values: ['結果の文の頭（真ん中）', 'I was tired, so I slept.'] },
+          {
+            label: 'because',
+            values: ['理由の文の頭', 'Because I was tired, I went to bed early.'],
+          },
+          {
+            label: 'so',
+            values: ['結果の文の頭（真ん中）', 'I was tired, so I went to bed early.'],
+          },
         ],
       },
     },
@@ -1672,14 +1682,14 @@ export const ENGLISH_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     defaultStuckType: 'unconvinced_by_answer',
     sampleAttemptText: 'did を消したまま leave を原形にして過去の意味が消えてしまった。',
     empathy: 'ここ、does のときと同じくテストで超よく狙われるポイントだよ！',
-    gap: '間接疑問文では **did を外す代わりに、過去形の印を動詞へ返して left にする** んだ。',
+    gap: '間接疑問文では **did を外す代わりに、過去形の印を後ろの動詞へ返して過去形にする** んだ。',
     focus: [
       ['全体が疑問文だから文末は ?', 'Do you know ...? 自体が質問なので最後は ? を付けるよ。'],
       ['中身の did を消して過去形を復活', 'when の直後は「主語＋過去形の動詞」にするよ。'],
     ],
     analogy: [
       '預けていた「過去タイムスタンプ」を受け取る',
-      'did が預かっていた「過去」のスタンプを、did が帰るタイミングで leave に返してあげると left に変身するんだ。',
+      'did が預かっていた「過去」のスタンプを、did が帰るタイミングで元の動詞に返してあげると過去形に変身するんだ。',
     ],
     visual: {
       title: 'did あり直接疑問 vs 間接疑問',
@@ -1689,8 +1699,11 @@ export const ENGLISH_ASPECTS_SEED: readonly SampleProblemSeed[] = [
         caption: '過去の間接疑問文での変化',
         columns: ['語順', '動詞の形'],
         rows: [
-          { label: '直接疑問文', values: ['When did she leave?', 'did ＋ 原形'] },
-          { label: '間接疑問文', values: ['when ＋ 主語 ＋ 過去形', 'did なし・不規則過去形'] },
+          { label: '直接疑問文', values: ['When did he come?', 'did ＋ 原形'] },
+          {
+            label: '間接疑問文',
+            values: ['when ＋ 主語 ＋ 過去形', 'did なし・過去形（規則／不規則）'],
+          },
         ],
       },
     },

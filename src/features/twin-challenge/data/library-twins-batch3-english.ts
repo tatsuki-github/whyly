@@ -110,7 +110,7 @@ export const LIBRARY_BATCH3_ENGLISH_TWINS_BY_SAMPLE_ID: Readonly<
   },
   sample_eng_j1_prepositions_time_place_ta: {
     problemText:
-      '次の（　）に合う前置詞を選びなさい。\nShe woke up early ( in / on / at ) Monday evening.',
+      '次の（　）に合う前置詞を選びなさい。\nShe came home early ( in / on / at ) Monday evening.',
     hintText: 'ただの夜ではなく曜日が付いて特定の1日になっているので、日のルールが優先されるよ！',
     answerPath: {
       steps: ['Monday が付いた特定の日なので on'],
@@ -258,7 +258,7 @@ export const LIBRARY_BATCH3_ENGLISH_TWINS_BY_SAMPLE_ID: Readonly<
   // 10. eng_j2_reading_email_notice
   sample_eng_j2_reading_email_notice_kb: {
     problemText:
-      '次の案内文を読んで、平日の開館時刻を英語で答えなさい。\n[City Library]\nPlace: Green Street\nOpening Hours: 9:30 a.m. - 6:00 p.m.\nClosed: Mondays',
+      '次の案内文を読んで、火曜〜日曜（開館日）の開館時刻を英語で答えなさい。\n[City Library]\nPlace: Green Street\nOpening Hours: 9:30 a.m. - 6:00 p.m.\nClosed: Mondays',
     hintText: '「Opening Hours」の行を見て、始まり（開館）の時刻だけ抜き出そう！',
     answerPath: {
       steps: ['Opening Hours の最初の時刻を確認'],
@@ -287,7 +287,7 @@ export const LIBRARY_BATCH3_ENGLISH_TWINS_BY_SAMPLE_ID: Readonly<
   // 11. eng_j3_present_perfect_prog
   sample_eng_j3_present_perfect_prog_kb: {
     problemText:
-      '「私たちは朝から英語を勉強し続けています」となるように、空欄に3語を入れなさい。\nWe (   ) (   ) (   ) English since morning.',
+      '「私たちは今朝から英語を勉強し続けています」となるように、空欄に3語を入れなさい。\nWe (   ) (   ) (   ) English since this morning.',
     hintText: '主語 We に合う語＋be動詞の過去分詞＋動詞の ing 形の3語セットを置こう！',
     answerPath: {
       steps: ['We に合わせて have ＋ been ＋ studying'],

@@ -14,6 +14,7 @@ import type { WhylyDb } from '@/shared/db/client';
 import { learningSessions, miniTeacherAttempts, stumbleLogs } from '@/shared/db/schema';
 import { AppError } from '@/shared/errors/app-error';
 import { logInfo } from '@/shared/logging/logger';
+import { detectAndMaskPii } from '@/shared/security/pii-guard';
 import { enforceDailyRateLimit } from '@/shared/security/rate-limit';
 import { and, eq } from 'drizzle-orm';
 
@@ -57,6 +58,7 @@ export async function evaluateMiniTeacherAttempt(params: {
 
   const unit = await getUnitById(params.db, session.identifiedUnitId);
   const publicExp = PublicExplanationSchema.parse(JSON.parse(session.explanationPayload));
+  const safeExplanationText = detectAndMaskPii(params.explanationText).maskedText;
 
   let feedback: MiniTeacherFeedback;
   try {
@@ -66,7 +68,7 @@ export async function evaluateMiniTeacherAttempt(params: {
         problemText: session.problemText,
         unitTitle: unit?.title ?? session.identifiedUnitId,
         keyConcept: publicExp.whyExplanations.analogy.body,
-        explanationText: params.explanationText,
+        explanationText: safeExplanationText,
       }),
       schema: MiniTeacherFeedbackSchema,
       jsonSchema: MINI_TEACHER_JSON_SCHEMA as unknown as Record<string, unknown>,
@@ -101,7 +103,7 @@ export async function evaluateMiniTeacherAttempt(params: {
     id: crypto.randomUUID(),
     sessionId: params.sessionId,
     learnerId: params.learnerId,
-    explanationText: params.explanationText,
+    explanationText: safeExplanationText,
     understandingLevel: feedback.understandingLevel,
     feedbackJson: JSON.stringify(feedback),
     createdAt: nowIso,

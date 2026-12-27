@@ -50,7 +50,7 @@ export const SOCIAL_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     },
     textbook: [
       '経度と時差',
-      '地球は24時間で360°自転するため経度15°ごとに1時間の時差が生じる。日本（東経135°）は世界標準時より進んでいる。',
+      '地球は24時間で360°自転するため経度15°ごとに1時間の時差が生じる。日本（東経135°）は協定世界時（UTC）より進んでいる。',
       '\\text{時差} = \\frac{\\Delta\\text{経度}}{15^{\\circ}}',
     ],
     hint: [
@@ -69,7 +69,7 @@ export const SOCIAL_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     title: '東経と西経をまたぐときは「差」を足し算で出す',
     badge: '中1・比較表図解',
     problemText:
-      '東経 $135^\\circ$ の日本が正午（12時）のとき、西経 $75^\\circ$（ニューヨーク付近）は何時ですか？',
+      '東経 $135^\\circ$ の日本が正午（12時）のとき、西経 $75^\\circ$（ニューヨーク付近）は何時ですか？（サマータイムは考えない）',
     defaultStuckType: 'unconvinced_by_answer',
     sampleAttemptText: '135 − 75 と引き算してしまい、時差がずれた。',
     empathy: 'ここ、東西をまたぐ時差問題で一番やりやすいミスだよ！',
@@ -122,14 +122,14 @@ export const SOCIAL_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     unitId: 'soc_j1_climate',
     mextAspect: 'knowledge',
     difficulty: 1,
-    title: '雨温図で「南半球」を一瞬で見抜くコツ',
+    title: '雨温図で北半球・南半球を一瞬で見抜くコツ',
     badge: '中1・比較表図解',
     problemText:
       '雨温図の折れ線グラフ（気温）が **7〜8月で低くへこみ、1〜2月で高く山になっている** 地域は北半球と南半球のどちらですか？',
     defaultStuckType: 'stuck_midway',
     sampleAttemptText: '気温の数値だけ見て見落とし、北半球と答えてしまった。',
     empathy: '雨温図を見たら **最初に気温の折れ線が「山か谷か」** を見るだけで 1 秒判定だよ！',
-    gap: '南半球（オーストラリアなど）は日本と季節が逆で、**1月ごろが夏（高い）・7月ごろが冬（低い）の V 字型** になるんだ。',
+    gap: '南半球（オーストラリアなど）は日本と季節が逆で、**1月ごろが夏（高い）・7月ごろが冬（低い）の ∪ 字（谷型）** になるんだ。',
     focus: [
       ['折れ線が「山型」＝北半球', '7〜8月に一番暑い、日本と同じ季節感だよ。'],
       ['折れ線が「谷型」＝南半球', '季節が真逆なので、夏が1月・冬が7月だよ。'],
@@ -178,7 +178,7 @@ export const SOCIAL_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     empathy: '雨温図の「棒グラフが真ん中でへこむ」超特徴的なグラフが見分けポイントだよ！',
     gap: '夏がカラカラに乾燥する地中海沿岸では、**お米ではなく「オリーブ・ぶどう・オレンジ」などの乾燥に強い果樹** が育つんだ。',
     focus: [
-      ['気温が高い夏に降水棒がへこむ', '気温の折れ線と雨の棒が逆向きに動く唯一の定番気候だよ。'],
+      ['気温が高い夏に降水棒がへこむ', '温帯の中で夏乾燥・冬多雨となる特徴的な気候だよ。'],
       ['冬は小麦、夏は乾燥に強い果樹', '季節ごとの雨の降り方に合わせて作物を組み合わせているよ。'],
     ],
     analogy: [
@@ -325,7 +325,7 @@ export const SOCIAL_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     unitId: 'soc_j1_kamakura_muromachi',
     mextAspect: 'knowledge',
     difficulty: 1,
-    title: '鎌倉幕府の「御恩と奉公」のギブ・アンド・テイク',
+    title: '鎌倉幕府と御家人のギブ・アンド・テイク',
     badge: '中1・比較表図解',
     problemText:
       '鎌倉幕府（将軍）と御家人の関係で、「将軍が土地を保証・新しく与えること」と「御家人が戦いや警備を行うこと」をそれぞれ何といいますか？',
@@ -397,7 +397,7 @@ export const SOCIAL_ASPECTS_SEED: readonly SampleProblemSeed[] = [
       ],
     ],
     analogy: [
-      '必死に残業して守ったのにボーナスゼロ',
+      '必死に残業して守ったのにボーナスがほとんどゼロ',
       '自腹でお金を使って戦ったのに、もらえる報酬（新しい土地）がないからみんな不満になっちゃうよね。',
     ],
     visual: {
@@ -433,7 +433,7 @@ export const SOCIAL_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     unitId: 'soc_j2_japan_regions',
     mextAspect: 'knowledge',
     difficulty: 1,
-    title: '日本海側で冬に雪が多く、太平洋側で晴れるしくみ',
+    title: '冬の日本列島で雪が降る側・晴れる側のしくみ',
     badge: '中2・ステップ図解',
     problemText:
       '冬の季節風が日本列島に雪をもたらす側（日本海側／太平洋側）と、その季節風の向きを答えなさい。',
@@ -457,7 +457,10 @@ export const SOCIAL_ASPECTS_SEED: readonly SampleProblemSeed[] = [
         caption: '冬の日本海側の大雪のしくみ',
         steps: [
           { title: '1. 北西の季節風', detail: '冷たい大陸（シベリア）から吹く' },
-          { title: '2. 日本海で水蒸気吸収', detail: '対馬海流の湯気のような水分を含む' },
+          {
+            title: '2. 日本海で水蒸気吸収',
+            detail: '暖かい対馬海流が流れる日本海から水蒸気を含む',
+          },
           { title: '3. 山脈にぶつかり降雪', detail: '越えた太平洋側は晴れ・乾燥になる' },
         ],
       },
@@ -493,7 +496,7 @@ export const SOCIAL_ASPECTS_SEED: readonly SampleProblemSeed[] = [
       ['南側の壁＝四国山地', '夏の南東季節風の雨をブロックするよ。'],
     ],
     analogy: [
-      '傘を北と南の両方に立てている盆地',
+      '傘を北と南の両方に立てている山地に挟まれた地域',
       'どちらの季節の風も高い山脈で雨を落とし切ってから降りてくるので、真ん中の瀬戸内はずっとカラッと晴れるんだ。',
     ],
     visual: {
@@ -628,7 +631,7 @@ export const SOCIAL_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     unitId: 'soc_j2_meiji_restoration',
     mextAspect: 'knowledge',
     difficulty: 1,
-    title: '地租改正で税金が「お米」から「現金（地価の3%）」に',
+    title: '地租改正で税の納め方と基準はどう変わった？',
     badge: '中2・比較表図解',
     problemText:
       '明治政府の「地租改正」で、税の納め方と基準は江戸時代の年貢からどう変わりましたか？',
@@ -657,6 +660,7 @@ export const SOCIAL_ASPECTS_SEED: readonly SampleProblemSeed[] = [
         rows: [
           { label: '基準', values: ['収穫量（米の取れ高）', '地価（3%、のち2.5%）'] },
           { label: '納めるもの', values: ['米（現物）', '現金'] },
+          { label: '納税者', values: ['村（百姓全体）', '土地所有者（地券の所持者）'] },
         ],
       },
     },
@@ -685,7 +689,7 @@ export const SOCIAL_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     defaultStuckType: 'unconvinced_by_answer',
     sampleAttemptText: '1869年と1871年のどっちがどっちか混乱してしまう。',
     empathy:
-      'まず「返してもらって（まだ旧藩主がトップ）」→ 2年後に「藩を廃止して知事を派遣」の2段階だよ！',
+      'まず「返してもらって（まだ旧藩主がトップ）」→ 2年後に「藩を廃止して府知事・県令（のちの知事）を派遣」の2段階だよ！',
     gap: '**1869年の版籍奉還** は土地と民を朝廷へ返す第1歩。**1871年の廃藩置県** でようやく **藩をなくし中央から県令（知事）を送り込んだ** んだ。',
     focus: [
       ['1869 版籍奉還＝土地(版)・民(籍)を返す', 'ただしトップは元の藩主（知藩事）が続けていたよ。'],
@@ -717,7 +721,7 @@ export const SOCIAL_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     },
     textbook: [
       '版籍奉還と廃藩置県',
-      '1869年に土地（版）・人民（籍）を返上させ、1871年の廃藩置県で藩を廃し府県に中央から知事を派遣した。',
+      '1869年に土地（版）・人民（籍）を返上させ、1871年の廃藩置県で藩を廃し府県に中央から府知事・県令（のちの知事）を派遣した。',
       null,
     ],
     hint: [
@@ -735,7 +739,7 @@ export const SOCIAL_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     unitId: 'soc_j2_modern_wars',
     mextAspect: 'knowledge',
     difficulty: 1,
-    title: '日清（下関）・日露（ポーツマス）と条約改正の流れ',
+    title: '日清・日露戦争の2つの講和条約を整理',
     badge: '中2・年表図解',
     problemText: '日清戦争の講和条約と、日露戦争の講和条約の名前をそれぞれ答えなさい。',
     defaultStuckType: 'stuck_midway',
@@ -799,7 +803,7 @@ export const SOCIAL_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     defaultStuckType: 'dont_understand_problem',
     sampleAttemptText: '自由を広げる法律と取り締まる法律が同じ年にあるのが不思議だった。',
     empathy: '「アクセルとブレーキを同時に踏んだ」と考えると、当時の政府の本音がそのまま見えるよ！',
-    gap: '納税額の制限をなくして **満25歳以上の全男性に選挙権を与える一方**、社会主義などの **政府批判・体制否定の動きを厳しく取り締まる** ためだったんだ。',
+    gap: '納税額の制限をなくして **満25歳以上の男子に選挙権を与える一方**、社会主義などの **政府批判・体制否定の動きを厳しく取り締まる** ためだったんだ。',
     focus: [
       [
         '普通選挙法＝アメ（政治参加を拡大）',
@@ -819,7 +823,7 @@ export const SOCIAL_ASPECTS_SEED: readonly SampleProblemSeed[] = [
         caption: '1925年制定の対になる2法',
         columns: ['中身', '役割'],
         rows: [
-          { label: '普通選挙法', values: ['25歳以上の全男性に選挙権', 'アクセル（権利拡大）'] },
+          { label: '普通選挙法', values: ['25歳以上の男子に選挙権', 'アクセル（権利拡大）'] },
           { label: '治安維持法', values: ['国体否定・社会主義を規制', 'ブレーキ（言論統制）'] },
         ],
       },
@@ -844,7 +848,7 @@ export const SOCIAL_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     unitId: 'soc_j3_showa_postwar',
     mextAspect: 'knowledge',
     difficulty: 1,
-    title: '戦後改革の3本柱（財閥解体・農地改革・労働民主化）',
+    title: '戦後の経済民主化・3つの柱を整理',
     badge: '中3・比較表図解',
     problemText:
       '戦後のGHQによる経済民主化で、「小作人が自分の田畑を持てるようにした改革」と「巨大な企業グループを分けた改革」をそれぞれ何といいますか？',
@@ -894,7 +898,7 @@ export const SOCIAL_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     title: '日本国憲法の「公布日」と「施行日」の半年ギャップ',
     badge: '中3・年表図解',
     problemText:
-      '日本国憲法が「公布（発表された日）」と「施行（実際に動き始めた日）」はそれぞれいつですか？',
+      '日本国憲法の「公布（発表された日）」と「施行（実際に動き始めた日）」はそれぞれいつですか？',
     defaultStuckType: 'unconvinced_by_answer',
     sampleAttemptText: '両方とも 1947年5月3日 だと思ってしまった。',
     empathy: '「お知らせ（文化の日）」→「半年後にスタート（憲法記念日）」の2段階だよ！',
@@ -996,7 +1000,7 @@ export const SOCIAL_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     unitId: 'soc_j3_constitution',
     mextAspect: 'thinking',
     difficulty: 3,
-    title: '自由権は「国家からの自由」、社会権は「国家による自由」',
+    title: '「国家からの自由」と「国家による自由」のちがい',
     badge: '中3・比較表図解',
     problemText:
       '「国にじゃまされずに活動する自由権」に対して、「健康で文化的な最低限度の生活（生存権）」のように国の支えを求める権利を何といいますか？',
@@ -1055,7 +1059,7 @@ export const SOCIAL_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     defaultStuckType: 'stuck_midway',
     sampleAttemptText: '法律の議決と予算の議決の違い（再可決の有無）がごっちゃになった。',
     empathy: '「すぐ決めないと国が止まる大事なこと」ほど衆議院が優先されるんだよ！',
-    gap: '衆議院の優越は **法律案・予算・条約の承認・内閣総理大臣の指名** の 4 つで、**特に「予算・条約・首相指名」は即優先**（法律案だけ出席議員2/3以上の再可決が必要）なんだ。',
+    gap: '衆議院の優越は **法律案・予算・条約の承認・内閣総理大臣の指名** の 4 つで、**「予算・条約の承認・首相指名」は、両院協議会でも一致しないときや参議院が一定期間内（予算・条約30日、首相指名10日）に議決しないときに衆議院の議決が優先される（法律案は出席議員2/3以上の再可決が必要）** なんだ。',
     focus: [
       [
         '国民の最新の声が反映されやすい',
@@ -1081,7 +1085,7 @@ export const SOCIAL_ASPECTS_SEED: readonly SampleProblemSeed[] = [
           { label: '法律案の議決', values: ['衆議院で 2/3 以上再可決', '通常の法律づくり'] },
           {
             label: '予算・条約・首相指名',
-            values: ['両院協議会等で一致せずば即優先', '国の運営に直結'],
+            values: ['両院協議会で一致せず／30日(首相指名10日)未議決で優先', '国の運営に直結'],
           },
         ],
       },
@@ -1254,7 +1258,7 @@ export const SOCIAL_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     unitId: 'soc_j1_world_regions',
     mextAspect: 'knowledge',
     difficulty: 1,
-    title: 'アフリカの「モノカルチャー経済」の意味と課題',
+    title: '特定品目の輸出に頼りすぎる経済構造と課題',
     badge: '中1・ステップ図解',
     problemText: '特定の鉱産資源や商品作物の輸出に経済が頼りすぎている仕組みを何といいますか？',
     defaultStuckType: 'stuck_midway',
@@ -1361,7 +1365,7 @@ export const SOCIAL_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     gap: '**縄文土器は厚手・黒っぽく低温焼き**、**弥生土器は薄手・赤っぽく高温焼き（お米の煮炊き向け）** なんだ。',
     focus: [
       ['縄文土器＝厚手で複雑な縄の文様', '木の実や獲物を煮るために使われていたよ。'],
-      ['弥生土器＝薄手ですっきり硬い', '稲作の伝来とともに高温で焼く技術が大陸から伝わったよ。'],
+      ['弥生土器＝薄手ですっきり硬い', '稲作の伝来とともに、以前より高温で焼く技術が広まったよ。'],
     ],
     analogy: [
       '手作り粘土の鍋 → 工場製のスマートな鍋',
@@ -1405,7 +1409,7 @@ export const SOCIAL_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     defaultStuckType: 'dont_understand_problem',
     sampleAttemptText: 'ただ大きいお墓があったという感想だけで止まってしまった。',
     empathy: '「あんなに巨大な山みたいな墓を、同じデザインで造れた」って事実がヒントだよ！',
-    gap: '多くの人々を動員できる **強い権力を持つ豪族（大王）** が現れ、**ヤマト政権の影響力が日本各地へ広がった** ことが分かるんだ。',
+    gap: '多くの人々を動員できる **強い権力を持つ大王や有力豪族** が現れ、**ヤマト政権の影響力が日本各地へ広がった** ことが分かるんだ。',
     focus: [
       [
         '同じ形（前方後円墳）＝同じ政権のつながり',
@@ -1452,7 +1456,7 @@ export const SOCIAL_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     title: '中京・京浜・阪神の3大工業地帯の得意分野',
     badge: '中2・比較表図解',
     problemText:
-      '自動車など機械工業が圧倒的に強く、工業生産額が長年日本1位の工業地帯はどこですか？',
+      '自動車など機械工業が圧倒的に強く、製造品出荷額等が長年日本1位の工業地帯はどこですか？',
     defaultStuckType: 'stuck_midway',
     sampleAttemptText: '京浜と中京のどちらが日本1位か混ざってしまった。',
     empathy: '「トヨタの愛知県＝中京工業地帯」とつなげれば一発で確定だよ！',
@@ -1460,7 +1464,7 @@ export const SOCIAL_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     focus: [
       ['中京＝機械（自動車）トップ・総額1位', '豊田市を中心に自動車産業が集積しているよ。'],
       [
-        '京浜＝印刷・情報通信等、阪神＝中小工場・鉄鋼/化学',
+        '京浜＝印刷・情報通信機械等、阪神＝中小工場・鉄鋼/化学',
         '特徴1つずつセットで覚えると迷わないよ。',
       ],
     ],
@@ -1477,7 +1481,7 @@ export const SOCIAL_ASPECTS_SEED: readonly SampleProblemSeed[] = [
         columns: ['主な場所', '強みの業種'],
         rows: [
           { label: '中京工業地帯', values: ['愛知・三重等', '機械（自動車）・生産額1位'] },
-          { label: '京浜工業地帯', values: ['東京・神奈川', '出版/印刷・情報通信・機械'] },
+          { label: '京浜工業地帯', values: ['東京・神奈川', '出版/印刷・情報通信機械・機械'] },
           { label: '阪神工業地帯', values: ['大阪・兵庫', '金属・化学・中小工場多い'] },
         ],
       },
@@ -1584,7 +1588,7 @@ export const SOCIAL_ASPECTS_SEED: readonly SampleProblemSeed[] = [
         caption: '選挙権の拡大の歴史',
         steps: [
           { title: '1. 1890年（約1.1%）', detail: '直接国税15円以上・満25歳以上の男性' },
-          { title: '2. 1925年（普通選挙法）', detail: '納税制限なし・満25歳以上の全男性' },
+          { title: '2. 1925年（普通選挙法）', detail: '納税制限なし・満25歳以上の男子' },
           { title: '3. 1945年（戦後改正）', detail: '満20歳以上の男女（2016年〜18歳）' },
         ],
       },
@@ -1662,7 +1666,7 @@ export const SOCIAL_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     unitId: 'soc_j3_finance_local_gov',
     mextAspect: 'knowledge',
     difficulty: 1,
-    title: '日本銀行の「3つの顔（発券・銀行の銀行・政府の銀行）」',
+    title: '中央銀行の「3つの顔（発券・銀行の銀行・政府の銀行）」',
     badge: '中3・ステップ図解',
     problemText:
       '日本で唯一「お札（日本銀行券）」を発行でき、金融政策で景気を調節する機関はどこですか？',
@@ -1671,7 +1675,7 @@ export const SOCIAL_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     empathy: '普通の人と取引しない「国の中央のただ1つの銀行」だよ！',
     gap: '**日本銀行（日銀）** は **「発券銀行・銀行の銀行・政府の銀行」** の3つの役割を持つ日本の中央銀行なんだ。',
     focus: [
-      ['お札＝日本銀行、硬貨＝政府', '1万円札の真ん中に「日本銀行券」と書いてあるよ。'],
+      ['お札＝日本銀行、硬貨＝政府', '1万円札の上部（中央）に「日本銀行券」と書いてあるよ。'],
       [
         '金利や資金量を調節して物価を安定',
         '不景気のときは資金を市場へ増やす（金融緩和）などを行うよ。',
@@ -1715,18 +1719,18 @@ export const SOCIAL_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     title: '地方自治の「直接請求権」で集める署名数（1/50 と 1/3）',
     badge: '中3・比較表図解',
     problemText:
-      '住民が「新しい条例を作ってほしい」と求める署名と、「議会の解散や知事・市長の解職（リコール）」を求める署名では、どちらの方が高いハードル（1/3 以上）が必要ですか？',
+      '住民が「新しい条例を作ってほしい」と求める署名と、「議会の解散や知事・市長の解職（リコール）」を求める署名では、どちらの方が高いハードル（1/3 以上、有権者40万人超は緩和規定あり）が必要ですか？',
     defaultStuckType: 'unconvinced_by_answer',
     sampleAttemptText: '1/50 と 1/3 の数字が逆になりやすい。',
     empathy: '「提案」より「クビ・解散」の方がはるかに重いから、たくさんの同意が要るんだよ！',
-    gap: '**条例の制定・改廃や監査の請求は「1/50 以上」**、**議会の解散・首長や議員の解職（リコール）は「1/3 以上」** の署名が必要なんだ。',
+    gap: '**条例の制定・改廃や監査の請求は「1/50 以上」**、**議会の解散・首長や議員の解職（リコール）は「1/3 以上（有権者40万人超は緩和規定あり）」** の署名が必要なんだ。',
     focus: [
       [
         '提案系（軽い）→ 1/50 以上',
         '「みんなで話し合いたい」「お金の使い道を調べて」のレベルだよ。',
       ],
       [
-        '解散・解職（重い）→ 1/3 以上',
+        '解散・解職（重い）→ 1/3 以上（有権者40万人超は緩和規定あり）',
         '選挙で選んだ代表をやめさせるから、すごく重いハードルなんだ。',
       ],
     ],
@@ -1743,13 +1747,16 @@ export const SOCIAL_ASPECTS_SEED: readonly SampleProblemSeed[] = [
         columns: ['請求内容', '提出先'],
         rows: [
           { label: '1/50 以上', values: ['条例制定改廃・監査請求', '首長・監査委員'] },
-          { label: '1/3 以上', values: ['議会解散・首長/議員解職', '選挙管理委員会'] },
+          {
+            label: '1/3 以上（有権者40万人超は緩和）',
+            values: ['議会解散・首長/議員解職', '選挙管理委員会'],
+          },
         ],
       },
     },
     textbook: [
       '地方自治における直接請求権',
-      '住民が自治に参加する直接請求権では、条例制定改廃・事務監査は有権者の1/50以上、解散・解職（リコール）は1/3以上の署名が必要。',
+      '住民が自治に参加する直接請求権では、条例制定改廃・事務監査は有権者の1/50以上、解散・解職（リコール）は1/3以上（有権者40万人超は超過分の緩和規定あり）の署名が必要。',
       null,
     ],
     hint: [
@@ -1757,7 +1764,9 @@ export const SOCIAL_ASPECTS_SEED: readonly SampleProblemSeed[] = [
       '1/3 以上の署名が必要なのはどちらかな？',
     ],
     miniHint: '例：「代表をやめさせる方が重いから 1/3 は…」で書いてみよう',
-    steps: ['選挙で選ばれた議会や首長をやめさせる議会解散・解職（リコール）の方が 1/3 以上必要'],
+    steps: [
+      '選挙で選ばれた議会や首長をやめさせる議会解散・解職（リコール）の方が 1/3 以上必要（有権者40万人超は緩和規定あり）',
+    ],
     finalAnswerTex: '\\text{議会の解散・知事/市長の解職}',
   }),
 ];

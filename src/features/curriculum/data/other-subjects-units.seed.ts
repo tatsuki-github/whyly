@@ -13,7 +13,7 @@ export const OTHER_SUBJECTS_UNITS_SEED: readonly UnitSeed[] = [
     domainCategory: '文法',
     title: 'be動詞と一般動詞の使い分け',
     summary30s:
-      '「＝（状態・イコール）」なら be動詞、「動き（する・持つ）」なら一般動詞！1文に2つは並べないのが基本ルールだよ。',
+      '「＝（状態・イコール）」なら be動詞、「動作・気持ち・所有（する・好き・持つ）」なら一般動詞！1文に2つは並べないのが基本ルールだよ。',
     keyFormulaTex: null,
   },
   {
@@ -23,7 +23,7 @@ export const OTHER_SUBJECTS_UNITS_SEED: readonly UnitSeed[] = [
     domainCategory: '文法',
     title: '三単現の s と疑問・否定文',
     summary30s:
-      '主語が「私でもあなたでもない単数（he/she等）」で今の習慣なら動詞に s！疑問・否定は does に s を預けるよ。',
+      '主語が「私でもあなたでもない単数（he/she等）」で現在の事実・習慣なら動詞に s / es！疑問・否定は does に s を預けるよ。',
     keyFormulaTex: null,
   },
   {
@@ -83,7 +83,7 @@ export const OTHER_SUBJECTS_UNITS_SEED: readonly UnitSeed[] = [
     domainCategory: '文法',
     title: '比較（比較級・最上級・as〜as）',
     summary30s:
-      '2つなら比較級（-er than / more）、3つ以上なら最上級（the -est / most）、同じなら as 原級 as で表すよ。',
+      '2つなら比較級（-er / more 〜 than）、3つ以上なら最上級（the -est / the most 〜）、同じなら as 原級 as で表すよ。',
     keyFormulaTex: null,
   },
   {
@@ -113,7 +113,7 @@ export const OTHER_SUBJECTS_UNITS_SEED: readonly UnitSeed[] = [
     domainCategory: '読解・表現',
     title: '分詞による後置修飾（〜ing / 過去分詞）',
     summary30s:
-      '名詞を後ろから詳しく説明！「している側」なら -ing、「されている側」なら過去分詞を選ぶよ。',
+      '名詞を後ろから詳しく説明！「している側」なら -ing、「されている・された側」なら過去分詞を選ぶよ。',
     keyFormulaTex: null,
   },
   {
@@ -123,7 +123,7 @@ export const OTHER_SUBJECTS_UNITS_SEED: readonly UnitSeed[] = [
     domainCategory: '読解・表現',
     title: '関係代名詞（who / which / that）',
     summary30s:
-      '2つの文を接着剤のようにくっつけて、前の名詞を詳しく説明する文。人なら who、モノなら which！',
+      '2つの文を接着剤のようにくっつけて、前の名詞を詳しく説明する文。人なら who、モノ・動物なら which（制限用法なら that も可）！',
     keyFormulaTex: null,
   },
 
@@ -143,9 +143,9 @@ export const OTHER_SUBJECTS_UNITS_SEED: readonly UnitSeed[] = [
     subjectId: 'science',
     gradeLevel: 7,
     domainCategory: '生物',
-    title: '植物のつくり・光合成と呼吸',
+    title: '植物のつくり・光合成と呼吸（※光合成・呼吸は中2範囲）',
     summary30s:
-      '光合成は「光があるときだけCO₂を吸ってO₂と養分をつくる」、呼吸は「昼も夜もずっとO₂を吸ってCO₂を出す」よ。',
+      '光合成は「光があるときだけCO₂を吸ってO₂と養分をつくる」、呼吸は「昼も夜もずっとO₂を吸ってCO₂を出す」よ（※2021年全面実施の指導要領では光合成・呼吸・維管束は中2範囲）。',
     keyFormulaTex: null,
   },
   {
@@ -163,9 +163,9 @@ export const OTHER_SUBJECTS_UNITS_SEED: readonly UnitSeed[] = [
     subjectId: 'science',
     gradeLevel: 7,
     domainCategory: '物理',
-    title: '力のはたらきと圧力',
+    title: '力のはたらきと圧力（※圧力・大気圧は中2範囲）',
     summary30s:
-      '圧力は「1m²あたりを押す力」。同じ重さでも接する面積が小さいほど圧力は大きくなって食い込みやすいよ。',
+      '圧力は「1m²あたりを押す力」。同じ重さでも接する面積が小さいほど圧力は大きくなって食い込みやすいよ（※2021年全面実施の指導要領では圧力は中2・水圧は中3範囲）。',
     keyFormulaTex: '\\text{圧力} = \\frac{\\text{力}}{\\text{面積}}',
   },
   {
@@ -277,7 +277,7 @@ export const OTHER_SUBJECTS_UNITS_SEED: readonly UnitSeed[] = [
     domainCategory: '歴史',
     title: '飛鳥・奈良・平安時代',
     summary30s:
-      '聖徳太子・大化の改新から律令国家、そして藤原氏の摂関政治と国風文化へ。政治の中心と文化をセットで覚えよう。',
+      '聖徳太子（厩戸王）・大化の改新から律令国家、そして藤原氏の摂関政治と国風文化へ。政治の中心と文化をセットで覚えよう。',
     keyFormulaTex: null,
   },
   {
@@ -307,7 +307,7 @@ export const OTHER_SUBJECTS_UNITS_SEED: readonly UnitSeed[] = [
     domainCategory: '歴史',
     title: '安土桃山〜江戸時代のしくみ',
     summary30s:
-      '幕藩体制・参勤交代・鎖国（貿易窓口を限定）で260年余りの平和を維持し、元禄・化政文化が花開いたよ。',
+      '幕藩体制・参勤交代・鎖国（貿易窓口を限定）で大きな戦乱のない約250年の平和を維持し、元禄・化政文化が花開いたよ。',
     keyFormulaTex: null,
   },
   {
@@ -389,7 +389,7 @@ export const OTHER_SUBJECTS_UNITS_SEED: readonly UnitSeed[] = [
     domainCategory: '文法・語句',
     title: '品詞の分類（自立語・付属語・活用）',
     summary30s:
-      '「①1語で意味がわかるか ②形が変わるか ③言い切りの音」の3ステップ判定で10品詞を迷わず見分けられるよ！',
+      '「①単独で文節を作れるか（自立語/付属語） ②形が変わるか ③言い切りの音」の3ステップ判定で10品詞を迷わず見分けられるよ！',
     keyFormulaTex: null,
   },
   {
@@ -419,7 +419,7 @@ export const OTHER_SUBJECTS_UNITS_SEED: readonly UnitSeed[] = [
     domainCategory: '文法・語句',
     title: '動詞の活用（五段・上一段・下一段）',
     summary30s:
-      '直後に「ない」をつけて直前の音を聞こう！ア段なら五段、イ段なら上一段、エ段なら下一段だよ。',
+      '「来る（カ変）・する（サ変）」を除き、直後に「ない」をつけて直前の音を聞こう！ア段なら五段、イ段なら上一段、エ段なら下一段だよ。',
     keyFormulaTex: null,
   },
   {
@@ -459,7 +459,7 @@ export const OTHER_SUBJECTS_UNITS_SEED: readonly UnitSeed[] = [
     domainCategory: '文法・語句',
     title: '熟語の構成と語彙力',
     summary30s:
-      '漢字2字の熟語は「似た意味・反対の意味・上から修飾・目的語（〜を）・主語」の5パターンに分類できるよ。',
+      '漢字2字の熟語は「似た意味・反対の意味・上から修飾・動詞＋目的語（〜を）・主語＋述語」など5パターンを中心に分類できるよ。',
     keyFormulaTex: null,
   },
   {
@@ -489,7 +489,7 @@ export const OTHER_SUBJECTS_UNITS_SEED: readonly UnitSeed[] = [
     domainCategory: '古典',
     title: '短歌・俳句と表現技法',
     summary30s:
-      '短歌は5-7-5-7-7、俳句は5-7-5＋季語＋切れ字。擬人法・比喩・体言止めがどんな余韻を生むか味わおう。',
+      '短歌は5-7-5-7-7、俳句は5-7-5＋季語（切れ字がよく使われる）。擬人法・比喩・体言止めがどんな余韻を生むか味わおう。',
     keyFormulaTex: null,
   },
 ];

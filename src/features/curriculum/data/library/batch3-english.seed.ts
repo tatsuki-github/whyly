@@ -195,7 +195,7 @@ export const BATCH3_ENGLISH_SEED: readonly SampleProblemSeed[] = [
         caption: 'There is / are の選び方',
         columns: ['後ろの名詞', '例'],
         rows: [
-          { label: '1つ（単数）', values: ['is', 'a dog / one book'] },
+          { label: '単数・不可算名詞', values: ['is', 'a dog / water'] },
           { label: '2つ以上（複数）', values: ['are', 'three dogs / many books'] },
         ],
       },
@@ -486,7 +486,7 @@ export const BATCH3_ENGLISH_SEED: readonly SampleProblemSeed[] = [
       ],
       [
         '場所の表現とも同じ感覚',
-        '狭い地点・駅・番地は狭い前置詞、通りや面は中くらい、国や都市は広い前置詞でそろうよ。',
+        '狭い地点・駅・番地は at、通りや面は on、国や都市は in でそろうよ。',
       ],
     ],
     analogy: [
@@ -859,7 +859,7 @@ export const BATCH3_ENGLISH_SEED: readonly SampleProblemSeed[] = [
     defaultStuckType: 'unconvinced_by_answer',
     sampleAttemptText: '「〜のために」か「〜に」か、感覚で何となく選んでいた。',
     empathy: 'to と for はどっちも「〜に」と訳せちゃうから、暗記だけだと抜けるよね！',
-    gap: '**相手がいないと成立しない「届ける動詞（give / show / tell）」は to**、**相手がいなくても作れる「準備の動詞（buy / make / cook）」は for** なんだ。',
+    gap: '**相手に届ける・伝える動詞（give / show / tell / send）は to**、**相手がいなくても先に準備できる動詞（buy / make / cook）は for** なんだ。',
     focus: [
       [
         'show は相手が目の前に必要',
@@ -882,7 +882,10 @@ export const BATCH3_ENGLISH_SEED: readonly SampleProblemSeed[] = [
         caption: 'SVOO 書き換えの to と for',
         columns: ['イメージ', '代表動詞'],
         rows: [
-          { label: 'to グループ', values: ['相手がいないと不成立', 'give / send / tell / teach'] },
+          {
+            label: 'to グループ',
+            values: ['相手に届く・伝える動詞', 'give / send / tell / teach'],
+          },
           { label: 'for グループ', values: ['1人でも先に準備できる', 'buy / make / cook / get'] },
         ],
       },
@@ -897,7 +900,7 @@ export const BATCH3_ENGLISH_SEED: readonly SampleProblemSeed[] = [
       '届けるグループに組み合わせる前置詞を1語入れてみよう。',
     ],
     miniHint: '例：「show は相手に直接届ける動詞だから…」で書いてみよう',
-    steps: ['show は相手がいて成立する動詞', '前置詞 to を選ぶ'],
+    steps: ['show は相手に直接届ける動詞', '前置詞 to を選ぶ'],
     finalAnswerTex: '\\text{to}',
   }),
   eng({
@@ -1020,7 +1023,7 @@ export const BATCH3_ENGLISH_SEED: readonly SampleProblemSeed[] = [
       ],
       [
         '名詞2つのときもテストできる',
-        'She made me a cake.（私 ≠ ケーキ → SVOO）と She made him a leader.（彼 ＝ リーダー → SVOC）で判定！',
+        'She made me a cake.（私 ≠ ケーキ → SVOO）と She made him captain.（彼 ＝ キャプテン → SVOC）で判定！',
       ],
     ],
     analogy: [
@@ -1036,7 +1039,10 @@ export const BATCH3_ENGLISH_SEED: readonly SampleProblemSeed[] = [
         columns: ['間の関係', '代表例'],
         rows: [
           { label: 'SVOO', values: ['O1 ≠ O2（手渡し）', 'made me a cake（私≠ケーキ）'] },
-          { label: 'SVOC', values: ['O ＝ C（状態・呼称）', 'made him proud（彼＝誇らしい）'] },
+          {
+            label: 'SVOC',
+            values: ['O ＝ C（状態・呼称）', 'made him proud（彼＝誇らしい気持ち）'],
+          },
         ],
       },
     },
@@ -1327,7 +1333,7 @@ export const BATCH3_ENGLISH_SEED: readonly SampleProblemSeed[] = [
     defaultStuckType: 'unconvinced_by_answer',
     sampleAttemptText: '先頭が one（1つ）だから名詞も単数にしてしまった。',
     empathy: 'one が目に入ると、つい単数にしたくなっちゃう気持ちすごくわかるよ！',
-    gap: 'この表現は **「もっとも高い建物“たち”の中の1つ」** という意味。**いくつかあるグループ（複数名詞）から1つ選ぶ** から、名詞には必ず **s（複数形）** がいるんだ。',
+    gap: 'この表現は **「もっとも高い建物“たち”の中の1つ」** という意味。**いくつかあるグループ（複数名詞）から1つ選ぶ** から、名詞は必ず **複数形** にするんだ（多くの場合は -s）。',
     focus: [
       ['of the 後ろは「母集団」', '1つしかないものの中からは「そのうちの1つ」とは言えないよね。'],
       [
@@ -1348,7 +1354,7 @@ export const BATCH3_ENGLISH_SEED: readonly SampleProblemSeed[] = [
         steps: [
           { title: '1. one of 〜', detail: '「〜の中からの1つ」を意味する' },
           { title: '2. the ＋ 最上級', detail: '「もっとも〜な」で候補をしぼる' },
-          { title: '3. 複数名詞（必須）', detail: '候補は複数あるため -s を忘れない' },
+          { title: '3. 複数名詞（必須）', detail: '候補は複数あるため複数形（多くは -s）' },
         ],
       },
     },
@@ -1482,11 +1488,11 @@ export const BATCH3_ENGLISH_SEED: readonly SampleProblemSeed[] = [
     title: '予定変更メールは「元の予定」と区別する',
     badge: '中2・ステップ図解',
     problemText:
-      '次のメールを読んで、ピクニックの新しい開催曜日を英語1語で答えなさい。\n"Our picnic was on Saturday, but because of rain, we will have it on Sunday at the park instead."',
+      '次のメールを読んで、ピクニックの新しい開催曜日を英語1語で答えなさい。\n"Our picnic was scheduled for Saturday, but because of the rain, we will have it on Sunday at the park instead."',
     defaultStuckType: 'stuck_midway',
     sampleAttemptText: '最初に出てきた曜日をそのまま答えてしまった。',
     empathy: 'メールに曜日が2つ出てくると、最初に見えた方をつい選んじゃうよね！',
-    gap: '**was 〜（元の予定）と but ... will 〜 instead（代わりに〜する）** の流れを追えば、**新しい予定** を確実に拾えるんだ。',
+    gap: '**was scheduled for 〜（元の予定）と but ... will 〜 instead（代わりに〜する）** の流れを追えば、**新しい予定** を確実に拾えるんだ。',
     focus: [
       [
         'but / instead が変更の合図',
@@ -1505,7 +1511,7 @@ export const BATCH3_ENGLISH_SEED: readonly SampleProblemSeed[] = [
         kind: 'step_flow',
         caption: '予定変更の読み解き手順',
         steps: [
-          { title: '1. 元の予定を確認', detail: 'was on 〜 は変更前の古い情報' },
+          { title: '1. 元の予定を確認', detail: 'was scheduled for 〜 は変更前の古い情報' },
           { title: '2. 変更の合図を探す', detail: 'but / instead の後ろに線が引ける' },
           { title: '3. 新しい予定を確定', detail: 'will have it on 〜 を採用する' },
         ],
@@ -1673,7 +1679,7 @@ export const BATCH3_ENGLISH_SEED: readonly SampleProblemSeed[] = [
         columns: ['動詞のタイプ', '使う形'],
         rows: [
           { label: '動作動詞', values: ['run / rain / wait', 'have been ＋ ing 可'] },
-          { label: '状態動詞', values: ['know / like / want', 'have ＋ 過去分詞のみ'] },
+          { label: '状態動詞', values: ['know / like / want', 'have / has ＋ 過去分詞のみ'] },
         ],
       },
     },
@@ -1698,7 +1704,7 @@ export const BATCH3_ENGLISH_SEED: readonly SampleProblemSeed[] = [
     title: 'has been having this bike の誤りを直す',
     badge: '中3・年表図解',
     problemText:
-      '次の英文が不自然な理由を説明して正しく直しなさい。\nTom has been having this bike since 2023.',
+      '次の英文が文法的に誤っている理由を説明して正しく直しなさい。\nTom has been having this bike since 2023.',
     defaultStuckType: 'unconvinced_by_answer',
     sampleAttemptText: '「2023年からずっと持っている」だから進行形で問題ないと思った。',
     empathy: '「持つ」は動作にも見えるから、入試でもよく狙われる超定番のひっかけだよ！',
@@ -1706,7 +1712,7 @@ export const BATCH3_ENGLISH_SEED: readonly SampleProblemSeed[] = [
     focus: [
       [
         'have の2つの意味を見分ける',
-        '「食べている（have lunch）」は動作だけど、「所有している（have a bike）」は状態だよ。',
+        '「昼食を食べる（have lunch）」は動作だけど、「所有している（have a bike）」は状態だよ。',
       ],
       ['since 2023 はそのままでOK', '2023 は開始した時点なので、since との組み合わせは正しいよ。'],
     ],
@@ -2068,7 +2074,7 @@ export const BATCH3_ENGLISH_SEED: readonly SampleProblemSeed[] = [
     mextAspect: 'knowledge',
     difficulty: 1,
     title: 'If I were 〜 で「現実と違う今」を表す',
-    badge: '中3・年表図解',
+    badge: '中3・比較表図解',
     problemText: '次の（　）に合う語を選びなさい。\nIf I ( am / were ) a bird, I could fly to you.',
     defaultStuckType: 'stuck_midway',
     sampleAttemptText: '主語が I だから am、もし過去形にするなら was だと思った。',
@@ -2092,18 +2098,17 @@ export const BATCH3_ENGLISH_SEED: readonly SampleProblemSeed[] = [
       title: '「現在の事実」と「仮定法過去」のズレ',
       body: '「今あり得ない話」は動詞を過去形へずらして表すよ。',
       diagram: {
-        kind: 'timeline',
+        kind: 'compare_table',
         caption: '時制は過去形、意味は現在の仮定',
-        events: [
+        columns: ['内容', '使う動詞の形'],
+        rows: [
           {
-            marker: '現実（現在）',
-            title: '私は鳥ではない',
-            detail: '事実は am not / cannot の現在形',
+            label: '現実（現在）',
+            values: ['私は鳥ではない', '現在形（am not / cannot）'],
           },
           {
-            marker: '妄想（仮定）',
-            title: 'もし鳥なら飛べるのに',
-            detail: '過去形（were / could）へ1段ずらす',
+            label: '妄想（仮定）',
+            values: ['もし鳥なら飛べるのに', '過去形へ1段ずらす（were / could）'],
           },
         ],
       },
@@ -2340,7 +2345,7 @@ export const BATCH3_ENGLISH_SEED: readonly SampleProblemSeed[] = [
     defaultStuckType: 'unconvinced_by_answer',
     sampleAttemptText: 'ask / tell / want と混ぜて made me の後ろに to を残してしまった。',
     empathy: '中3で「人＋to原形」と「人＋原形」を同時に習うから、絶対に混ざりやすいよね！',
-    gap: '**want / ask / tell は to が必須**、**make / let は to が絶対NG**。この2グループをセットで分けておけばもう間違えないんだ。',
+    gap: '**want / ask / tell は to が必須**、**make / let（能動態）は to が絶対NG**。この2グループをセットで分けておけばもう間違えないんだ。',
     focus: [
       [
         'make me ＋ 原形 は感情にも使う',
@@ -2361,7 +2366,7 @@ export const BATCH3_ENGLISH_SEED: readonly SampleProblemSeed[] = [
         columns: ['to の有無', '代表動詞'],
         rows: [
           { label: 'to 必須', values: ['必ず to ＋ 原形', 'want / ask / tell'] },
-          { label: 'to 不要（原形）', values: ['to を絶対に置かない', 'make / let'] },
+          { label: 'to 不要（原形・能動態）', values: ['能動態では to を置かない', 'make / let'] },
           { label: 'どちらでもOK', values: ['(to) ＋ 原形', 'help'] },
         ],
       },

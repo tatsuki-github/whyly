@@ -13,7 +13,7 @@ import { OTHER_SUBJECTS_TWINS_BY_SAMPLE_ID } from '@/features/twin-challenge/dat
 import type { TwinChallengeGenerated } from '@/features/twin-challenge/domain/schema';
 
 /**
- * Curated twin problems matched 1:1 to all 30 sampleProblemIds across 5 subjects.
+ * Curated twin problems matched 1:1 to all 495 sampleProblemIds across 5 subjects.
  * Served directly from app memory into D1 with ~10ms latency and ¥0 LLM cost.
  */
 const MATH_TWINS_BY_SAMPLE_ID: Readonly<Record<string, TwinChallengeGenerated>> = {
@@ -42,7 +42,7 @@ const MATH_TWINS_BY_SAMPLE_ID: Readonly<Record<string, TwinChallengeGenerated>> 
     problemText: '次の式を簡単にしなさい。\n$5x - (3x - 4)$',
     hintText: '隠れた $-1$ をかっこ内の2つの項それぞれに配って符号を確かめよう。',
     answerPath: {
-      steps: ['$-1$ を分配してかっこを外す：$5x - 3x + 4$', '同類項をまとめる：$2x + 4$'],
+      steps: ['$-1$ を分配してかっこを外す：$5x - 3x + 4$', '文字が同じ項をまとめる：$2x + 4$'],
       finalAnswerTex: '2x + 4',
     },
   },

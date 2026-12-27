@@ -150,7 +150,7 @@ export const BATCH2_SCI_SOC_JPN_SEED: readonly SampleProblemSeed[] = [
     title: 'ワット（電力）が大きい家電ほど熱や光が強い理由',
     badge: '中2・ステップ図解',
     problemText:
-      '同じ $100$ V のコンセントに $0.5$ A の電球と $2$ A のドライヤーをつないだとき、それぞれの電力（W）を比べて説明しなさい。',
+      '同じ $100$ V のコンセントに $0.5$ A の電球と $2$ A のテレビをつないだとき、それぞれの電力（W）を比べて説明しなさい。',
     defaultStuckType: 'stuck_midway',
     sampleAttemptText: '電圧・電流・電力の関係式がいつもあやふやになる。',
     explanation: {
@@ -201,16 +201,13 @@ export const BATCH2_SCI_SOC_JPN_SEED: readonly SampleProblemSeed[] = [
         },
       },
       nextStepHint: {
-        firstAction: '電球とドライヤーそれぞれで、$100$ V に電流（A）を掛け算してみよう。',
+        firstAction: '電球とテレビそれぞれで、$100$ V に電流（A）を掛け算してみよう。',
         checkQuestion: '電流が $4$ 倍流れている機器では、消費する電力（W）は何倍になりそうかな？',
       },
       miniTeacherPromptHint: '例：「同じ100Vなら、流れる電流が多いほど…」で書いてみよう',
       answerPath: {
-        steps: [
-          '電球：$100 \\times 0.5 = 50$ W',
-          'ドライヤー：$100 \\times 2 = 200$ W（電球の4倍）',
-        ],
-        finalAnswerTex: '\\text{電球 } 50\\text{ W／ドライヤー } 200\\text{ W}',
+        steps: ['電球：$100 \\times 0.5 = 50$ W', 'テレビ：$100 \\times 2 = 200$ W（電球の4倍）'],
+        finalAnswerTex: '\\text{電球 } 50\\text{ W／テレビ } 200\\text{ W}',
       },
     },
   },
@@ -406,7 +403,7 @@ export const BATCH2_SCI_SOC_JPN_SEED: readonly SampleProblemSeed[] = [
               { label: '稲作（米）', values: ['高温多雨・モンスーン', '東・東南アジア（高収量）'] },
               {
                 label: '小麦・畑作',
-                values: ['冷涼〜温暖・やや少雨', 'ヨーロッパ・北米（大規模）'],
+                values: ['冷涼〜温暖・やや少雨', 'ヨーロッパ（混合農業）・北米（企業的農業）'],
               },
               {
                 label: 'プランテーション',
@@ -482,12 +479,12 @@ export const BATCH2_SCI_SOC_JPN_SEED: readonly SampleProblemSeed[] = [
               {
                 marker: '縄文時代',
                 title: '狩猟・採集と縄文土器',
-                detail: '自然と共生しつつ移動や小規模定住で暮らす',
+                detail: '自然と共生しつつ竪穴住居で定住生活を営む',
               },
               {
                 marker: '弥生時代',
                 title: '稲作の伝来と貧富の差',
-                detail: '米の貯蔵から定住・身分差・ムラ同士の戦いが増える',
+                detail: '米の貯蔵から定住の拡大・身分差・ムラ同士の戦いが増える',
               },
               {
                 marker: '古墳時代',
@@ -526,7 +523,7 @@ export const BATCH2_SCI_SOC_JPN_SEED: readonly SampleProblemSeed[] = [
     title: '日本の工業地帯が「太平洋ベルト」に並んだ理由',
     badge: '中2・ステップ図解',
     problemText:
-      '日本の大きな工業地帯・地域が、なぜ太平洋側（東京〜北九州）に集中しているか説明しなさい。',
+      '日本の大きな工業地帯・地域が、なぜ太平洋側（関東〜瀬戸内・北九州）に集中しているか説明しなさい。',
     defaultStuckType: 'dont_understand_problem',
     sampleAttemptText: '原料が取れるのは山の方なのに、海沿いに工場が集まる理由を言語化できない。',
     explanation: {
@@ -649,7 +646,7 @@ export const BATCH2_SCI_SOC_JPN_SEED: readonly SampleProblemSeed[] = [
               {
                 marker: '1890年',
                 title: '第1回帝国議会',
-                detail: 'アジア初の本格的立憲議会が開かれる',
+                detail: '日本初（東アジア初）の近代的議会が開かれる',
               },
             ],
           },
@@ -850,7 +847,8 @@ export const BATCH2_SCI_SOC_JPN_SEED: readonly SampleProblemSeed[] = [
         },
         {
           title: '副詞＝主に用言（動き・様子）を詳しくする',
-          explanation: '「〜走る」「〜美しい」など、名詞以外を飾る言葉だよ。',
+          explanation:
+            '「〜走る」「〜美しい」など、主に用言（動詞・形容詞・形容動詞）を飾る言葉だよ。',
         },
       ],
       whyExplanations: {
@@ -943,7 +941,7 @@ export const BATCH2_SCI_SOC_JPN_SEED: readonly SampleProblemSeed[] = [
         },
         textbook: {
           title: '助詞と助動詞の識別',
-          body: '付属語のうち、活用しないものを助詞、活用するものを助動詞という。「食べない」の「ない」は「食べなかった」等と変化するため助動詞である。',
+          body: '付属語のうち、活用しないものを助詞、活用するものを助動詞という。動詞に続く「ない」のように過去形（〜なかった）へ変化するかで判定できるよ。',
           formulaTex: null,
         },
       },
@@ -1012,8 +1010,8 @@ export const BATCH2_SCI_SOC_JPN_SEED: readonly SampleProblemSeed[] = [
           },
         },
         textbook: {
-          title: '用言の6活用形',
-          body: '用言は直後に続く語句によって、未然（ない）・連用（ます・て・た）・終止（。）・連体（とき・名詞）・仮定（ば）・命令（命令表現）の6形をとる。',
+          title: '動詞の6活用形',
+          body: '動詞は直後に続く語句によって、未然（ない）・連用（ます・て・た）・終止（。）・連体（とき・名詞）・仮定（ば）・命令（命令表現）の6形をとる（※形容詞・形容動詞には命令形がなく、「ない」は連用形に続くよ）。',
           formulaTex: null,
         },
       },

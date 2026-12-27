@@ -20,13 +20,16 @@ export const JAPANESE_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     title: '文の「主語と述語」は一番最後から先に探す',
     badge: '中1・ステップ図解',
     problemText:
-      '次の文の主語と述語をそれぞれ文節で答えなさい。\n「昨日買った白い本を弟が教室で読んでいる。」',
+      '次の文の主語と述語をそれぞれ文節で答えなさい。\n「昨日買った白い本を弟が教室で読んだ。」',
     defaultStuckType: 'stuck_midway',
     sampleAttemptText: '先頭にある「昨日」や「本を」を主語にしてしまった。',
     empathy: '長い文ほど先頭から読むと迷うよね！**「最後（述語）」から逆算** すると一瞬だよ。',
     gap: '日本語では **述語が文末にある** から、まず述語を見つけて **「誰が／何が（＋述語）？」** と聞くと主語が正確に浮かぶんだ。',
     focus: [
-      ['1番目に述語（どうする・どんなだ）', '「読んでいる。」のように言い切りの核を探すよ。'],
+      [
+        '1番目に述語（どうする・どんなだ）',
+        '「走った。」「美しい。」のように言い切りの核を探すよ。',
+      ],
       [
         '2番目に「誰が〜？」で主語を特定',
         '修飾語がいくら長くても、主語は述語と直接ペアになる1文節だけだよ。',
@@ -34,7 +37,7 @@ export const JAPANESE_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     ],
     analogy: [
       '犯人探しは事件（述語）から聞く',
-      '「読んでいる」と聞いてから「誰が読んでるの？」と質問すれば、「弟が」だけが一発で手前に浮かぶよ。',
+      'たとえば「妹が昨日笑った。」なら、「笑った」と聞いてから「誰が？」と質問すれば、「妹が」だけが一発で手前に浮かぶよ。',
     ],
     visual: {
       title: '主語と述語を見抜く2ステップ',
@@ -43,7 +46,7 @@ export const JAPANESE_ASPECTS_SEED: readonly SampleProblemSeed[] = [
         kind: 'step_flow',
         caption: '文の骨組みの探し方',
         steps: [
-          { title: '1. 述語を先に見つける', detail: '文末の「〜している。」など核を押さえる' },
+          { title: '1. 述語を先に見つける', detail: '文末の「〜した。」など核を押さえる' },
           { title: '2. 「誰が／何が」と聞く', detail: '述語に自然につながる文節が主語' },
         ],
       },
@@ -58,8 +61,8 @@ export const JAPANESE_ASPECTS_SEED: readonly SampleProblemSeed[] = [
       'その述語に「誰が？」と問いかけてみると、該当する文節はどれかな？',
     ],
     miniHint: '例：「先に文末の述語を見つけてから…」で書いてみよう',
-    steps: ['述語：読んでいる。', '主語：弟が'],
-    finalAnswerTex: '\\text{主語：弟が／述語：読んでいる。}',
+    steps: ['述語：読んだ。', '主語：弟が'],
+    finalAnswerTex: '\\text{主語：弟が／述語：読んだ。}',
   }),
   jpn({
     id: 'sample_jpn_j1_sentence_structure_ta',
@@ -73,28 +76,31 @@ export const JAPANESE_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     defaultStuckType: 'unconvinced_by_answer',
     sampleAttemptText: '「速い車」の意味だと思って「車」につなげてしまった。',
     empathy: '日本語は **飾る先が「動詞」か「名詞」か** を1語ずつ確かめないと意味がズレやすいよ！',
-    gap: '「速く」は「車」ではなく、**「どんなふうに走るのか」を説明する用言「走る」を詳しくしている連用修飾語** なんだ。',
+    gap: '直後の語が **名詞（体言）** なのか **動詞など（用言）** なのかを、組み合わせテストで確かめるのがポイントだよ。',
     focus: [
-      ['名詞に「速く車」はつながらない', '直後と組み合わせて自然な日本語になるかテストしよう。'],
+      [
+        '名詞と直接つながらなければ除外',
+        'たとえば「高く鳥」は不自然なので名詞への修飾ではないよ。',
+      ],
       [
         '動詞にかかるのが連用修飾語',
-        '「速く → 走る」と「走る → 車」が階段のようにつながっているよ。',
+        '「高く → 飛ぶ」と「飛ぶ → 鳥」が階段のようにつながっているよ。',
       ],
     ],
     analogy: [
       '矢印を1つずつ声に出してつなぐ',
-      '「速く車」は変だけど「速く走る」は自然だよね。この「声に出しテスト」だけで修飾先は見抜けるよ。',
+      '「高く鳥」は変だけど「高く飛ぶ」は自然だよね。この「声に出しテスト」だけで修飾先は見抜けるよ。',
     ],
     visual: {
       title: '連体修飾語 vs 連用修飾語',
       body: '「名詞を飾る」か「用言を飾る」かを確認しよう。',
       diagram: {
         kind: 'compare_table',
-        caption: '修飾語の2種類',
+        caption: '修飾語の2種類（別の例）',
         columns: ['かかり先', '例文'],
         rows: [
-          { label: '連用修飾語', values: ['主に用言（動詞等）', '速く → 走る'] },
-          { label: '連体修飾語', values: ['体言（名詞）', '走る → 車'] },
+          { label: '連用修飾語', values: ['主に用言（動詞等）', '高く → 飛ぶ'] },
+          { label: '連体修飾語', values: ['体言（名詞）', '飛ぶ → 鳥'] },
         ],
       },
     },
@@ -125,9 +131,9 @@ export const JAPANESE_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     sampleAttemptText: '短い語だから全部同じ仲間だと思ってしまった。',
     empathy:
       '「ネ」を入れて文節に切ったあと、**先頭の1語が自立語、後ろにくっつくのが付属語** だよ！',
-    gap: '「が」はそれだけでは意味が通じず **前の名詞「空」にくっついて働く付属語**（助詞）なんだ。',
+    gap: 'それだけでは意味が通じず、**前の自立語にくっついて働く語** は付属語（助詞・助動詞）なんだ。',
     focus: [
-      ['文節の先頭はいつでも自立語', '「空（自立）＋が（付属）ネ／青い（自立）ヨ。」の構造だよ。'],
+      ['文節の先頭はいつでも自立語', '「花（自立）＋を（付属）ネ／見た（自立）ヨ。」の構造だよ。'],
       ['付属語は「助詞」と「助動詞」だけ', 'たった2品詞だけ覚えれば分類が一気に楽になるよ。'],
     ],
     analogy: [
@@ -173,7 +179,7 @@ export const JAPANESE_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     sampleAttemptText: '「静かな」を見て連体詞や形容詞と混ざってしまった。',
     empathy:
       '両方とも「様子」を表すから、**「言い切り（終止形）の最後1文字」** を見るのが最短ルートだよ！',
-    gap: '**「い」で言い切るのが形容詞**、**「だ（です）」で言い切るのが形容動詞** という明確なルールなんだ。',
+    gap: '**「い」で言い切るのが形容詞**、**「だ」で言い切るのが形容動詞**（「〜です」の言い切りも「〜だ」だよ）という明確なルールなんだ。',
     focus: [
       [
         '必ず「言い切りの形」に戻す',
@@ -329,7 +335,7 @@ export const JAPANESE_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     defaultStuckType: 'stuck_midway',
     sampleAttemptText: '「しかし」と「つまり」の働きが曖昧で迷った。',
     empathy: '接続語は **「この次が大事だよ！」と教えてくれる道路標識** だよ！',
-    gap: '**「つまり／要するに」は前の内容をまとめる（要約・結論）合図** で、筆者の主張がすぐ後ろに現れやすいんだ。',
+    gap: '説明文では、**逆接・要約・理由・話題転換** のように、それぞれの接続語がどんな道路標識なのかを見分けるのがポイントなんだ。',
     focus: [
       ['逆接（しかし）の後ろに本音', '一般論を出したあと「しかし」で筆者の意見へ曲がるよ。'],
       ['要約（つまり）は結論のマーカー', '具体例をいくつも挙げたあとに「つまり」で1文に締めるよ。'],
@@ -510,7 +516,7 @@ export const JAPANESE_ASPECTS_SEED: readonly SampleProblemSeed[] = [
       '「紙を切る」と「コートを着る」をそれぞれ「〜しない」の否定の形に変えてみよう。',
       '「ら」が入るア段と、入らないイ段のどちらが五段だったかな？',
     ],
-    miniHint: '例：「『切らない』はア段、『着ない』はイ段だから…」で書いてみよう',
+    miniHint: '例：「『〜ない』を付けた直前の音の段を比べて…」で書いてみよう',
     steps: ['切らない（ア段）＝五段活用', '着ない（イ段）＝上一段活用'],
     finalAnswerTex: '\\text{切る＝五段／着る＝上一段}',
   }),
@@ -567,17 +573,17 @@ export const JAPANESE_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     unitId: 'jpn_j2_keigo',
     mextAspect: 'thinking',
     difficulty: 3,
-    title: '「ご覧になられる」が二重敬語になってしまう理由',
+    title: '「お読みになられる」が二重敬語になってしまう理由',
     badge: '中2・ステップ図解',
     problemText:
       '「お読みになられる」が不自然な日本語（二重敬語）とされる理由を説明し、自然に直しなさい。',
     defaultStuckType: 'unconvinced_by_answer',
     sampleAttemptText: '丁寧なほど良いと思って敬語を重ねて使っていた。',
     empathy: 'ていねいに言いたい気持ちは最高！でも同じ種類の敬語は1回だけで十分だよ。',
-    gap: '「お〜になる」と「〜られる」は **どちらも尊敬語** なので、1つの動詞に同じ敬語を2重に重ねた **二重敬語** になっているんだ。',
+    gap: '「お〜になる」と尊敬の助動詞「〜れる」は **どちらも尊敬語** なので、1つの動詞に同じ敬語を2重に重ねた **二重敬語** になっているんだ。',
     focus: [
       ['「お〜になる」＝尊敬語1回目', 'これだけでも十分にていねいな尊敬表現だよ。'],
-      ['「〜られる」＝尊敬語2回目', '「れる・られる」まで付けると重ねすぎになるよ。'],
+      ['「〜れる」＝尊敬語2回目', '「れる・られる」まで重ねると二重敬語になるよ。'],
     ],
     analogy: [
       '「すごい超すごく大きい」と言いすぎる感じ',
@@ -590,7 +596,7 @@ export const JAPANESE_ASPECTS_SEED: readonly SampleProblemSeed[] = [
         kind: 'step_flow',
         caption: '二重敬語の直し方',
         steps: [
-          { title: '1. パーツを分解', detail: '「お〜になる（尊敬）」＋「られる（尊敬）」' },
+          { title: '1. パーツを分解', detail: '「お〜になる（尊敬）」＋「れる（尊敬）」' },
           { title: '2. どちらか1つに整える', detail: 'お読みになる（または読まれる）' },
         ],
       },
@@ -605,7 +611,7 @@ export const JAPANESE_ASPECTS_SEED: readonly SampleProblemSeed[] = [
       '1つだけにスッキリ整理すると、どんな形になりそうかな？',
     ],
     miniHint: '例：「尊敬語が2回重なっているから1つにして…」で書いてみよう',
-    steps: ['「お〜になる」と「〜られる」の尊敬語が重複しているため「お読みになる」に直す'],
+    steps: ['「お〜になる」と尊敬の助動詞「れる」が重複しているため「お読みになる」に直す'],
     finalAnswerTex: '\\text{お読みになる（尊敬語の重複解消）}',
   }),
 
@@ -726,7 +732,7 @@ export const JAPANESE_ASPECTS_SEED: readonly SampleProblemSeed[] = [
       ['先頭（語頭）はそのまま', '「はる（春）」や「ほし（星）」は変えないよ。'],
       [
         '途中・最後（語中・語尾）をワ行へ',
-        '「おもふ → おもう」「かほ → かお」のように変換するよ。',
+        '「うぐひす → うぐいす」「かは → かわ」のように変換するよ。',
       ],
     ],
     analogy: [
@@ -766,7 +772,7 @@ export const JAPANESE_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     title: '古文は「主語が省かれやすい」ので接続助詞で見抜く',
     badge: '中2・比較表図解',
     problemText:
-      '古文の「A言ひて、B笑ふ。」と「A言へば、B笑ふ。」で、主語が変わりやすいのはどちらの形ですか？',
+      '主語が省略された古文の「言ひて、笑ふ。」と「言へば、笑ふ。」で、前後の主語が変わりやすいのはどちらの形ですか？',
     defaultStuckType: 'dont_understand_problem',
     sampleAttemptText: '「て」と「ば」でずっと同じ主語だと思って訳してしまった。',
     empathy: 'ここ、古文の主語が分からなくなる最大の原因！接続の1文字が合図だよ。',
@@ -806,7 +812,7 @@ export const JAPANESE_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     ],
     miniHint: '例：「『て』は同じ主語、『ば』は…」で書いてみよう',
     steps: ['「ば」の前後は主語が切り替わりやすい'],
-    finalAnswerTex: '\\text{「ば」の方（A言へば、B笑ふ）}',
+    finalAnswerTex: '\\text{「ば」の方（言へば、笑ふ）}',
   }),
 
   // 9. jpn_j3_kanji_idioms
@@ -867,13 +873,16 @@ export const JAPANESE_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     title: '「読書」と「高山」が逆の構造にならない見分けテスト',
     badge: '中3・比較表図解',
     problemText:
-      '二字熟語「読書」は「修飾＋被修飾」と「下から上に返って読む（目的語＋述語）」のどちらの構成ですか？',
+      '二字熟語「読書」は「修飾＋被修飾」と「下から上に返って読む（述語＋目的語）」のどちらの構成ですか？',
     defaultStuckType: 'unconvinced_by_answer',
     sampleAttemptText: '両方とも「読・書」「高・山」と上から読んでしまい区別がつかなかった。',
     empathy: '**「〜を（に）」を入れて下から上へ読めるか** 試すと一撃で見分けられるよ！',
-    gap: '**「書（本）を読む」のように下から上に「〜を」で返る** のが目的語＋動詞（漢文の返り点と同じ構造）なんだ。',
+    gap: '**「〜を／〜に」を入れて下から上に返って読める** のが述語＋目的語・補語（漢文の返り点と同じ構造）なんだ。',
     focus: [
-      ['「書を読む」→ 返って読める', '上の字が動詞（読む）、下の字が目的語（本）のパターンだよ。'],
+      [
+        '「〜を／〜に」で返れるか試す',
+        'たとえば「植樹」＝「樹を植える」のように上の字が動詞・下の字が対象なら返り読み型だよ。',
+      ],
       [
         '「高い山」→ 上からそのまま修飾',
         '「高山」「親友」は上の字が下の名詞を飾っているだけだよ。',
@@ -892,13 +901,13 @@ export const JAPANESE_ASPECTS_SEED: readonly SampleProblemSeed[] = [
         columns: ['読み下しテスト', '例'],
         rows: [
           { label: '修飾＋被修飾', values: ['上から「〜い/な〇〇」', '高山・早朝・親友'] },
-          { label: '動詞＋目的語', values: ['下から「〇〇を〜する」', '読書・作文・帰国'] },
+          { label: '動詞＋目的語', values: ['下から「〇〇を〜する」', '洗顔・植樹・帰国（補語）'] },
         ],
       },
     },
     textbook: [
       '二字熟語（動詞＋目的語）',
-      '漢文語順と同様に上の漢字が述語、下の漢字がその目的語・補語となり、「下から上に返って読む」構成（例：読書＝書を読む）。',
+      '漢文語順と同様に上の漢字が述語、下の漢字がその目的語・補語となり、「下から上に返って読む」構成（例：植樹＝樹を植える）。',
       null,
     ],
     hint: [
@@ -967,14 +976,17 @@ export const JAPANESE_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     title: 'レ点と一二点が合体したときは「レ点が優先」',
     badge: '中3・ステップ図解',
     problemText:
-      '「二点 → 一点」の途中にレ点が出てきたとき、先に処理するのはレ点と一二点のどちらですか？',
+      '一二点とレ点が組み合わさっているとき（例：同じ字に「一レ点」が付く場合）、先に処理するのはレ点と一二点のどちらですか？',
     defaultStuckType: 'unconvinced_by_answer',
     sampleAttemptText: '一二点を先に読んでしまい、順番がめちゃくちゃになった。',
     empathy:
       'ここ、漢文で一番かっこいいパズル！ルールは **「レ点優先・一点が来たら二点へ」** だけだよ。',
     gap: '「一点」を見つける前に **すぐ隣のレ点による小ジャンプを先に済ませ**、**「一点」を読み終わった瞬間に「二点」へ返る** んだ。',
     focus: [
-      ['まずレ点で1文字折り返す', '「一レ二」のような並びではレ点のかたまりを先に片付けるよ。'],
+      [
+        'まずレ点で1文字折り返す',
+        '「二 … 一レ 字」のように一レ点が付く場合も、先にレ点（字→一）を処理してから「二」へ返るよ。',
+      ],
       [
         '「一」を読んだらすぐ「二」へジャンプ',
         '「一」に付いたレ点がある場合も、そのセットを解決してから「二」へ戻るよ。',
@@ -1219,7 +1231,7 @@ export const JAPANESE_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     unitId: 'jpn_j1_word_origin',
     mextAspect: 'knowledge',
     difficulty: 1,
-    title: '混種語（湯桶読み・重箱読み）もすぐ見抜く',
+    title: '混種語（異なる語種の組み合わせ）も見抜く',
     badge: '中1・比較表図解',
     problemText:
       '「りんごジュース」のように、和語・漢語・外来語のうち2種類以上が組み合わさった語を何といいますか？',
@@ -1375,7 +1387,7 @@ export const JAPANESE_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     title: '「大きな」は形容詞じゃない！連体詞との決定的違い',
     badge: '中1・比較表図解',
     problemText:
-      '「大きい」は形容詞なのに、「大きな」が形容詞ではなく**連体詞**になる理由を説明しなさい。',
+      '「大きい」は形容詞なのに、「大きな」が形容詞ではなく連体詞になる理由を説明しなさい。',
     defaultStuckType: 'unconvinced_by_answer',
     sampleAttemptText: '「大きい」と意味が同じだから「大きな」も形容詞の仲間だと思っていた。',
     empathy: 'ここ、品詞テストで毎年みんなが「えっ!?」となる超良問だよ！',
@@ -1483,10 +1495,10 @@ export const JAPANESE_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     unitId: 'jpn_j2_particles_aux',
     mextAspect: 'thinking',
     difficulty: 3,
-    title: '「ない」の 3 識別（形容詞・助動詞・形容詞の一部）',
+    title: '「ない」の品詞識別（形容詞・助動詞）',
     badge: '中2・比較表図解',
     problemText:
-      '次の 2 つの「ない」は、それぞれ形容詞と助動詞のどちらですか？\n(A) 時間が**ない**。　(B) 雨が降ら**ない**。',
+      '次の 2 つの「ない」は、それぞれ形容詞と助動詞のどちらですか？\n(A) 時間が【ない】。　(B) 雨が降ら【ない】。',
     defaultStuckType: 'unconvinced_by_answer',
     sampleAttemptText: '同じ「ない」だから両方とも助動詞にしてしまった。',
     empathy:
@@ -1512,11 +1524,11 @@ export const JAPANESE_ASPECTS_SEED: readonly SampleProblemSeed[] = [
       diagram: {
         kind: 'compare_table',
         caption: '形容詞の「ない」 vs 助動詞の「ない」',
-        columns: ['「ぬ」への置換え', 'は・もの挿入'],
+        columns: ['「ぬ」への置換え', '「は・も」の挿入'],
         rows: [
           {
             label: '形容詞（存在しない）',
-            values: ['できない（×時間ぬ）', 'できる（時間はない）'],
+            values: ['できない（×時間がぬ）', 'できる（時間はない）'],
           },
           { label: '助動詞（打消し）', values: ['できる（降らぬ）', 'できない（×降らはぬ）'] },
         ],
@@ -1524,7 +1536,7 @@ export const JAPANESE_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     },
     textbook: [
       '「ない」の品詞識別',
-      '「ぬ」に言い換えられる打消しの「ない」は助動詞、言い換えられず「は・も」を前に補える「ない」は形容詞（自立語）である。',
+      '「ぬ」に言い換えられる打消しの「ない」は助動詞、言い換えられず「は・も」を前に補える「ない」は形容詞（自立語）である（※「高くない」などの補助形容詞の「ない」も形容詞に属する）。',
       null,
     ],
     hint: [
@@ -1544,7 +1556,7 @@ export const JAPANESE_ASPECTS_SEED: readonly SampleProblemSeed[] = [
     difficulty: 1,
     title: '「走るとき」と「走る。」で同じ見た目なのに活用形が違う',
     badge: '中2・比較表図解',
-    problemText: '次の「読む」はそれぞれ何活用形ですか？\n(A) 本を**読む**。　(B) 本を**読む**人',
+    problemText: '次の「読む」はそれぞれ何活用形ですか？\n(A) 本を【読む】。　(B) 本を【読む】人',
     defaultStuckType: 'stuck_midway',
     sampleAttemptText: '同じ「読む」だから両方終止形と答えてしまった。',
     empathy: 'ここ、活用形のテストで最もよく出題されるペアだよ！**後ろだけ** 見よう。',

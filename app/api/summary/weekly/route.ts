@@ -32,7 +32,7 @@ export async function GET(request: Request): Promise<Response> {
           windowDays: 7,
           planTier: 'free',
           ...emptyMetrics,
-          homeTips: buildHomeEncouragementTips(emptyMetrics),
+          homeTips: buildHomeEncouragementTips(emptyMetrics, 7),
           privacyGuarantee: WEEKLY_PRIVACY_GUARANTEE,
         },
         { headers: { 'x-request-id': requestId, 'cache-control': 'private, no-store' } },

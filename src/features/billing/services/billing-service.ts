@@ -112,6 +112,10 @@ export function createStripeGateway(stripe: Stripe): BillingStripeGateway {
           terms_of_service: 'required',
         },
         custom_text: {
+          submit: {
+            message:
+              '月額¥480（税込・毎月自動更新）／決済後すぐ利用可／次回更新日時の前までに /pricing から解約可／日割り返金なし',
+          },
           terms_of_service_acceptance: {
             message: CHECKOUT_TOS_MESSAGE,
           },

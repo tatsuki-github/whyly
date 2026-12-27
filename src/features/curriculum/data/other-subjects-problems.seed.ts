@@ -50,13 +50,13 @@ export const OTHER_SUBJECTS_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
             rows: [
               { label: '先頭の係', values: ['なし', 'Does（sを引き受ける）'] },
               { label: '動詞の形', values: ['plays（sを持つ）', '原形（たすきを渡した後）'] },
-              { label: '意味', values: ['彼女はテニスをする', '彼女はテニスをしますか？'] },
+              { label: '意味', values: ['彼女はテニスをする', '彼女はテニスをする？'] },
             ],
           },
         },
         textbook: {
           title: '三人称単数現在の疑問文',
-          body: '主語が三人称単数・現在の一般動詞の疑問文は「Does + 主語 + 動詞の原形 〜?」の語順になる。否定文（doesn’t）でも同じく後ろは原形だよ。',
+          body: '主語が三人称単数で現在形の一般動詞の疑問文は「Does + 主語 + 動詞の原形 〜?」の語順になる。否定文（doesn’t）でも同じく後ろは原形だよ。',
           formulaTex: null,
         },
       },
@@ -101,7 +101,7 @@ export const OTHER_SUBJECTS_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
         {
           title: '〜ing は「リアルな体験・動作」',
           explanation:
-            '実際にやりながら味わう・終わらせる・やめる系の動詞（enjoy / finish / stop）と組み合うよ。',
+            '実際にやりながら味わう・終わらせる・避ける系の動詞（enjoy / finish / practice）と組み合うよ。',
         },
       ],
       whyExplanations: {
@@ -130,7 +130,7 @@ export const OTHER_SUBJECTS_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
         },
         textbook: {
           title: '動名詞のみを目的語にとる動詞',
-          body: 'enjoy（楽しむ）・finish（終える）・stop（やめる）などの後ろは、動作の継続や完了を表すため動名詞（-ing）のみを用いる。',
+          body: 'enjoy（楽しむ）・finish（終える）・practice（練習する）などの後ろは、動作の継続や完了を表すため動名詞（-ing）のみを目的語にとる（※stop の後ろは「〜するのをやめる＝-ing／〜するために立ち止まる＝to」と意味が変わるよ）。',
           formulaTex: null,
         },
       },
@@ -174,8 +174,9 @@ export const OTHER_SUBJECTS_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
             '今はどうなっているか関係なく昔の話をするのが過去形。「今も続いている！」まで含むのが現在完了形だよ。',
         },
         {
-          title: '「〜前から」の語を見逃さない',
-          explanation: '特定の時点を表すときは for（期間）と since（起点）を使い分けるよ。',
+          title: '「3年間」という期間の表し方',
+          explanation:
+            '期間の長さには for（for three years＝3年間）、過去の出発点には since（since 2023＝2023年から）を使い分けるよ。',
         },
       ],
       whyExplanations: {
@@ -202,21 +203,22 @@ export const OTHER_SUBJECTS_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
         },
         textbook: {
           title: '現在完了形の継続用法（have + 過去分詞）',
-          body: '「ずっと〜している」のように過去から現在まで続く状態は have / has + 過去分詞で表す。「〜年前（過去の一点）から」なので期間を表す語句に注意する。',
+          body: '「ずっと〜している」のように過去から現在まで続く状態は have / has + 過去分詞で表す。日本語で「3年前から」と言うとき、英語では期間（for three years＝3年間）を使うのが自然だよ（since は since 2023 のように起点の年・時点に使う）。',
           formulaTex: null,
         },
       },
       nextStepHint: {
         firstAction: '主語が I のときの have と、live の過去分詞を並べてみよう。',
-        checkQuestion: '「3年前から（ずっと）」を表すのに合うのは for と since のどちらかな？',
+        checkQuestion:
+          '「3年間（ずっと）」という期間の長さを表すには for と since のどちらを使うかな？',
       },
       miniTeacherPromptHint: '例：「過去形は昔の1点で、現在完了は今も…」で書こう',
       answerPath: {
         steps: [
           '過去から今まで継続しているので現在完了形 have lived を使う',
-          '「3年前（過去の一点）から」なので since three years ago を続ける',
+          '「3年前から」は期間の長さとして for three years で表すのが自然',
         ],
-        finalAnswerTex: '\\text{I have lived in Tokyo since three years ago.}',
+        finalAnswerTex: '\\text{I have lived in Tokyo for three years.}',
       },
     },
   },
@@ -229,7 +231,7 @@ export const OTHER_SUBJECTS_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
     title: '鉄を半分に切ったら、密度も半分になる？',
     badge: '中1・ステップ図解',
     problemText:
-      '質量 15.6g、体積 2.0cm³ の鉄の密度と、この鉄をちょうど半分に切ったときの密度を求めなさい。',
+      '質量 15.8g、体積 2.0cm³ の鉄の密度と、この鉄をちょうど半分に切ったときの密度を求めなさい。',
     defaultStuckType: 'unconvinced_by_answer',
     sampleAttemptText: '質量が半分になるから密度も半分になると思ってしまった。',
     explanation: {
@@ -278,16 +280,16 @@ export const OTHER_SUBJECTS_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
         },
       },
       nextStepHint: {
-        firstAction: 'まず元の「15.6 ÷ 2.0」を計算して、1cm³あたりの重さを出してみよう。',
-        checkQuestion: '半分に切ったときの「7.8 ÷ 1.0」と比べるとどうなるかな？',
+        firstAction: 'まず元の「15.8 ÷ 2.0」を計算して、1cm³あたりの重さを出してみよう。',
+        checkQuestion: '半分に切ったときの「7.9 ÷ 1.0」と比べるとどうなるかな？',
       },
       miniTeacherPromptHint: '例：「重さも大きさも一緒に半分になるから…」で説明しよう',
       answerPath: {
         steps: [
-          '元の密度：$15.6 \\div 2.0 = 7.8\\text{ g/cm}^3$',
-          '半分に切ると質量 $7.8$ g・体積 $1.0\\text{ cm}^3$ より密度は同じく $7.8\\text{ g/cm}^3$',
+          '元の密度：$15.8 \\div 2.0 = 7.9\\text{ g/cm}^3$',
+          '半分に切ると質量 $7.9$ g・体積 $1.0\\text{ cm}^3$ より密度は同じく $7.9\\text{ g/cm}^3$',
         ],
-        finalAnswerTex: '7.8\\text{ g/cm}^3\\text{（変わらない）}',
+        finalAnswerTex: '7.9\\text{ g/cm}^3\\text{（変わらない）}',
       },
     },
   },
@@ -439,10 +441,10 @@ export const OTHER_SUBJECTS_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
     id: 'sample_soc_j1_timezone',
     subjectId: 'social',
     unitId: 'soc_j1_timezone',
-    title: '日本とロンドンの時差は、なぜ9時間？',
+    title: '日本とロンドンの時差を求めるコツ',
     badge: '中1・数直線図解',
     problemText:
-      '東経135°の日本（明石）と経度0°のロンドンでは、何時間の時差があり、どちらが早いか求めなさい。',
+      '東経135°の日本（明石）と経度0°のロンドンでは、何時間の時差があり、どちらが早いか求めなさい（サマータイムは考えない）。',
     defaultStuckType: 'stuck_midway',
     sampleAttemptText: '15で割るのは知ってるけど、どっちが進んでいて遅れているか逆になる。',
     explanation: {
@@ -551,7 +553,11 @@ export const OTHER_SUBJECTS_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
             caption: 'バラバラの藩から近代国家へ（流れ）',
             events: [
               { marker: '1869', title: '版籍奉還', detail: '土地と人民を天皇へ返させる第一歩' },
-              { marker: '1871', title: '廃藩置県', detail: '藩を廃止し、政府から県知事を派遣' },
+              {
+                marker: '1871',
+                title: '廃藩置県',
+                detail: '藩を廃止し、政府から府知事・県令（のちの知事）を派遣',
+              },
               { marker: '1872', title: '学制', detail: '全国に学校をつくり近代化の人材を育成' },
               {
                 marker: '1873',
@@ -626,7 +632,7 @@ export const OTHER_SUBJECTS_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
             caption: '三権分立の役割分担',
             columns: ['機関', '主な役割'],
             rows: [
-              { label: '立法権', values: ['国会', '法律や予算をつくる'] },
+              { label: '立法権', values: ['国会', '法律をつくり、予算を議決する'] },
               { label: '行政権', values: ['内閣', '法律にもとづき政治を行う'] },
               { label: '司法権', values: ['裁判所', '争いを解決し憲法違反を見張る'] },
             ],
@@ -642,7 +648,7 @@ export const OTHER_SUBJECTS_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
         firstAction:
           'もし内閣が「国民の自由を奪う法律」を勝手に作って裁けたら何が起きるか考えてみよう。',
         checkQuestion:
-          '表の3機関のうち、法律や政治が憲法に違反していないかチェックするのはどれかな？',
+          '表の3機関のうち、法律や命令・処分などが憲法に違反していないかチェックするのはどれかな？',
       },
       miniTeacherPromptHint: '例：「ルール係・実行役・審判を分けることで…」で説明しよう',
       answerPath: {
@@ -768,11 +774,11 @@ export const OTHER_SUBJECTS_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
           diagram: {
             kind: 'compare_table',
             caption: '尊敬語・謙譲語・丁寧語の使い分け',
-            columns: ['動作の主語', '代表例（行く・来る）'],
+            columns: ['動作の主語', '代表例（言う・話す）'],
             rows: [
-              { label: '尊敬語', values: ['相手・目上の人', 'いらっしゃる'] },
-              { label: '謙譲語', values: ['自分・身内', 'うかがう・参る'] },
-              { label: '丁寧語', values: ['（聞き手へ配慮）', '行きます・来ます'] },
+              { label: '尊敬語', values: ['相手・目上の人', 'おっしゃる'] },
+              { label: '謙譲語', values: ['自分・身内', '申し上げる'] },
+              { label: '丁寧語', values: ['（聞き手へ配慮）', '言います・話します'] },
             ],
           },
         },
@@ -829,7 +835,7 @@ export const OTHER_SUBJECTS_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
       whyExplanations: {
         analogy: {
           title: '小さいカッコ（レ点）を先に閉じてから大きいカッコ（一二点）',
-          body: '算数の計算で `（　）` の中に小さなカッコがあったら**内側（近いところ）を先に処理**するよね。漢文もまったく同じで、すぐ隣だけ折り返すレ点が小回り優先なんだ！',
+          body: '算数の計算で（　）の中に小さなカッコがあったら**内側（近いところ）を先に処理**するよね。漢文もまったく同じで、すぐ隣だけ折り返すレ点が小回り優先なんだ！',
         },
         visual: {
           title: '返り点を迷わず読む3ステップ',

@@ -11,7 +11,8 @@ export const CROSS_SUBJECT_PREREQUISITES_SEED: readonly UnitPrerequisiteSeed[] =
     unitId: 'sci_j1_density',
     prerequisiteUnitId: 'j1_proportion',
     strength: 3,
-    reasonTemplate: '同じ物質なら質量と体積は比例し、グラフの傾きが密度になるよ',
+    reasonTemplate:
+      '同じ物質なら質量と体積は比例し、体積を横軸・質量を縦軸にしたグラフの比例定数（傾き）が密度になるよ',
   },
   {
     unitId: 'sci_j1_solutions_crystallization',
@@ -23,7 +24,7 @@ export const CROSS_SUBJECT_PREREQUISITES_SEED: readonly UnitPrerequisiteSeed[] =
     unitId: 'sci_j1_pressure',
     prerequisiteUnitId: 'j1_inverse_prop',
     strength: 3,
-    reasonTemplate: '同じ力なら面積が小さいほど圧力が大きくなる反比例の関係だよ',
+    reasonTemplate: '同じ力なら面積が2倍で圧力は1/2倍になる反比例の関係だよ',
   },
   {
     unitId: 'sci_j1_pressure',
@@ -41,7 +42,7 @@ export const CROSS_SUBJECT_PREREQUISITES_SEED: readonly UnitPrerequisiteSeed[] =
     unitId: 'sci_j2_ohms_law',
     prerequisiteUnitId: 'j1_linear_equations',
     strength: 3,
-    reasonTemplate: 'V = RI を変形して電流や抵抗を求める手順は一次方程式と同じだよ',
+    reasonTemplate: 'V = RI に値を代入して未知の電流や抵抗を求める手順は一次方程式と同じだよ',
   },
   {
     unitId: 'sci_j2_ohms_law',
@@ -59,7 +60,7 @@ export const CROSS_SUBJECT_PREREQUISITES_SEED: readonly UnitPrerequisiteSeed[] =
     unitId: 'sci_j2_chemical_reaction',
     prerequisiteUnitId: 'elem_ratio_percent',
     strength: 2,
-    reasonTemplate: '化合する物質の質量比はいつも一定の割合になるよ',
+    reasonTemplate: '化合の質量比の問題では、一定になる質量比（割合）の考え方が土台だよ',
   },
   {
     unitId: 'sci_j2_mass_conservation',
@@ -71,19 +72,21 @@ export const CROSS_SUBJECT_PREREQUISITES_SEED: readonly UnitPrerequisiteSeed[] =
     unitId: 'sci_j3_uniform_accel_speed',
     prerequisiteUnitId: 'j2_linear_function',
     strength: 3,
-    reasonTemplate: '時間と距離のグラフの傾きが速さを表す一次関数の見方だよ',
+    reasonTemplate: '等速直線運動では時間と距離のグラフの傾きが速さを表す一次関数の見方だよ',
   },
   {
     unitId: 'sci_j3_motion_energy',
     prerequisiteUnitId: 'j3_quadratic_func',
     strength: 2,
-    reasonTemplate: '運動エネルギーや斜面を下る距離は2乗に比例するよ',
+    reasonTemplate:
+      '運動エネルギーは「速さ」の2乗、斜面を転がり落ちる距離は「時間」の2乗に比例するよ',
   },
   {
     unitId: 'sci_j3_genetics',
     prerequisiteUnitId: 'j2_probability',
     strength: 3,
-    reasonTemplate: '顕性・潜性の現れ方（3：1）は樹形図や確率の組み合わせと同じ考え方だよ',
+    reasonTemplate:
+      '孫の代（Aa×Aa）での顕性・潜性の理論比（3：1）は樹形図や確率の組み合わせと同じ考え方だよ',
   },
 
   // 社会 ← 数学（時差・縮尺・税率とグラフ）
@@ -111,13 +114,14 @@ export const CROSS_SUBJECT_PREREQUISITES_SEED: readonly UnitPrerequisiteSeed[] =
     unitId: 'jpn_j3_data_chart_reading',
     prerequisiteUnitId: 'j1_data_basic',
     strength: 3,
-    reasonTemplate: '資料・グラフの読み取りでは平均値や割合の偏りを見抜く視点が効くよ',
+    reasonTemplate:
+      '資料・グラフの読み取りでは平均値と中央値のずれや相対度数（割合）を見抜く視点が効くよ',
   },
   {
     unitId: 'eng_j1_be_vs_do',
     prerequisiteUnitId: 'jpn_j1_sentence_structure',
     strength: 2,
     reasonTemplate:
-      '日本語の主語・述語（状態か動作か）の感覚が be 動詞と一般動詞の区別につながるよ',
+      '英語でも「主語＋述語」の骨格を見つける感覚が土台だよ（ただし「好き・持っている」のように状態を表す一般動詞もあるので注意）',
   },
 ];

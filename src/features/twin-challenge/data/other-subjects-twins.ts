@@ -102,7 +102,7 @@ export const OTHER_SUBJECTS_TWINS_BY_SAMPLE_ID: Readonly<Record<string, TwinChal
   },
   sample_soc_j3_three_powers: {
     problemText:
-      '日本の三権のうち、「法律や政治が憲法に違反していないか審査する（違憲審査権）」役割を持つ機関はどれですか？',
+      '日本の三権のうち、「法律や命令・処分などが憲法に違反していないか審査する（違憲審査権）」役割を持つ機関はどれですか？',
     hintText: '法律を「つくる」「行う」「裁く」の3つのうち、ルールに照らして判定する審判役だよ。',
     answerPath: {
       steps: ['司法権を持ち、憲法の番人と呼ばれる機関を選ぶ', '裁判所'],

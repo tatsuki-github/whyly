@@ -183,7 +183,7 @@ export const JAPANESE_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
             rows: [
               {
                 label: 'しかし（逆接）',
-                values: ['話題の転換・筆者の反論', 'とても高い（直後が本題）'],
+                values: ['前文との対立・筆者の主張への切り替え', 'とても高い（直後が本題）'],
               },
               {
                 label: 'つまり（要約）',
@@ -384,9 +384,9 @@ export const JAPANESE_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
             '「はな（花）」や「ひと（人）」など、単語の一番最初にあるときはそのまま読むよ。',
         },
         {
-          title: '「あう→おう」「いう→ゆう」の長音ルールも頻出',
+          title: '「あう→おう」「えう→よう」などの長音ルールも頻出',
           explanation:
-            '母音のつながりを現代の発音（長音）に直すだけで、一気に知っている単語に聞こえてくるんだ。',
+            '母音のつながりを現代の発音（長音）に直すだけで、一気に知っている単語に聞こえてくるんだ（※動詞「言ふ→いう」のように表記が「いう」でも発音は「ゆう」になる例外に注意）。',
         },
       ],
       whyExplanations: {
@@ -407,7 +407,7 @@ export const JAPANESE_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
               },
               {
                 title: '2. 母音の組み合わせ',
-                detail: '「あう→おう」「えう→よう」など発音通りにする',
+                detail: '「あう→おう」「えう→よう」など発音通りに（動詞「言ふ→いう」等も確認）',
               },
             ],
           },

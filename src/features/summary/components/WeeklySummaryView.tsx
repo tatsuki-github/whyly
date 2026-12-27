@@ -5,7 +5,10 @@ import {
   formatJpy,
 } from '@/features/billing/domain/plans';
 import { formatGradeLabel } from '@/features/curriculum/domain/dag';
-import type { WeeklySummaryPayload } from '@/features/summary/domain/weekly-summary';
+import {
+  type WeeklySummaryPayload,
+  getSummaryPeriodLabel,
+} from '@/features/summary/domain/weekly-summary';
 import { buildSummaryShareContent } from '@/shared/share/share-utils';
 import { ShareBar } from '@/shared/ui/ShareBar';
 import {
@@ -38,6 +41,8 @@ export function WeeklySummaryView({
   onChangeDays?: (days: SummaryWindowDays) => void;
 }) {
   const rangeLabel = `${formatShortDate(summary.windowStartIso)} 〜 ${formatShortDate(summary.windowEndIso)}`;
+  const effectiveDays = summary.windowDays ?? selectedDays;
+  const periodLabel = getSummaryPeriodLabel(effectiveDays);
 
   return (
     <div className="space-y-6">
@@ -78,16 +83,16 @@ export function WeeklySummaryView({
         </div>
       </section>
 
-      {/* 3 warm weekly KPI cards (editorial hairline grid) */}
+      {/* 3 warm period KPI cards (editorial hairline grid) */}
       <section
-        aria-label="今週の学習まとめ"
+        aria-label={`${periodLabel}の学習まとめ`}
         className="space-y-4 border-y border-border-subtle py-5"
       >
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
           <div>
             <div className="flex items-center gap-1.5 text-xs font-semibold text-ink-secondary">
               <BookOpen className="h-3.5 w-3.5 shrink-0 text-brand-600" aria-hidden="true" />
-              <span>今週取り組んだ数</span>
+              <span>{periodLabel}取り組んだ数</span>
             </div>
             <p className="font-editorial mt-2 text-3xl font-bold tabular-nums tracking-tight text-ink">
               {summary.weeklySessionCount}
@@ -136,7 +141,7 @@ export function WeeklySummaryView({
                 explainedCount: summary.explainedCount,
                 twinSolvedCount: summary.twinSolvedCount,
               })}
-              label="今週のがんばりを家族・SNSにシェア"
+              label={`${periodLabel}のがんばりを家族・SNSにシェア`}
               note="取り組んだ回数のみ共有されます（つまずき単元名や回答文は含まれません）。"
             />
           </div>
@@ -150,7 +155,9 @@ export function WeeklySummaryView({
             strokeWidth={1.6}
             aria-hidden="true"
           />
-          <h2 className="mt-3 text-base font-bold text-ink">今週の記録はまだこれからです</h2>
+          <h2 className="mt-3 text-base font-bold text-ink">
+            {periodLabel}の記録はまだこれからです
+          </h2>
           <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">
             1分デモやおすすめ問題を1問試すだけで、ここにつまずきの土台単元と声かけヒントがまとまります。
           </p>
@@ -178,7 +185,7 @@ export function WeeklySummaryView({
           <div className="flex items-center gap-2 text-empathy-700">
             <Award className="h-4 w-4 shrink-0" aria-hidden="true" />
             <h2 className="font-editorial text-[17px] font-bold text-ink">
-              今週さかのぼった土台単元 TOP3
+              {periodLabel}さかのぼった土台単元 TOP3
             </h2>
           </div>
           <p className="mt-1 text-xs text-ink-secondary">

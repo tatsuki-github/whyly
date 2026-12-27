@@ -107,7 +107,7 @@ export const LIBRARY_BATCH3_SCIENCE_TWINS_BY_SAMPLE_ID: Readonly<
   },
   sample_sci_j1_volcanoes_rocks_core: {
     problemText:
-      'マグマの粘り気が弱く、黒っぽい玄武岩質マグマが流れ出してできる火山は、傾斜がゆるやかで噴火はおだやか・爆発的のどちらですか？',
+      '黒っぽく粘り気が弱いマグマが流れ出してできる火山は、傾斜がゆるやかで噴火はおだやか・爆発的のどちらですか？',
     hintText: 'サラサラでガスが抜けやすいと、爆発しにくくなるよ！',
     answerPath: {
       steps: ['粘り気が弱くガスが抜けやすいため、噴火はおだやかになりやすい'],
@@ -191,11 +191,11 @@ export const LIBRARY_BATCH3_SCIENCE_TWINS_BY_SAMPLE_ID: Readonly<
   },
   sample_sci_j2_blood_excretion_core: {
     problemText:
-      'じん臓へ入る血管と、じん臓から出る血管を比べると、尿素が多く含まれているのはどちらですか？',
-    hintText: 'じん臓はフィルターとして尿素をこし出すので、通ったあとはきれいになるよ！',
+      '腎臓へ入る血管と、腎臓から出る血管を比べると、尿素が多く含まれているのはどちらですか？',
+    hintText: '腎臓はフィルターとして尿素をこし出すので、通ったあとはきれいになるよ！',
     answerPath: {
       steps: ['ろ過されて尿素が取り除かれる前の血管の方が尿素が多い'],
-      finalAnswerTex: '\\text{じん臓へ入る血管}',
+      finalAnswerTex: '\\text{腎臓へ入る血管}',
     },
   },
   sample_sci_j2_blood_excretion_ta: {
@@ -211,7 +211,7 @@ export const LIBRARY_BATCH3_SCIENCE_TWINS_BY_SAMPLE_ID: Readonly<
   // 8. sci_j2_nerves_reflex
   sample_sci_j2_nerves_reflex_kb: {
     problemText:
-      '脳やせきずいから枝分かれして全身に広がる神経のうち、感覚器官の刺激を脳やせきずいへ伝える神経を何といいますか？',
+      '脳や脊髄から枝分かれして全身に広がる神経のうち、感覚器官の刺激を脳や脊髄へ伝える神経を何といいますか？',
     hintText: '目や皮膚などの情報を入力として届ける「〇〇神経」だよ！',
     answerPath: {
       steps: ['感覚器官から受けた刺激を中枢神経へ伝えるのは感覚神経'],
@@ -221,18 +221,18 @@ export const LIBRARY_BATCH3_SCIENCE_TWINS_BY_SAMPLE_ID: Readonly<
   sample_sci_j2_nerves_reflex_core: {
     problemText:
       '熱いものに触って「意識してから」手を引くより、反射のほうが速いのは、信号がどの器官を通らずに折り返すからですか？',
-    hintText: 'せきずいで即座にUターンするから、どこまで遠回りしなくて済むのかな？',
+    hintText: '脊髄で即座にUターンするから、どこまで遠回りしなくて済むのかな？',
     answerPath: {
-      steps: ['せきずいが命令を出すため脳を経由せず反応が速い'],
+      steps: ['脊髄が命令を出すため脳を経由せず反応が速い'],
       finalAnswerTex: '\\text{脳}',
     },
   },
   sample_sci_j2_nerves_reflex_ta: {
     problemText:
-      '熱いものに触って手を引く反射（せきずいが命令）のとき、「熱い」と感じるのと手が引っ込むのは、通常どちらが先ですか？',
-    hintText: '手前のせきずいで折り返すルートと、遠くの脳まで届くルートの長さを比べよう！',
+      '熱いものに触って手を引く反射（脊髄が命令）のとき、「熱い」と感じるのと手が引っ込むのは、通常どちらが先ですか？',
+    hintText: '手前の脊髄で折り返すルートと、遠くの脳まで届くルートの長さを比べよう！',
     answerPath: {
-      steps: ['せきずいで折り返す方が脳へ届くより経路が短いため先'],
+      steps: ['脊髄で折り返す方が脳へ届くより経路が短いため先'],
       finalAnswerTex: '\\text{手が引っ込むのが先}',
     },
   },
@@ -453,7 +453,7 @@ export const LIBRARY_BATCH3_SCIENCE_TWINS_BY_SAMPLE_ID: Readonly<
     problemText: '金星が「明けの明星」として見えるのは、どの方角の空、どの時間帯ですか？',
     hintText: '太陽が昇ってくる前の、まだ薄暗い時間帯とその方角を思い浮かべよう！',
     answerPath: {
-      steps: ['日の出前に太陽より東側（先）に見えるので明け方・東の空'],
+      steps: ['日の出前に太陽より西側にあり、太陽より先に昇るため明け方・東の空に見える'],
       finalAnswerTex: '\\text{明け方・東の空}',
     },
   },
