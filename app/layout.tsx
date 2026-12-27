@@ -15,6 +15,12 @@ export const metadata: Metadata = {
   },
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
+  manifest: '/manifest.webmanifest',
+  appleWebApp: {
+    capable: true,
+    title: 'ワイリー',
+    statusBarStyle: 'default',
+  },
   icons: {
     icon: [
       { url: '/icon.svg', type: 'image/svg+xml' },

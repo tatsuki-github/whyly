@@ -1,6 +1,13 @@
 'use client';
 
+import { DailyReviewQueue } from '@/features/curriculum/components/DailyReviewQueue';
 import { SampleProblemGrid } from '@/features/curriculum/components/SampleProblemGrid';
+import {
+  loadPinnedUnitIds,
+  pickDailyReviewQueue,
+  savePinnedUnitIds,
+  togglePinnedUnit,
+} from '@/features/curriculum/domain/exam-scope';
 import {
   ASPECT_FILTER_OPTIONS,
   ASPECT_LABELS,
@@ -31,6 +38,7 @@ import { buildLibraryShareContent } from '@/shared/share/share-utils';
 import { ShareBar } from '@/shared/ui/ShareBar';
 import {
   ArrowUp,
+  Bookmark,
   ChevronDown,
   Compass,
   RotateCcw,
@@ -76,6 +84,8 @@ export function PracticeGallery({
   );
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [showSharePanel, setShowSharePanel] = useState(false);
+  const [pinnedUnitIds, setPinnedUnitIds] = useState<readonly string[]>([]);
+  const [showExamScopeOnly, setShowExamScopeOnly] = useState(false);
   const [liveProgress, setLiveProgress] =
     useState<Readonly<Record<string, SampleProgressStatus>>>(progressBySampleId);
 
@@ -120,6 +130,7 @@ export function PracticeGallery({
     };
 
     syncFromLocation();
+    setPinnedUnitIds(loadPinnedUnitIds());
     refreshProgress();
     onScroll();
     window.addEventListener('popstate', onPopOrPageShow);
@@ -147,7 +158,9 @@ export function PracticeGallery({
   const aspectScoped = filterPracticeProblems(items, grade, category, subject);
   const aspectCounts = countByAspect(aspectScoped);
   const categoryOptions = getCategoryOptionsForSubject(items, subject);
-  const filtered = filterPracticeProblems(
+  const pinnedUnitSet = new Set(pinnedUnitIds);
+  const dailyReviewQueue = pickDailyReviewQueue(items, liveProgress, pinnedUnitIds, 3);
+  const baseFiltered = filterPracticeProblems(
     items,
     grade,
     category,
@@ -157,6 +170,10 @@ export function PracticeGallery({
     liveProgress,
     aspect,
   );
+  const filtered =
+    showExamScopeOnly && pinnedUnitSet.size > 0
+      ? baseFiltered.filter((item) => pinnedUnitSet.has(item.unitId))
+      : baseFiltered;
   const visibleItems = filtered.slice(0, visibleLimit);
   const remainingCount = Math.max(filtered.length - visibleItems.length, 0);
   const completedCount = countCompletedSamples(items, liveProgress);
@@ -168,7 +185,11 @@ export function PracticeGallery({
     (category !== 'all' ? 1 : 0) + (aspect !== 'all' ? 1 : 0) + (progressFilter !== 'all' ? 1 : 0);
 
   const hasActiveFilter =
-    subject !== 'all' || grade !== 'all' || advancedActiveCount > 0 || query.trim().length > 0;
+    subject !== 'all' ||
+    grade !== 'all' ||
+    advancedActiveCount > 0 ||
+    query.trim().length > 0 ||
+    showExamScopeOnly;
 
   function applyFilters(patch: Partial<PracticeFilterState>): void {
     const next: PracticeFilterState = { ...currentFilters, ...patch };
@@ -187,7 +208,25 @@ export function PracticeGallery({
   }
 
   function handleReset(): void {
+    setShowExamScopeOnly(false);
     applyFilters(DEFAULT_PRACTICE_FILTERS);
+  }
+
+  function handleTogglePinUnit(unitId: string): void {
+    setPinnedUnitIds((prev) => {
+      const next = togglePinnedUnit(prev, unitId);
+      savePinnedUnitIds(next);
+      if (next.length === 0) {
+        setShowExamScopeOnly(false);
+      }
+      return next;
+    });
+  }
+
+  function handleClearExamScope(): void {
+    setPinnedUnitIds([]);
+    savePinnedUnitIds([]);
+    setShowExamScopeOnly(false);
   }
 
   function handleShowNeedsReview(): void {
@@ -223,6 +262,55 @@ export function PracticeGallery({
           aria-label="5教科ライブラリの進捗率"
           className="mt-2 h-1 w-full overflow-hidden rounded-full bg-border-subtle accent-ink [&::-webkit-progress-bar]:rounded-full [&::-webkit-progress-bar]:bg-border-subtle [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-ink [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-ink"
         />
+      </div>
+
+      {/* Daily review queue (auto-prioritizes pinned exam scope + needs_review) */}
+      <DailyReviewQueue items={dailyReviewQueue} pinnedUnitCount={pinnedUnitIds.length} />
+
+      {/* Exam scope checklist toggle bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border-subtle bg-canvas/70 px-3.5 py-2.5 text-xs">
+        <div className="flex flex-wrap items-center gap-2">
+          <Bookmark
+            className="h-3.5 w-3.5 shrink-0 text-brand-600"
+            fill={pinnedUnitIds.length > 0 ? 'currentColor' : 'none'}
+            aria-hidden="true"
+          />
+          {pinnedUnitIds.length > 0 ? (
+            <>
+              <span className="font-semibold text-ink">
+                テスト範囲 <span className="tabular-nums">{pinnedUnitIds.length}</span> 単元
+              </span>
+              <button
+                type="button"
+                aria-pressed={showExamScopeOnly}
+                onClick={() => {
+                  setShowExamScopeOnly((prev) => !prev);
+                  setVisibleLimit(INITIAL_VISIBLE_COUNT);
+                }}
+                className={`min-h-[30px] rounded-md border px-2.5 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${
+                  showExamScopeOnly
+                    ? 'border-brand-600 bg-brand-600 text-white'
+                    : 'border-border-strong bg-surface text-ink hover:bg-surface-muted'
+                }`}
+              >
+                {showExamScopeOnly ? '範囲のみ表示中' : '範囲のみ表示'}
+              </button>
+            </>
+          ) : (
+            <span className="text-ink-muted">
+              各カードのしおりボタンで「今回のテスト範囲」をピン留めできます（この端末のみ保存）
+            </span>
+          )}
+        </div>
+        {pinnedUnitIds.length > 0 ? (
+          <button
+            type="button"
+            onClick={handleClearExamScope}
+            className="min-h-[28px] shrink-0 rounded px-2 text-[11px] font-semibold text-ink-muted hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+          >
+            範囲をクリア
+          </button>
+        ) : null}
       </div>
 
       {/* Crisp flat filter surface */}
@@ -533,7 +621,12 @@ export function PracticeGallery({
         </output>
       ) : (
         <div className="space-y-4">
-          <SampleProblemGrid samples={visibleItems} progressBySampleId={liveProgress} />
+          <SampleProblemGrid
+            samples={visibleItems}
+            progressBySampleId={liveProgress}
+            pinnedUnitIds={pinnedUnitSet}
+            onTogglePinUnit={handleTogglePinUnit}
+          />
           {remainingCount > 0 ? (
             <button
               type="button"

@@ -1,0 +1,50 @@
+{
+  "name": "ワイリー（Whyly）— 中学5教科AIノート",
+  "short_name": "ワイリー",
+  "description": "答えをいきなり教えない。思考のズレと図解で「なぜ？」が腹落ちする中学5教科AI学習ノート。",
+  "lang": "ja",
+  "start_url": "/practice",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f5f0",
+  "theme_color": "#1d4d77",
+  "categories": ["education"],
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "5教科ライブラリ",
+      "short_name": "ライブラリ",
+      "url": "/practice"
+    },
+    {
+      "name": "問題を質問する",
+      "short_name": "質問する",
+      "url": "/ask"
+    },
+    {
+      "name": "マイふりかえり",
+      "short_name": "ふりかえり",
+      "url": "/history"
+    }
+  ]
+}

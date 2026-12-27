@@ -230,6 +230,7 @@ pnpm wrangler secret put OPENAI_API_KEY --config dist/server/wrangler.json
 - [x] **Phase 4（SNSシェア・問題別公開ページ `/p/[id]`）**: X・LINE・リンクコピー・Web Share 対応、全 495 問の公開ページ `/p/[id]`（動的 OGP メタデータ・新規ゲスト即起動・`app/loading.tsx` ルート移設による実 HTTP `404` 保証・`sitemap.xml` 498 URL）、IDOR 非露出設計（自由入力は単元 URL へフォールバック）
 - [x] **Phase 4（問題別 OGP 画像・エッジ直接配信）**: [`ADR-002`](docs/adr/002-static-problem-og-images.md) に基づき全 495 問の教科別和紙×罫線ノート OGP 画像（`1200×630` JPEG）をビルド時差分生成（4.6秒 / Worker バンドル増加 `0 KiB`）し、`wrangler.jsonc` の `run_worker_first` 除外で CDN 直接配信（CPU `0ms`）
 - [x] **Phase 4（教科横断 DAG 接続 & 前提・次単元ナビ）**: 理科↔数学・社会↔数学・国語↔数学・英語↔国語の **教科横断エッジ 18 本**を追加（172 単元・201 エッジ、全エッジ非巡回＆学年単調性をテスト保証）。Card 3 の `教科横断` タグ表示、および `/p/[id]`・Card 5 完了後の「戻る前提問題／進む次の問題」ワンタップ遷移を実装
+- [x] **Phase 4（定期テスト範囲チェックリスト / 今日の復習キュー＋PWA）**: `/practice` に単元ピン留め（`localStorage` のみ・URL 非汚染・最大 60 単元）、「範囲のみ表示」、優先度付き「今日の復習（最大3問）」キュー、および `manifest.webmanifest`＋`icon-192.png` / `icon-512.png`（`maskable`）によるホーム画面追加対応を実装
 - [ ] **Phase 4（発展）**: 実 API キーでの `eval:4subj` / `eval:cross-family` 実測レポート取得・フォールバック自己修復リトライ
 
 ---
@@ -237,7 +238,6 @@ pnpm wrangler secret put OPENAI_API_KEY --config dist/server/wrangler.json
 ## 🔮 今後の拡張方針（MVP 後）
 
 - **保護者向け価値・課金連携**: `learners.plan_tier` と `stumble_logs` を活かし、無料枠の回数制限緩和や週次つまずきレポート＋ Stripe 連携を接続可能
-- **定期テスト範囲チェックリスト & PWA**: ローカル保存（個人情報ゼロ）によるテスト範囲ピン留め、「要復習から今日の3問」、`manifest.webmanifest` 対応
 
 ---
 

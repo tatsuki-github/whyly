@@ -15,7 +15,7 @@ import type { SampleProblemRecord } from '@/features/curriculum/repositories/uni
 import { STUCK_TYPE_LABELS } from '@/features/explanation/domain/schema';
 import { buildProblemShareContent } from '@/shared/share/share-utils';
 import { MathInlineText } from '@/shared/ui/MathMarkdown';
-import { ArrowRight, CheckCircle2, Loader2, RotateCcw, Share2 } from 'lucide-react';
+import { ArrowRight, Bookmark, CheckCircle2, Loader2, RotateCcw, Share2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
@@ -525,9 +525,13 @@ const DIAGRAM_BADGE_MAP: Readonly<Record<string, string>> = {
 export function SampleProblemGrid({
   samples,
   progressBySampleId,
+  pinnedUnitIds,
+  onTogglePinUnit,
 }: {
   samples: readonly SampleProblemRecord[];
   progressBySampleId?: Readonly<Record<string, SampleProgressStatus>>;
+  pinnedUnitIds?: ReadonlySet<string>;
+  onTogglePinUnit?: (unitId: string) => void;
 }) {
   const router = useRouter();
   const [loadingId, setLoadingId] = useState<string | null>(null);
@@ -596,6 +600,7 @@ export function SampleProblemGrid({
           const diagramBadge = DIAGRAM_BADGE_MAP[sample.id] ?? '図解つき';
           const subjectMeta = getSubjectMeta(sample.subjectId);
           const progressStatus = progressBySampleId?.[sample.id];
+          const isPinned = pinnedUnitIds?.has(sample.unitId) ?? false;
           return (
             <article
               key={sample.id}
@@ -651,6 +656,29 @@ export function SampleProblemGrid({
                   </span>
                 </div>
                 <div className="flex shrink-0 items-center gap-1.5">
+                  {onTogglePinUnit ? (
+                    <button
+                      type="button"
+                      aria-pressed={isPinned}
+                      aria-label={
+                        isPinned
+                          ? `${sample.unitTitle}をテスト範囲から外す`
+                          : `${sample.unitTitle}をテスト範囲に追加`
+                      }
+                      onClick={() => onTogglePinUnit(sample.unitId)}
+                      className={`inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-lg border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-1 ${
+                        isPinned
+                          ? 'border-brand-600 bg-brand-50 text-brand-700'
+                          : 'border-border-subtle bg-surface text-ink-secondary hover:border-border-strong hover:text-ink'
+                      }`}
+                    >
+                      <Bookmark
+                        className="h-3.5 w-3.5"
+                        fill={isPinned ? 'currentColor' : 'none'}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  ) : null}
                   <button
                     type="button"
                     aria-label={`${sample.title}をシェア`}
