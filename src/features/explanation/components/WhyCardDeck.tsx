@@ -680,6 +680,14 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
                   ))}
                 </ol>
                 <MathBlock tex={answerPathState.data.finalAnswerTex} className="mt-2" />
+                <div className="pt-1 text-right">
+                  <a
+                    href="#feedback-bar"
+                    className="inline-flex min-h-[28px] items-center text-[11px] font-semibold text-insight-700 underline underline-offset-2 hover:text-ink"
+                  >
+                    わかった度合いを1タップで記録する
+                  </a>
+                </div>
               </div>
             ) : confirmReveal ? (
               <div className="rounded-xl border border-amber-200 bg-hint-50 p-3.5">
@@ -742,6 +750,14 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
       <ExplanationFeedbackBar
         sessionId={initial.id}
         initialFeedback={initial.latestFeedback ?? null}
+        highlighted={twinSolved || answerPathState.status === 'success'}
+        promptText={
+          twinSolved
+            ? '類題クリアおめでとう！この解説はわかりやすかった？'
+            : answerPathState.status === 'success'
+              ? '答えまで見てどうだった？1タップで教えてね'
+              : 'この解説カードはどうだった？'
+        }
       />
 
       {/* Card 5: ミニ先生チェック */}
@@ -760,6 +776,11 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
             今日わかったことを、<strong className="text-ink">友達に一言で説明するなら</strong>
             どう言う？
           </p>
+          {miniTeacherState.status !== 'success' ? (
+            <p className="mt-1 text-[11.5px] text-ink-muted">
+              長く書かなくてOK！下の書き出しを押して、1行だけうめるだけでクリアできるよ。
+            </p>
+          ) : null}
 
           <div className="mt-3 flex flex-wrap items-center gap-1.5">
             <span className="text-[11px] text-ink-muted">書き出しヒント：</span>

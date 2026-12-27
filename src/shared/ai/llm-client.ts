@@ -14,6 +14,7 @@ import {
 } from '@/shared/ai/providers';
 import { getOptionalSecrets } from '@/shared/config/runtime-env';
 import { AppError } from '@/shared/errors/app-error';
+import { logWarn } from '@/shared/logging/logger';
 import type { z } from 'zod';
 
 export interface StructuredGenerationResult<T> {
@@ -99,7 +100,7 @@ export async function generateStructuredObject<T>(params: {
   const geminiKey = secrets.GEMINI_API_KEY ?? secrets.GOOGLE_GENERATIVE_AI_API_KEY;
   const openAiKey = secrets.OPENAI_API_KEY;
   const maxOutputTokens = params.maxOutputTokens ?? 2500;
-  const timeoutMs = params.timeoutMs ?? 25_000;
+  const timeoutMs = params.timeoutMs ?? (params.imageDataUrl ? 20_000 : 12_000);
 
   let imageBase64: { mimeType: string; data: string } | undefined;
   if (params.imageDataUrl) {
@@ -171,7 +172,7 @@ export async function generateStructuredObject<T>(params: {
           systemPrompt: params.systemPrompt,
           userPrompt,
           jsonSchema: params.jsonSchema,
-          maxOutputTokens,
+          maxOutputTokens: Math.min(maxOutputTokens, 1800),
           useLooseJsonObject: false,
         }),
     });
@@ -182,7 +183,7 @@ export async function generateStructuredObject<T>(params: {
           systemPrompt: params.systemPrompt,
           userPrompt,
           jsonSchema: params.jsonSchema,
-          maxOutputTokens,
+          maxOutputTokens: Math.min(maxOutputTokens, 1800),
           useLooseJsonObject: true,
         }),
     });
@@ -197,9 +198,11 @@ export async function generateStructuredObject<T>(params: {
   }
 
   let lastError: unknown;
+  const failedProviders: string[] = [];
   for (let i = 0; i < attempts.length; i += 1) {
     const step = attempts[i];
     if (!step) continue;
+    const attemptStartedAt = Date.now();
 
     try {
       const promptForAttempt =
@@ -213,6 +216,16 @@ export async function generateStructuredObject<T>(params: {
       );
       const parsed = params.schema.parse(rawJson);
       const latencyMs = Date.now() - startedAt;
+
+      if (failedProviders.length > 0) {
+        logWarn({
+          event: 'llm_fallback_used',
+          requestId: 'internal',
+          model: result.modelName,
+          latencyMs,
+          detail: `failed=${failedProviders.join(',')}`,
+        });
+      }
 
       return {
         data: parsed,
@@ -230,14 +243,31 @@ export async function generateStructuredObject<T>(params: {
       if (err instanceof AppError && (err.status === 503 || err.status === 429)) {
         throw err;
       }
+      const errMsg = err instanceof Error ? err.message.slice(0, 400) : String(err).slice(0, 400);
+      const reason =
+        err instanceof DOMException && err.name === 'TimeoutError'
+          ? 'timeout'
+          : /HTTP 429/i.test(errMsg)
+            ? 'http_429'
+            : /HTTP 5\d\d/i.test(errMsg)
+              ? 'http_5xx'
+              : /HTTP 4\d\d/i.test(errMsg)
+                ? 'http_4xx'
+                : err instanceof Error && err.name === 'ZodError'
+                  ? 'schema'
+                  : /JSON/i.test(errMsg)
+                    ? 'json'
+                    : 'other';
+      failedProviders.push(`${step.label}(${reason})`);
       console.warn(
         JSON.stringify({
           level: 'warn',
           event: 'llm_attempt_failed',
           attempt: i,
           provider: step.label,
-          errorMessage:
-            err instanceof Error ? err.message.slice(0, 400) : String(err).slice(0, 400),
+          reason,
+          elapsedMs: Date.now() - attemptStartedAt,
+          errorMessage: errMsg,
         }),
       );
       lastError = err;

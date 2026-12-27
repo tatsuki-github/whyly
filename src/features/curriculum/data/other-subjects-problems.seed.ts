@@ -326,7 +326,7 @@ export const OTHER_SUBJECTS_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
       whyExplanations: {
         analogy: {
           title: 'レジが1台 vs 2台に増えたスーパー',
-          body: '行列（電気の流れ）が**直列**に2つの関所を通ると進みにくいよね。でも**並列**は横に並んだレジ（抜け道）が2台になったのと同じ！ 同じお客さんの勢いなら、通れる量はぐんと増えるんだ。',
+          body: '行列（電気の流れ）が**直列**に2つの関所を通ると進みにくいよね。でも**並列**は横に並んだ同じ幅のレジ（出口）が2台になったイメージ！ 1台ごとに同じ勢い（電圧）で流れるから、全体の量はぐんと増えるんだ。',
         },
         visual: {
           title: '直列回路と並列回路の違いを比較',
@@ -535,9 +535,9 @@ export const OTHER_SUBJECTS_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
             '黒船来航で結ばされた不平等条約を直すには、欧米に認められる近代国家の仕組みが急務だったよ。',
         },
         {
-          title: '「権力→お金→人材」の順番で土台づくり',
+          title: '「権力→お金→人材」の3点セットで土台づくり',
           explanation:
-            '県にして権力をまとめ、地租改正で税金を安定させ、学制・徴兵令で国を支える人材と軍を整えたよ。',
+            'まず県にまとめて権力を1つにし（廃藩置県）、地租改正でお金を安定させ、学制・徴兵令で人材と軍を急いで整えたよ。',
         },
       ],
       whyExplanations: {
@@ -575,7 +575,7 @@ export const OTHER_SUBJECTS_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
       },
       nextStepHint: {
         firstAction:
-          '年表の「廃藩置県」のあと、国を動かすのに次に足りなくなる2つ（人材・軍・お金）を挙げてみよう。',
+          'まずは「外国に対抗するため」にすぐ必要になったものを、年表から1つだけ選んでみよう（権力・教育・軍・お金）。',
         checkQuestion: 'もし江戸時代のままバラバラの藩だったら、外国との交渉はどうなっていたかな？',
       },
       miniTeacherPromptHint: '例：「外国に対抗するには、バラバラの藩をまとめて…」で書こう',
@@ -650,7 +650,7 @@ export const OTHER_SUBJECTS_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
         checkQuestion:
           '表の3機関のうち、法律や命令・処分などが憲法に違反していないかチェックするのはどれかな？',
       },
-      miniTeacherPromptHint: '例：「ルール係・実行役・審判を分けることで…」で説明しよう',
+      miniTeacherPromptHint: '例：「全部1つだと暴走するから、3つに分けて見張り合う」で一言OK！',
       answerPath: {
         steps: [
           '目的：権力の集中と乱用を防ぎ、国民の基本的人権を守るため（抑制と均衡）',

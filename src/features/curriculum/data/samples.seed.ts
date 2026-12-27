@@ -55,7 +55,7 @@ export const FEATURED_SAMPLES_SEED: readonly SampleProblemSeed[] = [
       misconceptionDiagnosis: {
         empathyMessage: 'そこ、中学生がいちばんモヤモヤする超いい疑問だよ！',
         gapSummary:
-          '「ひく」という記号と「−5」という符号をまとめて1つのマイナスに見ているところがズレの原因だよ。',
+          '2つの「−」を1つに見ると迷いやすいよ。前の「−」は「反対にする」、後ろの「−5」は「左へ5（借金5）」と分けて読もう！',
       },
       keyFocusPoints: [
         {

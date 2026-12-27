@@ -332,10 +332,16 @@ export const ENGLISH_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
             rows: [
               {
                 label: '名詞的（〜すること）',
-                values: ['主語・目的語の位置', 'それ単体で「〜こと」になる'],
+                values: ['主語・目的語（例：like to read）', 'それ単体で「〜こと」になる'],
               },
-              { label: '形容詞的（〜ための）', values: ['名詞のすぐ後ろ', '前の名詞を説明する'] },
-              { label: '副詞的（〜ために）', values: ['文の終わりや感情の後', '目的や理由を足す'] },
+              {
+                label: '形容詞的（〜ための）',
+                values: ['名詞の直後（例：water to drink）', '前の名詞を説明する'],
+              },
+              {
+                label: '副詞的（〜ために）',
+                values: ['文末・感情の後（例：go to study）', '目的や理由を足す'],
+              },
             ],
           },
         },

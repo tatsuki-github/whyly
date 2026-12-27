@@ -223,11 +223,21 @@ export function TwinChallengeCard({
               </button>
             </div>
             {twin.selfCheck ? (
-              <p className="mt-2 text-center text-xs font-semibold text-ink-secondary">
-                {twin.selfCheck === 'solved'
-                  ? '自力クリア！もう自分の武器になっているよ。'
-                  : 'ナイス挑戦！Card 3 の「なぜ？」をもう1回だけ見てみよう。'}
-              </p>
+              <div className="mt-2 space-y-1 text-center">
+                <p className="text-xs font-semibold text-ink-secondary">
+                  {twin.selfCheck === 'solved'
+                    ? '自力クリア！もう自分の武器になっているよ。'
+                    : 'ナイス挑戦！Card 3 の「なぜ？」をもう1回だけ見てみよう。'}
+                </p>
+                {twin.selfCheck === 'solved' ? (
+                  <a
+                    href="#feedback-bar"
+                    className="inline-flex min-h-[28px] items-center text-[11px] font-semibold text-insight-700 underline underline-offset-2 hover:text-ink"
+                  >
+                    この解説が役立ったか1タップで残す
+                  </a>
+                ) : null}
+              </div>
             ) : null}
           </div>
         </div>

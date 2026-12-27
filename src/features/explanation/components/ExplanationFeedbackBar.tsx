@@ -20,9 +20,13 @@ type SaveState =
 export function ExplanationFeedbackBar({
   sessionId,
   initialFeedback,
+  promptText = 'この解説カードはどうだった？',
+  highlighted = false,
 }: {
   sessionId: string;
   initialFeedback: ExplanationFeedbackPublic | null;
+  promptText?: string;
+  highlighted?: boolean;
 }) {
   const [savedRating, setSavedRating] = useState<FeedbackRating | null>(
     initialFeedback?.rating ?? null,
@@ -104,11 +108,16 @@ export function ExplanationFeedbackBar({
 
   return (
     <section
+      id="feedback-bar"
       aria-label="解説カードの品質フィードバック"
-      className="rounded-xl border border-border-subtle bg-surface px-4 py-3.5"
+      className={`scroll-mt-36 rounded-xl border px-4 py-3.5 transition-colors ${
+        highlighted && !savedRating
+          ? 'border-brand-300 bg-brand-50/45'
+          : 'border-border-subtle bg-surface'
+      }`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs font-semibold text-ink">この解説カードはどうだった？</p>
+        <p className="text-xs font-semibold text-ink">{promptText}</p>
         <span className="text-[11px] text-ink-muted">匿名・改善のみに利用</span>
       </div>
 
