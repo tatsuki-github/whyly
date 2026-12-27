@@ -99,8 +99,11 @@ export default function PrivacyPage() {
         <section className="space-y-2">
           <h2 className="font-editorial text-base font-bold text-ink">5. Cookie の利用</h2>
           <p>
-            学習履歴およびプラン状態の識別に必須の `HttpOnly; SameSite=Lax` Cookie
-            のみを使用します。広告トラッキング目的のサードパーティ Cookie は使用しません。
+            学習履歴およびプラン状態の識別に必須の{' '}
+            <code className="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-xs text-ink">
+              HttpOnly; SameSite=Lax
+            </code>{' '}
+            Cookie のみを使用します。広告トラッキング目的のサードパーティ Cookie は使用しません。
           </p>
         </section>
 
