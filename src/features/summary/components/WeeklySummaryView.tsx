@@ -20,7 +20,13 @@ function formatShortDate(iso: string): string {
   return `${d.getMonth() + 1}/${d.getDate()}`;
 }
 
-export function WeeklySummaryView({ summary }: { summary: WeeklySummaryPayload }) {
+export function WeeklySummaryView({
+  summary,
+  isSharedView = false,
+}: {
+  summary: WeeklySummaryPayload;
+  isSharedView?: boolean;
+}) {
   const rangeLabel = `${formatShortDate(summary.windowStartIso)} 〜 ${formatShortDate(summary.windowEndIso)}`;
 
   return (
@@ -90,7 +96,7 @@ export function WeeklySummaryView({ summary }: { summary: WeeklySummaryPayload }
           </div>
         </div>
 
-        {summary.weeklySessionCount > 0 ? (
+        {summary.weeklySessionCount > 0 && !isSharedView ? (
           <div className="border-t border-border-subtle pt-4">
             <ShareBar
               content={buildSummaryShareContent({

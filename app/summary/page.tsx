@@ -1,3 +1,4 @@
+import { ParentShareManager } from '@/features/summary/components/ParentShareManager';
 import { SummaryPageClient } from '@/features/summary/components/SummaryPageClient';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
@@ -25,6 +26,15 @@ export default function SummaryPage() {
         </div>
       </div>
       <SummaryPageClient />
+      <ParentShareManager />
+      <p className="text-center text-xs text-ink-muted">
+        <Link
+          href="/history#sync"
+          className="font-semibold text-brand-700 underline underline-offset-4"
+        >
+          別端末でも記録を引き継ぎたいときは「端末間ひきつぎ」へ
+        </Link>
+      </p>
     </div>
   );
 }

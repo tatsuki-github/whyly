@@ -132,6 +132,17 @@ export function PracticeGallery({
     syncFromLocation();
     setPinnedUnitIds(loadPinnedUnitIds());
     refreshProgress();
+
+    fetch('/api/practice/exam-scope', { signal: controller.signal, cache: 'no-store' })
+      .then(async (res) => {
+        if (!res.ok) return;
+        const data = (await res.json()) as { unitIds?: readonly string[] };
+        if (Array.isArray(data.unitIds) && data.unitIds.length > 0) {
+          setPinnedUnitIds(data.unitIds);
+          savePinnedUnitIds(data.unitIds);
+        }
+      })
+      .catch(() => undefined);
     onScroll();
     window.addEventListener('popstate', onPopOrPageShow);
     window.addEventListener('pageshow', onPopOrPageShow);
@@ -212,10 +223,19 @@ export function PracticeGallery({
     applyFilters(DEFAULT_PRACTICE_FILTERS);
   }
 
+  function persistExamScope(next: readonly string[]): void {
+    savePinnedUnitIds(next);
+    fetch('/api/practice/exam-scope', {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ unitIds: next }),
+    }).catch(() => undefined);
+  }
+
   function handleTogglePinUnit(unitId: string): void {
     setPinnedUnitIds((prev) => {
       const next = togglePinnedUnit(prev, unitId);
-      savePinnedUnitIds(next);
+      persistExamScope(next);
       if (next.length === 0) {
         setShowExamScopeOnly(false);
       }
@@ -225,7 +245,7 @@ export function PracticeGallery({
 
   function handleClearExamScope(): void {
     setPinnedUnitIds([]);
-    savePinnedUnitIds([]);
+    persistExamScope([]);
     setShowExamScopeOnly(false);
   }
 

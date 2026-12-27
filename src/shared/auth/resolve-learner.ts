@@ -1,6 +1,6 @@
 import { requireSessionSecret } from '@/shared/config/runtime-env';
 import type { WhylyDb } from '@/shared/db/client';
-import { learners } from '@/shared/db/schema';
+import { learnerDeviceTokens, learners } from '@/shared/db/schema';
 import { eq } from 'drizzle-orm';
 import {
   GUEST_COOKIE_NAME,
@@ -18,6 +18,31 @@ export interface ResolvedLearner {
   readonly setCookieHeader: string | null;
 }
 
+async function lookupLearnerByTokenHash(
+  db: WhylyDb,
+  tokenHash: string,
+): Promise<{ readonly learnerId: string; readonly matchedDeviceToken: boolean } | null> {
+  const primary = await db
+    .select({ id: learners.id })
+    .from(learners)
+    .where(eq(learners.anonymousTokenHash, tokenHash))
+    .get();
+  if (primary) {
+    return { learnerId: primary.id, matchedDeviceToken: false };
+  }
+
+  const device = await db
+    .select({ learnerId: learnerDeviceTokens.learnerId })
+    .from(learnerDeviceTokens)
+    .where(eq(learnerDeviceTokens.tokenHash, tokenHash))
+    .get();
+  if (device) {
+    return { learnerId: device.learnerId, matchedDeviceToken: true };
+  }
+
+  return null;
+}
+
 export async function findGuestLearnerIdReadOnly(
   cookieHeader: string | null,
   db: WhylyDb,
@@ -29,12 +54,8 @@ export async function findGuestLearnerIdReadOnly(
   if (!verifiedToken) return null;
 
   const tokenHash = await hashGuestToken(verifiedToken);
-  const existing = await db
-    .select({ id: learners.id })
-    .from(learners)
-    .where(eq(learners.anonymousTokenHash, tokenHash))
-    .get();
-  return existing?.id ?? null;
+  const match = await lookupLearnerByTokenHash(db, tokenHash);
+  return match?.learnerId ?? null;
 }
 
 export async function resolveGuestLearner(request: Request, db: WhylyDb): Promise<ResolvedLearner> {
@@ -46,18 +67,18 @@ export async function resolveGuestLearner(request: Request, db: WhylyDb): Promis
   const verifiedToken = await verifySignedGuestToken(rawCookie, secret);
   if (verifiedToken) {
     const tokenHash = await hashGuestToken(verifiedToken);
-    const existing = await db
-      .select({ id: learners.id })
-      .from(learners)
-      .where(eq(learners.anonymousTokenHash, tokenHash))
-      .get();
+    const match = await lookupLearnerByTokenHash(db, tokenHash);
 
-    if (existing) {
-      await db
-        .update(learners)
-        .set({ lastActiveAt: new Date().toISOString() })
-        .where(eq(learners.id, existing.id));
-      return { learnerId: existing.id, isNew: false, setCookieHeader: null };
+    if (match) {
+      const now = new Date().toISOString();
+      await db.update(learners).set({ lastActiveAt: now }).where(eq(learners.id, match.learnerId));
+      if (match.matchedDeviceToken) {
+        await db
+          .update(learnerDeviceTokens)
+          .set({ lastActiveAt: now })
+          .where(eq(learnerDeviceTokens.tokenHash, tokenHash));
+      }
+      return { learnerId: match.learnerId, isNew: false, setCookieHeader: null };
     }
   }
 

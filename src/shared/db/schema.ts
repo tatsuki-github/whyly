@@ -118,6 +118,44 @@ export const learningSessions = sqliteTable('learning_sessions', {
   updatedAt: text('updated_at').notNull(),
 });
 
+export const learnerSyncCodes = sqliteTable('learner_sync_codes', {
+  learnerId: text('learner_id')
+    .primaryKey()
+    .references(() => learners.id, { onDelete: 'cascade' }),
+  codeHash: text('code_hash').notNull().unique(),
+  createdAt: text('created_at').notNull(),
+  lastUsedAt: text('last_used_at'),
+});
+
+export const learnerDeviceTokens = sqliteTable('learner_device_tokens', {
+  tokenHash: text('token_hash').primaryKey(),
+  learnerId: text('learner_id')
+    .notNull()
+    .references(() => learners.id, { onDelete: 'cascade' }),
+  createdAt: text('created_at').notNull(),
+  lastActiveAt: text('last_active_at').notNull(),
+});
+
+export const parentShareLinks = sqliteTable('parent_share_links', {
+  id: text('id').primaryKey(),
+  learnerId: text('learner_id')
+    .notNull()
+    .references(() => learners.id, { onDelete: 'cascade' }),
+  tokenHash: text('token_hash').notNull().unique(),
+  expiresAt: text('expires_at').notNull(),
+  revokedAt: text('revoked_at'),
+  viewCount: integer('view_count').notNull().default(0),
+  createdAt: text('created_at').notNull(),
+});
+
+export const learnerExamScopes = sqliteTable('learner_exam_scopes', {
+  learnerId: text('learner_id')
+    .primaryKey()
+    .references(() => learners.id, { onDelete: 'cascade' }),
+  unitIdsJson: text('unit_ids_json').notNull(),
+  updatedAt: text('updated_at').notNull(),
+});
+
 export const miniTeacherAttempts = sqliteTable('mini_teacher_attempts', {
   id: text('id').primaryKey(),
   sessionId: text('session_id')

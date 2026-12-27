@@ -1,3 +1,4 @@
+import { DeviceSyncCard } from '@/features/history/components/DeviceSyncCard';
 import { HistoryPageClient } from '@/features/history/components/HistoryPageClient';
 import { ArrowRight, HeartHandshake } from 'lucide-react';
 import Link from 'next/link';
@@ -26,6 +27,7 @@ export default function HistoryPage() {
         </Link>
       </div>
       <HistoryPageClient />
+      <DeviceSyncCard />
     </div>
   );
 }
