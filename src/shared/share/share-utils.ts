@@ -119,6 +119,24 @@ export function buildProblemShareContent(params: {
   };
 }
 
+export function buildUnitShareContent(params: {
+  readonly unitId: string;
+  readonly subjectId: SubjectId;
+  readonly gradeBadge: string;
+  readonly title: string;
+  readonly problemCount: number;
+}): ShareContent {
+  const safeUrl = /^[a-z0-9_]{1,64}$/.test(params.unitId)
+    ? toSafePublicUrl(`/u/${encodeURIComponent(params.unitId)}`)
+    : `${WHYLY_SITE_URL}/`;
+  const subjectName = getSubjectMeta(params.subjectId).name;
+  return {
+    title: `${params.title}｜${subjectName}・${params.gradeBadge}｜ワイリー`,
+    text: `${subjectName}（${params.gradeBadge}）「${params.title}」の30秒おさらい＆解説カード${params.problemCount}問。答えを見ずに「なぜ？」から学べます。 #ワイリー #Whyly`,
+    url: safeUrl,
+  };
+}
+
 export function buildSessionShareContent(params: {
   readonly subjectId: SubjectId;
   readonly gradeLevel: number | null;

@@ -113,6 +113,40 @@ export async function listActiveSampleProblems(
   }));
 }
 
+export async function listActiveSampleProblemsByUnitId(
+  db: WhylyDb,
+  unitId: string,
+): Promise<readonly SampleProblemRecord[]> {
+  const rows = await db
+    .select({
+      id: sampleProblems.id,
+      subjectId: sampleProblems.subjectId,
+      unitId: sampleProblems.unitId,
+      unitTitle: units.title,
+      gradeLevel: units.gradeLevel,
+      domainCategory: units.domainCategory,
+      title: sampleProblems.title,
+      problemText: sampleProblems.problemText,
+      defaultStuckType: sampleProblems.defaultStuckType,
+      sampleAttemptText: sampleProblems.sampleAttemptText,
+      mextAspect: sampleProblems.mextAspect,
+      difficulty: sampleProblems.difficulty,
+      displayOrder: sampleProblems.displayOrder,
+    })
+    .from(sampleProblems)
+    .innerJoin(units, eq(sampleProblems.unitId, units.id))
+    .where(and(eq(sampleProblems.unitId, unitId), eq(sampleProblems.isActive, 1)))
+    .orderBy(asc(sampleProblems.displayOrder))
+    .all();
+
+  return rows.map((row) => ({
+    ...row,
+    difficulty: (row.difficulty === 1 || row.difficulty === 3
+      ? row.difficulty
+      : 2) as ProblemDifficulty,
+  }));
+}
+
 export async function getActiveSampleProblemById(
   db: WhylyDb,
   sampleId: string,

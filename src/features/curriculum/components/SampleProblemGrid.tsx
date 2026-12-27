@@ -17,6 +17,7 @@ import { STUCK_TYPE_LABELS } from '@/features/explanation/domain/schema';
 import { buildProblemShareContent } from '@/shared/share/share-utils';
 import { MathInlineText } from '@/shared/ui/MathMarkdown';
 import { ArrowRight, Bookmark, CheckCircle2, Loader2, RotateCcw, Share2 } from 'lucide-react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
@@ -649,7 +650,12 @@ export function SampleProblemGrid({
               <h3 className="mt-3 text-[15px] font-bold leading-snug tracking-tight text-ink">
                 {sample.title}
               </h3>
-              <p className="mt-0.5 truncate text-[11px] text-ink-muted">{sample.unitTitle}</p>
+              <Link
+                href={`/u/${sample.unitId}`}
+                className="mt-0.5 block w-fit max-w-full truncate text-[11px] text-ink-muted underline-offset-2 hover:text-brand-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+              >
+                {sample.unitTitle}
+              </Link>
 
               {/* Flat ruled-note excerpt */}
               <p className="mt-3 line-clamp-2 flex-1 whitespace-pre-line border-l-2 border-border-strong bg-canvas/75 px-3 py-2 text-xs leading-relaxed text-ink-secondary">

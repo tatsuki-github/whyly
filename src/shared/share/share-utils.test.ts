@@ -8,6 +8,7 @@ import {
   buildProblemShareContent,
   buildSessionShareContent,
   buildSummaryShareContent,
+  buildUnitShareContent,
   buildXIntentUrl,
   toSafePublicUrl,
 } from './share-utils';
@@ -160,6 +161,26 @@ describe('share-utils', () => {
       mode: 'challenge',
     });
     expect(unsafe.url).toBe(`${WHYLY_SITE_URL}/`);
+
+    const unitShare = buildUnitShareContent({
+      unitId: 'sci_j1_pressure',
+      subjectId: 'science',
+      gradeBadge: '中1・中2',
+      title: '圧力と大気圧',
+      problemCount: 3,
+    });
+    expect(unitShare.url).toBe(`${WHYLY_SITE_URL}/u/sci_j1_pressure`);
+    expect(unitShare.text).toContain('中1・中2');
+    expect(unitShare.text).toContain('3問');
+
+    const unsafeUnit = buildUnitShareContent({
+      unitId: '../evil',
+      subjectId: 'science',
+      gradeBadge: '中1',
+      title: '危険テスト',
+      problemCount: 3,
+    });
+    expect(unsafeUnit.url).toBe(`${WHYLY_SITE_URL}/`);
 
     const fromSampleSession = buildSessionShareContent({
       subjectId: 'math',
