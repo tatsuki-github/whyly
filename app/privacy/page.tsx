@@ -93,7 +93,10 @@ export default function PrivacyPage() {
             サービスにおける入力データの保持・モデル学習への利用有無は各提供事業者の利用規約・契約プランに従います（氏名・学校名・第三者の個人情報を含む問題や画像の送信はお控えください）。
           </p>
           <ul className="list-disc space-y-1 pl-5">
-            <li>Cloudflare, Inc.（サイト配信・データ保管・補助 AI 処理／米国等）</li>
+            <li>
+              Cloudflare, Inc.（サイト配信・データ保管・Cookie 不要のアクセス計測・補助 AI
+              処理／米国等）
+            </li>
             <li>Google LLC（Gemini：解説文の作成・写真の文字読み取り／米国等）</li>
             <li>
               OpenAI, L.L.C.（予備の AI
@@ -116,7 +119,9 @@ export default function PrivacyPage() {
             <code className="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-xs text-ink">
               localStorage
             </code>{' '}
-            を使用します。広告トラッキング目的のサードパーティ Cookie は使用しません。
+            を使用します。広告トラッキング目的のサードパーティ Cookie
+            は使用しません（アクセス状況の把握には Cookie 不要の Cloudflare Web Analytics
+            を利用します）。
           </p>
         </section>
 
