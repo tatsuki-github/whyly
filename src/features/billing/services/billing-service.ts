@@ -98,6 +98,7 @@ export function createStripeGateway(stripe: Stripe): BillingStripeGateway {
         customer: params.customerId,
         client_reference_id: params.learnerId,
         mode: 'subscription',
+        managed_payments: { enabled: false },
         line_items: [{ price: params.priceId, quantity: 1 }],
         success_url: params.successUrl,
         cancel_url: params.cancelUrl,
