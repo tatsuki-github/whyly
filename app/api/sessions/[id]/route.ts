@@ -15,11 +15,17 @@ import {
   PublicExplanationSchema,
   UpdateSessionProgressSchema,
 } from '@/features/explanation/domain/schema';
+import type { ExplanationFeedbackPublic } from '@/features/feedback/domain/feedback';
 import { MiniTeacherFeedbackSchema } from '@/features/mini-teacher/domain/schema';
 import { getTwinChallengePublic } from '@/features/twin-challenge/services/twin-challenge-service';
 import { attachGuestCookie, resolveGuestLearner } from '@/shared/auth/resolve-learner';
 import { createDb } from '@/shared/db/client';
-import { learningSessions, miniTeacherAttempts, sessionRephrases } from '@/shared/db/schema';
+import {
+  explanationFeedback,
+  learningSessions,
+  miniTeacherAttempts,
+  sessionRephrases,
+} from '@/shared/db/schema';
 import { AppError, createRequestId, toProblemResponse } from '@/shared/errors/app-error';
 import { and, desc, eq } from 'drizzle-orm';
 
@@ -56,6 +62,7 @@ export async function GET(
       latestAttempt,
       twinChallenge,
       rephraseRows,
+      feedbackRow,
     ] = await Promise.all([
       getUnitById(db, session.identifiedUnitId),
       session.sampleProblemId
@@ -88,6 +95,21 @@ export async function GET(
           ),
         )
         .all(),
+      db
+        .select({
+          rating: explanationFeedback.rating,
+          reasonTag: explanationFeedback.reasonTag,
+          commentMasked: explanationFeedback.commentMasked,
+          updatedAt: explanationFeedback.updatedAt,
+        })
+        .from(explanationFeedback)
+        .where(
+          and(
+            eq(explanationFeedback.sessionId, id),
+            eq(explanationFeedback.learnerId, learner.learnerId),
+          ),
+        )
+        .get(),
     ]);
 
     const rephrases: Partial<Record<RephraseMode, RephraseOutput>> = {};
@@ -110,6 +132,14 @@ export async function GET(
           createdAt: latestAttempt.createdAt,
         }
       : null;
+    const latestFeedback: ExplanationFeedbackPublic | null = feedbackRow
+      ? {
+          rating: feedbackRow.rating,
+          reasonTag: feedbackRow.reasonTag,
+          commentMasked: feedbackRow.commentMasked,
+          updatedAt: feedbackRow.updatedAt,
+        }
+      : null;
 
     const response = Response.json(
       {
@@ -130,6 +160,7 @@ export async function GET(
         preferredStyle: session.preferredStyle,
         revealedAnswerPath,
         latestMiniTeacher,
+        latestFeedback,
         twinChallenge,
         cacheHit: session.cacheHit === 1,
         modelName: session.modelName,

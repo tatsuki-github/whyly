@@ -279,3 +279,29 @@ export const stripeWebhookEvents = sqliteTable('stripe_webhook_events', {
   eventType: text('event_type').notNull(),
   processedAt: text('processed_at').notNull(),
 });
+
+export const explanationFeedback = sqliteTable('explanation_feedback', {
+  sessionId: text('session_id')
+    .primaryKey()
+    .references(() => learningSessions.id, { onDelete: 'cascade' }),
+  learnerId: text('learner_id')
+    .notNull()
+    .references(() => learners.id, { onDelete: 'cascade' }),
+  subjectId: text('subject_id')
+    .notNull()
+    .references(() => subjects.id),
+  unitId: text('unit_id')
+    .notNull()
+    .references(() => units.id),
+  sampleProblemId: text('sample_problem_id').references(() => sampleProblems.id),
+  source: text('source', { enum: ['cache', 'ai'] }).notNull(),
+  modelName: text('model_name').notNull(),
+  rating: text('rating', { enum: ['helpful', 'unclear', 'issue'] }).notNull(),
+  reasonTag: text('reason_tag', {
+    enum: ['hard_to_understand', 'spoiler', 'factual_error', 'diagram_issue', 'other'],
+  }),
+  commentMasked: text('comment_masked'),
+  hasPotentialPii: integer('has_potential_pii').notNull().default(0),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+});

@@ -30,7 +30,9 @@
     "eval:cross-family": "tsx evals/run-eval.ts --mode=full --dataset=all --judge-provider=openai",
     "eval:fast": "tsx evals/run-eval.ts --mode=fast",
     "eval:samples": "tsx evals/run-eval.ts --mode=samples-judge",
-    "eval:dry-run": "tsx evals/run-eval.ts --mode=dry-run"
+    "eval:dry-run": "tsx evals/run-eval.ts --mode=dry-run",
+    "metrics": "tsx scripts/metrics.ts",
+    "metrics:remote": "tsx scripts/metrics.ts --remote"
   },
   "dependencies": {
     "@vinext/cloudflare": "latest",

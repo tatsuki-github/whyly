@@ -56,7 +56,7 @@ export default function PrivacyPage() {
               <code className="rounded bg-surface-muted px-1 py-0.5 font-mono text-xs text-ink">
                 learner_exam_scopes
               </code>
-              ）、保護者向け共有リンク設定（トークンはハッシュ保存）、類題の自己チェック結果
+              ）、保護者向け共有リンク設定（トークンはハッシュ保存）、類題の自己チェック結果、解説カードへの匿名フィードバック（評価・理由タグ・任意メモはメール・電話番号を自動マスク）
             </li>
             <li>
               <strong className="text-ink">ノート写真（OCR 利用時）：</strong>

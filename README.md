@@ -189,6 +189,8 @@ pnpm og:generate    # 全495問の問題固有 OGP 画像（1200×630 JPEG）を
 pnpm build          # Cloudflare Workers 本番ビルド
 pnpm db:prepare:local # ローカル D1 へマイグレーション＋シード適用（非対話）
 pnpm test:e2e       # スマホ幅 375px Playwright E2E（要事前 pnpm build）
+pnpm metrics        # ローカル D1 匿名改善ダッシュボード（ファネル・優先修正ランキング）
+pnpm metrics:remote # 本番 D1 匿名改善ダッシュボード（--days=30 / --include-comments / --json 対応）
 ```
 
 ## ☁️ デプロイ（Cloudflare Workers）
@@ -233,7 +235,8 @@ pnpm wrangler secret put OPENAI_API_KEY --config dist/server/wrangler.json
 - [x] **Phase 4（定期テスト範囲チェックリスト / 今日の復習キュー＋PWA）**: `/practice` に単元ピン留め（`localStorage`＋D1 同期・URL 非汚染・最大 60 単元）、「範囲のみ表示」、優先度付き「今日の復習（最大3問）」キュー、および `manifest.webmanifest`＋`icon-192.png` / `icon-512.png`（`maskable`）によるホーム画面追加対応を実装
 - [x] **Phase 4（消えない学習記録＋保護者向け期限付き共有リンク `/s/[token]`）**: D1 `0004_sync_and_parent_share.sql`（`learner_sync_codes` / `learner_device_tokens` / `parent_share_links` / `learner_exam_scopes`）を追加。80bit 引き継ぎコード（SHA-256 ハッシュ保存・複数端末同時ログイン維持・レート制限）で履歴とテスト範囲を端末間同期し、256bit 期限付き（7日/30日）・即時無効化・生テキスト非露出の `/s/[token]` で保護者のスマホへ安全に共有可能
 - [x] **Phase 4（1タップ深掘り＋カメラ直結＋生成中3段階表示）**: D1 `0005_session_rephrases.sql` を追加し、Card 3 直下にチャット化しない固定 3 種ボタン（`別のたとえで` / `もっと短く（3行）` / 教科別 `途中式を1行だけ` or `最初の一歩だけ`、ネタバレ再試行＋安全フォールバック＋キャッシュ付）を実装。ホームからの `/ask?mode=ocr` 直結・`capture="environment"` カメラボタン・生成中の 3 段階進捗カードを追加
-- [x] **Phase 4（Stripe 課金基盤・特商法/法務ページ整備）**: [`ADR-003`](docs/adr/003-stripe-parent-billing.md) に基づき D1 `0006_stripe_billing.sql`・Workers 互換 `constructEventAsync`（WebCrypto）・冪等 Webhook・ホスト型 Checkout/Portal API・`/pricing`・`/pricing/success`・`/tokutei`・`/terms`・`/privacy`・`/contact` を実装（`STRIPE_*` 未設定時は安全に「準備中」縮退表示）
+- [x] **Phase 4（Stripe 課金基盤・特商法/法務ページ整備）**: [`ADR-003`](docs/adr/003-stripe-parent-billing.md) に基づき D1 `0006_stripe_billing.sql`・Workers 互換 `constructEventAsync`（WebCrypto）・冪等 Webhook・ホスト型 Checkout/Portal API・`/pricing`・`/pricing/success`・`/tokutei`・`/terms`・`/privacy`・`/contact` を実装（本番アカウント有効化・`BILLING_CHECKOUT_ENABLED="true"` 公開済）
+- [x] **Phase 4（1タップ品質フィードバック＋匿名改善ダッシュボード CLI）**: D1 `0007_explanation_feedback.sql`・`POST /api/sessions/:id/feedback`（IDOR 404・日次30回制限・PII 自動マスク・サーバー側メタデータ導出）・カード下部の `ExplanationFeedbackBar`（わかった/わかりにくい/誤り・ネタバレ報告）・ゼロPII集計 CLI（`pnpm metrics` / `pnpm metrics:remote`）を実装
 - [ ] **Phase 4（発展）**: 実 API キーでの `eval:4subj` / `eval:cross-family` 実測レポート取得・Google / パスキー OAuth 連携・フォールバック自己修復リトライ
 
 ---

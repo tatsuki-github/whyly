@@ -10,6 +10,7 @@ import type { PrerequisiteTraceItem, UnitLearningNav } from '@/features/curricul
 import { formatGradeLabel } from '@/features/curriculum/domain/dag';
 import { getSubjectMeta } from '@/features/curriculum/domain/subjects';
 import type { UnitSummary } from '@/features/curriculum/repositories/unit-repository';
+import { ExplanationFeedbackBar } from '@/features/explanation/components/ExplanationFeedbackBar';
 import { MathDiagramSvg } from '@/features/explanation/components/MathDiagramSvg';
 import { RephraseBar } from '@/features/explanation/components/RephraseBar';
 import {
@@ -24,6 +25,7 @@ import type {
   WhyStyle,
 } from '@/features/explanation/domain/schema';
 import { STUCK_TYPE_LABELS } from '@/features/explanation/domain/schema';
+import type { ExplanationFeedbackPublic } from '@/features/feedback/domain/feedback';
 import type { MiniTeacherFeedback } from '@/features/mini-teacher/domain/schema';
 import { TwinChallengeCard } from '@/features/twin-challenge/components/TwinChallengeCard';
 import type { TwinChallengePublic } from '@/features/twin-challenge/domain/schema';
@@ -76,6 +78,7 @@ export interface SessionClientData {
     readonly feedback: MiniTeacherFeedback;
     readonly createdAt: string;
   } | null;
+  readonly latestFeedback?: ExplanationFeedbackPublic | null;
   readonly twinChallenge?: TwinChallengePublic | null;
   readonly cacheHit: boolean;
   readonly modelName: string;
@@ -856,6 +859,11 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
       ) : (
         <LockedCardPlaceholder stepLabel="5. ミニ先生チェック" onUnlock={() => advanceTo(5)} />
       )}
+
+      <ExplanationFeedbackBar
+        sessionId={initial.id}
+        initialFeedback={initial.latestFeedback ?? null}
+      />
 
       <p className="text-center text-[11px] text-ink-muted">
         生成元: {initial.cacheHit ? '事前キャッシュ' : initial.modelName} ・ 応答{' '}
