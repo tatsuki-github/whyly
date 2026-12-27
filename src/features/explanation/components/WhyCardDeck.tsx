@@ -14,6 +14,7 @@ import { getSubjectMeta } from '@/features/curriculum/domain/subjects';
 import type { UnitSummary } from '@/features/curriculum/repositories/unit-repository';
 import { ExplanationFeedbackBar } from '@/features/explanation/components/ExplanationFeedbackBar';
 import { MathDiagramSvg } from '@/features/explanation/components/MathDiagramSvg';
+import { QuickCard3Feedback } from '@/features/explanation/components/QuickCard3Feedback';
 import { RephraseBar } from '@/features/explanation/components/RephraseBar';
 import {
   type RephraseMode,
@@ -156,6 +157,9 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
   );
   const [twinSolved, setTwinSolved] = useState<boolean>(
     initial.twinChallenge?.selfCheck === 'solved',
+  );
+  const [savedFeedback, setSavedFeedback] = useState<ExplanationFeedbackPublic | null>(
+    initial.latestFeedback ?? null,
   );
 
   // Derived values (no useEffect sync)
@@ -452,14 +456,19 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
             ))}
           </div>
           {revealedStep < 3 ? (
-            <button
-              type="button"
-              onClick={() => advanceTo(3)}
-              className="mt-5 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg bg-ink px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
-            >
-              次へ：「なぜそうなるの？」を開く
-              <ChevronRight className="h-4 w-4" aria-hidden="true" />
-            </button>
+            <div className="mt-5 space-y-1.5">
+              <button
+                type="button"
+                onClick={() => advanceTo(3)}
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg bg-ink px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
+              >
+                次へ：「なぜそうなるの？」を開く
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <p className="text-center text-[11px] text-ink-muted">
+                10秒・図解つきで理由が見えるよ
+              </p>
+            </div>
           ) : null}
         </section>
       ) : (
@@ -556,6 +565,12 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
               </>
             ) : null}
           </div>
+
+          <QuickCard3Feedback
+            sessionId={initial.id}
+            feedback={savedFeedback}
+            onFeedbackSaved={setSavedFeedback}
+          />
 
           {revealedStep < 4 ? (
             <div className="mt-4 space-y-2">
@@ -755,6 +770,8 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
       <ExplanationFeedbackBar
         sessionId={initial.id}
         initialFeedback={initial.latestFeedback ?? null}
+        feedback={savedFeedback}
+        onFeedbackSaved={setSavedFeedback}
         highlighted={twinSolved || answerPathState.status === 'success'}
         promptText={
           twinSolved

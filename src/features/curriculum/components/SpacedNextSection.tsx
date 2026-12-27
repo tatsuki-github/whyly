@@ -1,8 +1,8 @@
+import { SpacedNextCardLink } from '@/features/curriculum/components/SpacedNextCardLink';
 import { formatGradeLabel } from '@/features/curriculum/domain/dag';
 import type { SpacedRecommendationItem } from '@/features/curriculum/domain/spaced-learning';
 import { getSubjectMeta } from '@/features/curriculum/domain/subjects';
 import { ArrowRight, CalendarClock } from 'lucide-react';
-import Link from 'next/link';
 
 export function SpacedNextSection({
   items,
@@ -41,10 +41,13 @@ export function SpacedNextSection({
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {items.map((item) => {
           const subject = getSubjectMeta(item.sample.subjectId);
+          const sourcePrefix = compact ? 'deck' : 'public';
+          const detailTag = `${sourcePrefix}_${item.reason}`.slice(0, 32);
           return (
             <li key={item.sample.id} className="min-w-0">
-              <Link
+              <SpacedNextCardLink
                 href={`/p/${item.sample.id}`}
+                detailTag={detailTag}
                 className="group flex h-full flex-col rounded-xl border border-border-subtle bg-surface p-4 shadow-[var(--shadow-card)] transition-colors hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
               >
                 <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-semibold">
@@ -73,7 +76,7 @@ export function SpacedNextSection({
                     aria-hidden="true"
                   />
                 </span>
-              </Link>
+              </SpacedNextCardLink>
             </li>
           );
         })}

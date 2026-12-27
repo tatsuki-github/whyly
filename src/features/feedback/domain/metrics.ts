@@ -74,6 +74,8 @@ export interface MetricsReportInput {
   readonly windowDays: number;
   readonly generatedAtIso: string;
   readonly funnel: FunnelCounts;
+  readonly topLearnerSessions?: number;
+  readonly funnelExcludingTopLearner?: FunnelCounts;
   readonly bySubject: readonly SubjectMetricRow[];
   readonly hotspots: readonly ProblemHotspotRow[];
   readonly byModel: readonly ModelMetricRow[];
@@ -147,11 +149,37 @@ export function formatMetricsMarkdown(input: MetricsReportInput): string {
     `| 品質FB（わかった / わかりにくい / 誤り報告） | ${funnel.feedbackHelpful} / ${funnel.feedbackUnclear} / ${funnel.feedbackIssue} | ${formatPercent(feedbackTotal, funnel.totalSessions)} |`,
     `| 有効な有料契約（active/trialing） | ${funnel.activeSubscriptions} | — |`,
     '',
+  ];
+
+  if (input.funnelExcludingTopLearner && input.funnelExcludingTopLearner.totalSessions > 0) {
+    const ext = input.funnelExcludingTopLearner;
+    const extFbTotal = ext.feedbackHelpful + ext.feedbackUnclear + ext.feedbackIssue;
+    const excludedLabel =
+      typeof input.topLearnerSessions === 'number'
+        ? `最多1名：${input.topLearnerSessions}件を除外`
+        : '最多1名を除外';
+    lines.push(
+      `## 1b. 通常利用ファネル（${excludedLabel}・実態確認用）`,
+      '',
+      '| 指標 | 件数 | 対セッション比率 |',
+      '| :--- | ---: | ---: |',
+      `| 学習セッション数（ユニーク学習者） | ${ext.totalSessions}（${ext.uniqueLearners}） | — |`,
+      `| Step 2 到達（着眼点） | ${ext.reachedStep2} | ${formatPercent(ext.reachedStep2, ext.totalSessions)} |`,
+      `| Step 3 到達（なぜ？） | ${ext.reachedStep3} | ${formatPercent(ext.reachedStep3, ext.totalSessions)} |`,
+      `| Step 4 到達（ヒント） | ${ext.reachedStep4} | ${formatPercent(ext.reachedStep4, ext.totalSessions)} |`,
+      `| Step 5 到達（ミニ先生） | ${ext.reachedStep5} | ${formatPercent(ext.reachedStep5, ext.totalSessions)} |`,
+      `| 答えの道筋を開示 | ${ext.revealedAnswer} | ${formatPercent(ext.revealedAnswer, ext.totalSessions)} |`,
+      `| 品質FB（わかった / わかりにくい / 誤り報告） | ${ext.feedbackHelpful} / ${ext.feedbackUnclear} / ${ext.feedbackIssue} | ${formatPercent(extFbTotal, ext.totalSessions)} |`,
+      '',
+    );
+  }
+
+  lines.push(
     '## 2. 教科別サマリー',
     '',
     '| 教科 | セッション | Step 3 | Step 5 | 深掘り | わかりにくい/誤り |',
     '| :--- | ---: | ---: | ---: | ---: | ---: |',
-  ];
+  );
 
   if (input.bySubject.length === 0) {
     lines.push('| （データなし） | 0 | 0 | 0 | 0 | 0 |');
@@ -239,6 +267,13 @@ export function formatMetricsMarkdown(input: MetricsReportInput): string {
     for (const ev of input.uiEvents) {
       lines.push(`| ${ev.eventName} | ${sanitizeCell(ev.detailTag ?? '—')} | ${ev.count} |`);
     }
+    const spacedClicks = input.uiEvents
+      .filter((ev) => ev.eventName === 'spaced_next_click')
+      .reduce((sum, ev) => sum + ev.count, 0);
+    lines.push(
+      '',
+      `- 分散学習おすすめクリック数: **${spacedClicks}**（対セッション比: **${formatPercent(spacedClicks, funnel.totalSessions)}**）`,
+    );
   }
 
   if (input.comments && input.comments.length > 0) {

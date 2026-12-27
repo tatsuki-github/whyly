@@ -96,6 +96,57 @@ function main(): void {
     cacheHitSessions: 0,
   };
 
+  // Power-learner skew check (aggregate only — zero learner IDs leave SQL)
+  const topLearnerRow = queryD1<{ cnt: number }>(
+    `SELECT COUNT(*) AS cnt
+     FROM learning_sessions
+     WHERE created_at >= ${since}
+     GROUP BY learner_id
+     ORDER BY cnt DESC, learner_id ASC
+     LIMIT 1;`,
+    isRemote,
+    persistTo,
+  )[0];
+  const topLearnerSessions = topLearnerRow?.cnt ?? 0;
+  const shouldShowExcludingTop =
+    funnel.uniqueLearners >= 2 &&
+    funnel.totalSessions > 0 &&
+    topLearnerSessions >= 5 &&
+    topLearnerSessions / funnel.totalSessions >= 0.25;
+
+  const funnelExcludingTopLearner: FunnelCounts | undefined = shouldShowExcludingTop
+    ? queryD1<FunnelCounts>(
+        `WITH top_learner AS (
+           SELECT learner_id
+           FROM learning_sessions
+           WHERE created_at >= ${since}
+           GROUP BY learner_id
+           ORDER BY COUNT(*) DESC, learner_id ASC
+           LIMIT 1
+         )
+         SELECT
+           (SELECT COUNT(*) FROM learning_sessions WHERE created_at >= ${since} AND learner_id != (SELECT learner_id FROM top_learner)) AS totalSessions,
+           (SELECT COUNT(DISTINCT learner_id) FROM learning_sessions WHERE created_at >= ${since} AND learner_id != (SELECT learner_id FROM top_learner)) AS uniqueLearners,
+           (SELECT COUNT(*) FROM learning_sessions WHERE created_at >= ${since} AND learner_id != (SELECT learner_id FROM top_learner) AND max_revealed_step >= 2) AS reachedStep2,
+           (SELECT COUNT(*) FROM learning_sessions WHERE created_at >= ${since} AND learner_id != (SELECT learner_id FROM top_learner) AND max_revealed_step >= 3) AS reachedStep3,
+           (SELECT COUNT(*) FROM learning_sessions WHERE created_at >= ${since} AND learner_id != (SELECT learner_id FROM top_learner) AND max_revealed_step >= 4) AS reachedStep4,
+           (SELECT COUNT(*) FROM learning_sessions WHERE created_at >= ${since} AND learner_id != (SELECT learner_id FROM top_learner) AND max_revealed_step >= 5) AS reachedStep5,
+           (SELECT COUNT(*) FROM learning_sessions WHERE created_at >= ${since} AND learner_id != (SELECT learner_id FROM top_learner) AND revealed_answer_path = 1) AS revealedAnswer,
+           (SELECT COUNT(DISTINCT sr.session_id) FROM session_rephrases sr INNER JOIN learning_sessions ls ON ls.id = sr.session_id WHERE sr.created_at >= ${since} AND ls.learner_id != (SELECT learner_id FROM top_learner)) AS rephrasedSessions,
+           (SELECT COUNT(DISTINCT mt.session_id) FROM mini_teacher_attempts mt INNER JOIN learning_sessions ls ON ls.id = mt.session_id WHERE mt.created_at >= ${since} AND ls.learner_id != (SELECT learner_id FROM top_learner)) AS miniTeacherSessions,
+           (SELECT COUNT(DISTINCT CASE WHEN mt.understanding_level = 'mastered' THEN mt.session_id END) FROM mini_teacher_attempts mt INNER JOIN learning_sessions ls ON ls.id = mt.session_id WHERE mt.created_at >= ${since} AND ls.learner_id != (SELECT learner_id FROM top_learner)) AS miniTeacherMastered,
+           (SELECT COUNT(*) FROM twin_challenges tc INNER JOIN learning_sessions ls ON ls.id = tc.session_id WHERE tc.updated_at >= ${since} AND tc.self_check = 'solved' AND ls.learner_id != (SELECT learner_id FROM top_learner)) AS twinSolved,
+           (SELECT COUNT(*) FROM twin_challenges tc INNER JOIN learning_sessions ls ON ls.id = tc.session_id WHERE tc.updated_at >= ${since} AND tc.self_check = 'retry' AND ls.learner_id != (SELECT learner_id FROM top_learner)) AS twinRetry,
+           (SELECT COUNT(*) FROM explanation_feedback ef INNER JOIN learning_sessions ls ON ls.id = ef.session_id WHERE ef.updated_at >= ${since} AND ef.rating = 'helpful' AND ls.learner_id != (SELECT learner_id FROM top_learner)) AS feedbackHelpful,
+           (SELECT COUNT(*) FROM explanation_feedback ef INNER JOIN learning_sessions ls ON ls.id = ef.session_id WHERE ef.updated_at >= ${since} AND ef.rating = 'unclear' AND ls.learner_id != (SELECT learner_id FROM top_learner)) AS feedbackUnclear,
+           (SELECT COUNT(*) FROM explanation_feedback ef INNER JOIN learning_sessions ls ON ls.id = ef.session_id WHERE ef.updated_at >= ${since} AND ef.rating = 'issue' AND ls.learner_id != (SELECT learner_id FROM top_learner)) AS feedbackIssue,
+           (SELECT COUNT(*) FROM stripe_subscriptions WHERE status IN ('active', 'trialing')) AS activeSubscriptions,
+           (SELECT COUNT(*) FROM learning_sessions WHERE created_at >= ${since} AND learner_id != (SELECT learner_id FROM top_learner) AND cache_hit = 1) AS cacheHitSessions;`,
+        isRemote,
+        persistTo,
+      )[0]
+    : undefined;
+
   const bySubject = queryD1<SubjectMetricRow>(
     `SELECT
       ls.subject_id AS subjectId,
@@ -214,6 +265,7 @@ function main(): void {
     windowDays,
     generatedAtIso: now.toISOString(),
     funnel,
+    ...(funnelExcludingTopLearner ? { topLearnerSessions, funnelExcludingTopLearner } : {}),
     bySubject,
     hotspots,
     byModel,

@@ -85,6 +85,26 @@ describe('formatMetricsMarkdown', () => {
         activeSubscriptions: 1,
         cacheHitSessions: 7,
       },
+      topLearnerSessions: 5,
+      funnelExcludingTopLearner: {
+        totalSessions: 5,
+        uniqueLearners: 3,
+        reachedStep2: 4,
+        reachedStep3: 3,
+        reachedStep4: 2,
+        reachedStep5: 1,
+        revealedAnswer: 1,
+        rephrasedSessions: 1,
+        miniTeacherSessions: 1,
+        miniTeacherMastered: 0,
+        twinSolved: 0,
+        twinRetry: 0,
+        feedbackHelpful: 1,
+        feedbackUnclear: 0,
+        feedbackIssue: 0,
+        activeSubscriptions: 1,
+        cacheHitSessions: 4,
+      },
       bySubject: [
         {
           subjectId: 'math',
@@ -130,6 +150,11 @@ describe('formatMetricsMarkdown', () => {
           detailTag: 'diagram',
           count: 5,
         },
+        {
+          eventName: 'spaced_next_click',
+          detailTag: 'deck_interleaved',
+          count: 2,
+        },
       ],
       comments: [
         {
@@ -145,13 +170,17 @@ describe('formatMetricsMarkdown', () => {
     });
 
     expect(md).toContain('# Whyly 匿名改善ダッシュボード（local / 直近7日）');
+    expect(md).toContain('## 1b. 通常利用ファネル（最多1名：5件を除外・実態確認用）');
     expect(md).toContain('70.0%');
+    expect(md).toContain('60.0%');
     expect(md).toContain('sample_j2_linear_func');
     expect(md).toContain('答えが先にわかった');
     expect(md).toContain('2450ms');
     expect(md).toContain('chunk_load');
     expect(md).toContain('safari_ios');
     expect(md).toContain('specimen_tab_switch');
+    expect(md).toContain('spaced_next_click');
+    expect(md).toContain('分散学習おすすめクリック数: **2**（対セッション比: **20.0%**）');
     expect(md).toContain('1行目 2行目 ｜ 区切り');
   });
 });

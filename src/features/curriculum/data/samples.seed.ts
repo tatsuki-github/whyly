@@ -53,20 +53,17 @@ export const FEATURED_SAMPLES_SEED: readonly SampleProblemSeed[] = [
       outOfScopeMessage: null,
       identifiedUnitId: 'j1_signed_add_sub',
       misconceptionDiagnosis: {
-        empathyMessage: 'そこ、中学生がいちばんモヤモヤする超いい疑問だよ！',
-        gapSummary:
-          '2つの「−」を1つに見ると迷いやすいよ。前の「−」は「反対にする」、後ろの「−5」は「左へ5（借金5）」と分けて読もう！',
+        empathyMessage: 'ここが一番モヤるポイント！「−」が2つ並ぶと誰でも止まるよ。',
+        gapSummary: '前の「−」＝**反対にする**、後ろの「−5」＝**左へ5**。分けて読むだけ！',
       },
       keyFocusPoints: [
         {
-          title: '2つのマイナスは役割が違う',
-          explanation:
-            '外側の「−」は反対向きに進む合図、かっこの中の「−5」は「左へ5」という向きつきのおもりだよ。',
+          title: '2つの「−」は役割が違う',
+          explanation: '前＝向きをひっくり返す合図、中＝「左へ5（借金5）」の数。',
         },
         {
-          title: '反対の反対は「元の向き」',
-          explanation:
-            '「左へ5」を取り消す（反対にする）と、結果的に「右へ5進む」のと同じ効果になるんだ。',
+          title: '「反対の反対」はプラス向き',
+          explanation: '「左へ5」を消す（逆にする）＝「右へ5進む」のと同じ。',
         },
       ],
       whyExplanations: {
@@ -193,21 +190,17 @@ export const FEATURED_SAMPLES_SEED: readonly SampleProblemSeed[] = [
       outOfScopeMessage: null,
       identifiedUnitId: 'j2_linear_function',
       misconceptionDiagnosis: {
-        empathyMessage:
-          '式の2つの数字（$2$ と $-3$）の役割さえ分かれば、グラフはすごくシンプルになるよ！',
-        gapSummary:
-          '「スタートの高さ（切片）」と「進み方の急さ（傾き）」がまだ頭の中で結びついていない状態だよ。',
+        empathyMessage: '$2$ と $-3$、数字が2つ並ぶとどっちがどっちか迷うよね。',
+        gapSummary: '見るのは2か所だけ：**スタートの高さ**（$-3$）と**1歩の坂**（$2$）。',
       },
       keyFocusPoints: [
         {
-          title: '後ろの数字は「スタート地点」',
-          explanation:
-            '$x = 0$ を入れたときに残る数（定数項 $b$ の部分）が、$y$ 軸上の出発点（切片）になるよ。',
+          title: '後ろの数（$-3$）＝スタート地点',
+          explanation: '$x = 0$ のときに残る数が、$y$ 軸上の出発点（切片）。',
         },
         {
-          title: '$x$ の前の数字は「1歩あたりの変化」',
-          explanation:
-            '傾き $a$ は「右に $1$ 進むごとに、上（マイナスなら下）にどれだけ動くか」の階段の段差だよ。',
+          title: '$x$ の前（$2$）＝右に1歩の段差',
+          explanation: '右へ $1$ 進むたび、上へ $2$（マイナスなら下）動く急さ（傾き）。',
         },
       ],
       whyExplanations: {
@@ -265,19 +258,18 @@ export const FEATURED_SAMPLES_SEED: readonly SampleProblemSeed[] = [
       outOfScopeMessage: null,
       identifiedUnitId: 'j3_quadratic_eq',
       misconceptionDiagnosis: {
-        empathyMessage: 'ただ公式を丸暗記せず「なぜ0にするの？」と考えたのが最高だよ！',
+        empathyMessage: '「なんでわざわざ0にするの？」って思うの、すごく鋭いよ！',
         gapSummary:
-          'かけ算の答えが「0」のときだけ使える最強ルールと、因数分解のつながりがまだ霧の中なんだね。',
+          '$A \\times B = 6$ は候補が無限。でも **$A \\times B = 0$** なら片方が $0$ に確定する！',
       },
       keyFocusPoints: [
         {
-          title: '「かけて6」は無数にあるけど「かけて0」は特別',
-          explanation:
-            'もし $A \\times B = 6$ なら候補は無限にあるけど、$A \\times B = 0$ なら「少なくとも片方が $0$」と確定するよ！',
+          title: 'かけて $0$ だけ使える最強ルール',
+          explanation: '$A \\times B = 0$ なら「$A = 0$ または $B = 0$」で一気に絞れる。',
         },
         {
-          title: '因数分解は「たし算の式→かけ算の式」への変身',
-          explanation: '2次式を $(x + p)(x + q)$ のかけ算に直すと、1次式2つに分解して解けるんだ。',
+          title: '因数分解＝かけ算への変身',
+          explanation: '$(x + p)(x + q) = 0$ に直せば、簡単な1次式2本に分けて解ける。',
         },
       ],
       whyExplanations: {

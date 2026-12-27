@@ -88,6 +88,18 @@ test.describe('Whyly mobile (375px) explanation feedback loop', () => {
           .getByRole('button', { name: '誤り・ネタバレ報告' }),
       ).toHaveAttribute('aria-pressed', 'true');
 
+      // Card 3 inline 1-tap pulse saves & stays synced with #feedback-bar
+      await pageA.getByRole('button', { name: /次へ：「なぜそうなるの？」を開く/ }).click();
+      const card3Pulse = pageA.locator('section[aria-label="なぜカードの1タップ評価"]');
+      await expect(card3Pulse).toBeVisible();
+      await card3Pulse.getByRole('button', { name: /わかった/ }).click();
+      await expect(card3Pulse.getByRole('status')).toContainText('ありがとう');
+      await expect(
+        pageA
+          .locator('section[aria-label="解説カードの品質フィードバック"]')
+          .getByRole('button', { name: 'わかった' }),
+      ).toHaveAttribute('aria-pressed', 'true');
+
       // IDOR: stranger cannot submit feedback to someone else's session
       const pageB = await ctxB.newPage();
       await pageB.goto('/');

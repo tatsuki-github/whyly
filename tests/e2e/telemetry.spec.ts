@@ -32,6 +32,15 @@ test.describe('Whyly mobile (375px) zero-PII client telemetry & stale-tab guard'
     });
     expect(okRes.status()).toBe(201);
 
+    const spacedRes = await page.request.post('/api/events', {
+      data: {
+        eventName: 'spaced_next_click',
+        pathname: '/sessions/abc-123',
+        detailTag: 'deck_interleaved',
+      },
+    });
+    expect(spacedRes.status()).toBe(201);
+
     const badRes = await page.request.post('/api/events', {
       data: { eventName: 'arbitrary_custom_event' },
     });

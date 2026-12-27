@@ -257,12 +257,12 @@ export const OTHER_SUBJECTS_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
       ],
       whyExplanations: {
         analogy: {
-          title: '食パンを半分に切っても「味やふわふわ度」は同じ',
-          body: 'ぎゅっと詰まったパンを半分に切ったら、重さは半分になるけど**1口サイズのぎっしり感**は変わらないよね。密度も同じで「同じ1cm³あたりの詰まり具合」を表しているんだ。',
+          title: 'パンを半分にしても「ぎっしり感」は同じ',
+          body: '重さが半分でも体積も半分。**1口分の詰まり具合**は変わらないよ。',
         },
         visual: {
           title: '密度を確かめる3ステップ',
-          body: '「質量 ÷ 体積」で同じ1cm³サイズにそろえてから比べるとスッキリするよ。',
+          body: '質量と体積が**両方 $\\frac{1}{2}$** になるのを図で確認しよう。',
           diagram: {
             kind: 'step_flow',
             caption: '切っても密度が変わらない理由',
@@ -275,7 +275,7 @@ export const OTHER_SUBJECTS_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
         },
         textbook: {
           title: '密度の定義',
-          body: '単位体積（1cm³）あたりの質量を密度という。同じ物質であれば大きさや形を変えても一定である。',
+          body: '1cm³あたりの質量。同じ物質・温度なら大きさに関係なく一定。',
           formulaTex: '\\text{密度} = \\frac{\\text{質量(g)}}{\\text{体積(cm}^3\\text{)}}',
         },
       },
@@ -325,12 +325,12 @@ export const OTHER_SUBJECTS_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
       ],
       whyExplanations: {
         analogy: {
-          title: 'レジが1台 vs 2台に増えたスーパー',
-          body: '行列（電気の流れ）が**直列**に2つの関所を通ると進みにくいよね。でも**並列**は横に並んだ同じ幅のレジ（出口）が2台になったイメージ！ 1台ごとに同じ勢い（電圧）で流れるから、全体の量はぐんと増えるんだ。',
+          title: 'レジが1台 vs 2台のスーパー',
+          body: '**直列**は関所が2連続で渋滞。**並列**は出口が2台に増え、全体に多く流れるよ。',
         },
         visual: {
-          title: '直列回路と並列回路の違いを比較',
-          body: '道の増え方が「1本道」か「枝分かれ」かで見分けよう。',
+          title: '直列と並列を比較',
+          body: '道が「1本道」か「2車線」かで見分けよう。',
           diagram: {
             kind: 'compare_table',
             caption: '直列回路と並列回路の電流・電圧',
@@ -346,8 +346,8 @@ export const OTHER_SUBJECTS_PROBLEMS_SEED: readonly SampleProblemSeed[] = [
           },
         },
         textbook: {
-          title: '並列回路の電流・電圧・抵抗',
-          body: '並列回路では各枝に同じ電圧 $V$ がかかり、電源から流れる全体の電流は各枝の電流の和（$I = I_1 + I_2$）になる。',
+          title: '並列回路の電流・電圧',
+          body: '各枝に同じ電圧 $V$ がかかり、全体の電流は各枝の和（$I = I_1 + I_2$）。',
           formulaTex: 'V = R \\times I,\\quad I = I_1 + I_2',
         },
       },

@@ -586,19 +586,17 @@ export const MATH_LIBRARY_EXTRA_SEED: readonly SampleProblemSeed[] = [
       outOfScopeMessage: null,
       identifiedUnitId: 'j3_expand_poly',
       misconceptionDiagnosis: {
-        empathyMessage:
-          '丸暗記しようとすると迷いやすいよね。実はしくみは長方形の面積と同じなんだ！',
-        gapSummary:
-          '分配法則を4回やったとき、$x$ が1乗のパーツが2つ生まれてまとまることが「たして真ん中」の正体だよ。',
+        empathyMessage: '公式は丸暗記しなくてOK。長方形を4つに切るだけだよ！',
+        gapSummary: '分配法則4回のうち、**$x$ の項が2つできて合体**するから「たして真ん中」。',
       },
       keyFocusPoints: [
         {
-          title: '全部の組み合わせを4つ作る',
-          explanation: '前のかっこ2つ × 後ろのかっこ2つで、計4つの部屋（面積）ができるよ。',
+          title: '前2つ × 後2つ ＝ 4区画',
+          explanation: '$x^2$ が1つ、$x$ の部屋が2つ、数字だけの部屋が1つできる。',
         },
         {
-          title: '同じ種類の部屋どうしを合体',
-          explanation: '$x$ の部屋が2つできるので、係数どうしを足し算で1つにまとめられるんだ。',
+          title: '$x$ の2部屋をたし算で合体',
+          explanation: '同じ種類（同類項）どうしをまとめるから、真ん中が「和」になる。',
         },
       ],
       whyExplanations: {

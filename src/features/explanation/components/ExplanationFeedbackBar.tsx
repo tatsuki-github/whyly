@@ -14,23 +14,29 @@ import { useState } from 'react';
 type SaveState =
   | { readonly status: 'idle' }
   | { readonly status: 'saving' }
-  | { readonly status: 'saved'; readonly message: string }
+  | { readonly status: 'saved'; readonly rating: FeedbackRating; readonly message: string }
   | { readonly status: 'error'; readonly message: string };
 
 export function ExplanationFeedbackBar({
   sessionId,
   initialFeedback,
+  feedback,
+  onFeedbackSaved,
   promptText = 'この解説カードはどうだった？',
   highlighted = false,
 }: {
   sessionId: string;
   initialFeedback: ExplanationFeedbackPublic | null;
+  feedback?: ExplanationFeedbackPublic | null;
+  onFeedbackSaved?: (next: ExplanationFeedbackPublic) => void;
   promptText?: string;
   highlighted?: boolean;
 }) {
-  const [savedRating, setSavedRating] = useState<FeedbackRating | null>(
-    initialFeedback?.rating ?? null,
+  const [localFeedback, setLocalFeedback] = useState<ExplanationFeedbackPublic | null>(
+    initialFeedback,
   );
+  const currentFeedback = feedback !== undefined ? feedback : localFeedback;
+  const savedRating: FeedbackRating | null = currentFeedback?.rating ?? null;
   const [draftRating, setDraftRating] = useState<'unclear' | 'issue' | null>(null);
   const [reasonTag, setReasonTag] = useState<FeedbackReasonTag | null>(
     initialFeedback?.reasonTag ?? null,
@@ -40,6 +46,7 @@ export function ExplanationFeedbackBar({
     initialFeedback
       ? {
           status: 'saved',
+          rating: initialFeedback.rating,
           message: `フィードバック（${FEEDBACK_RATING_LABELS[initialFeedback.rating]}）を記録済みです`,
         }
       : { status: 'idle' },
@@ -72,12 +79,14 @@ export function ExplanationFeedbackBar({
         return;
       }
 
-      setSavedRating(json.feedback.rating);
+      setLocalFeedback(json.feedback);
+      onFeedbackSaved?.(json.feedback);
       setReasonTag(json.feedback.reasonTag);
       setComment(json.feedback.commentMasked ?? '');
       setDraftRating(null);
       setSaveState({
         status: 'saved',
+        rating: json.feedback.rating,
         message:
           json.feedback.rating === 'helpful'
             ? 'ありがとう！今後の問題づくりに役立てるよ。'
@@ -258,10 +267,14 @@ export function ExplanationFeedbackBar({
         </form>
       ) : null}
 
-      {saveState.status === 'saved' ? (
+      {savedRating && saveState.status !== 'saving' && saveState.status !== 'error' ? (
         <output className="mt-2.5 flex items-center gap-1.5 text-[11px] font-medium text-insight-700">
           <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span>{saveState.message}</span>
+          <span>
+            {saveState.status === 'saved' && saveState.rating === savedRating
+              ? saveState.message
+              : `フィードバック（${FEEDBACK_RATING_LABELS[savedRating]}）を記録済みです`}
+          </span>
         </output>
       ) : null}
 

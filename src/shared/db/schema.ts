@@ -328,6 +328,7 @@ export const uiEvents = sqliteTable('ui_events', {
       'mock_test_reveal_click',
       'exam_scope_pin_toggle',
       'share_click',
+      'spaced_next_click',
     ],
   }).notNull(),
   routePattern: text('route_pattern').notNull(),

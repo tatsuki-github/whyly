@@ -18,6 +18,7 @@ export const UI_EVENT_NAMES = [
   'mock_test_reveal_click',
   'exam_scope_pin_toggle',
   'share_click',
+  'spaced_next_click',
 ] as const;
 export type UiEventName = (typeof UI_EVENT_NAMES)[number];
 
