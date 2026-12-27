@@ -1,3 +1,4 @@
+import { ClientTelemetryGuard } from '@/shared/telemetry/ClientTelemetryGuard';
 import { AppHeader } from '@/shared/ui/AppHeader';
 import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
@@ -69,6 +70,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           本文へスキップ
         </a>
         <AppHeader />
+        <ClientTelemetryGuard />
         <main
           id="main-content"
           className="mx-auto w-full max-w-4xl flex-1 px-4 pb-24 pt-6 sm:px-6 sm:pb-16"

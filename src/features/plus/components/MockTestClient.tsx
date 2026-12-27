@@ -7,6 +7,7 @@ import {
   type MockTestRevealItem,
   formatElapsedTimer,
 } from '@/features/plus/domain/plus-study';
+import { trackUiEvent } from '@/shared/telemetry/client';
 import { MathBlock, MathInlineText } from '@/shared/ui/MathMarkdown';
 import {
   ArrowRight,
@@ -116,6 +117,7 @@ export function MockTestClient({
 
   async function handleRevealAnswers(): Promise<void> {
     if (phase.kind !== 'taking' || phase.data.questions.length === 0) return;
+    trackUiEvent('mock_test_reveal_click', subject || 'all');
     const currentData = phase.data;
     setRevealError(null);
     setPhase({ kind: 'revealing', data: currentData });

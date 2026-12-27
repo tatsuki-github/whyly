@@ -1,5 +1,6 @@
 'use client';
 
+import { trackUiEvent } from '@/shared/telemetry/client';
 import { ArrowRight, Lock } from 'lucide-react';
 import { useRef, useState } from 'react';
 
@@ -31,6 +32,7 @@ export function HomeSpecimenCard() {
     const next = TABS[nextIdx];
     if (!next) return;
     setActiveTab(next.id);
+    trackUiEvent('specimen_tab_switch', next.id);
     tabRefs.current[next.id]?.focus();
   }
 
@@ -67,7 +69,10 @@ export function HomeSpecimenCard() {
               aria-selected={selected}
               aria-controls={`specimen-panel-${tab.id}`}
               tabIndex={selected ? 0 : -1}
-              onClick={() => setActiveTab(tab.id)}
+              onClick={() => {
+                setActiveTab(tab.id);
+                trackUiEvent('specimen_tab_switch', tab.id);
+              }}
               onKeyDown={(e) => handleKeyDown(e, idx)}
               className={`min-h-[34px] rounded-md px-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${
                 selected

@@ -3,6 +3,7 @@
 import { formatGradeLabel } from '@/features/curriculum/domain/dag';
 import { SUBJECT_LIST, getSubjectMeta } from '@/features/curriculum/domain/subjects';
 import type { WorksheetItemDto } from '@/features/plus/domain/plus-study';
+import { trackUiEvent } from '@/shared/telemetry/client';
 import { MathBlock, MathInlineText } from '@/shared/ui/MathMarkdown';
 import { ArrowRight, BookOpen, Lock, Printer, RefreshCw } from 'lucide-react';
 import Link from 'next/link';
@@ -126,7 +127,10 @@ export function PrintWorksheetClient({
           {state.status === 'ready' && !state.data.previewOnly ? (
             <button
               type="button"
-              onClick={() => window.print()}
+              onClick={() => {
+                trackUiEvent('print_worksheet_click', subject || 'all');
+                window.print();
+              }}
               className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-lg bg-ink px-4 text-xs font-semibold text-white transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
             >
               <Printer className="h-4 w-4" aria-hidden="true" />

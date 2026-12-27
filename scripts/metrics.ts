@@ -1,10 +1,12 @@
 import { execFileSync } from 'node:child_process';
 import {
+  type ClientErrorMetricRow,
   type FeedbackCommentRow,
   type FunnelCounts,
   type ModelMetricRow,
   type ProblemHotspotRow,
   type SubjectMetricRow,
+  type UiEventMetricRow,
   formatMetricsMarkdown,
 } from '@/features/feedback/domain/metrics';
 
@@ -158,6 +160,36 @@ function main(): void {
     persistTo,
   );
 
+  const clientErrors = queryD1<ClientErrorMetricRow>(
+    `SELECT
+      error_kind AS errorKind,
+      route_pattern AS routePattern,
+      browser_family AS browserFamily,
+      COUNT(*) AS count,
+      MAX(message_masked) AS sampleMessage
+    FROM client_error_logs
+    WHERE created_at >= ${since}
+    GROUP BY error_kind, route_pattern, browser_family
+    ORDER BY count DESC
+    LIMIT 20;`,
+    isRemote,
+    persistTo,
+  );
+
+  const uiEvents = queryD1<UiEventMetricRow>(
+    `SELECT
+      event_name AS eventName,
+      detail_tag AS detailTag,
+      COUNT(*) AS count
+    FROM ui_events
+    WHERE created_at >= ${since}
+    GROUP BY event_name, detail_tag
+    ORDER BY count DESC
+    LIMIT 30;`,
+    isRemote,
+    persistTo,
+  );
+
   const comments = includeComments
     ? queryD1<FeedbackCommentRow>(
         `SELECT
@@ -185,6 +217,8 @@ function main(): void {
     bySubject,
     hotspots,
     byModel,
+    clientErrors,
+    uiEvents,
     ...(comments ? { comments } : {}),
   };
 

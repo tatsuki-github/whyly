@@ -1,6 +1,7 @@
 'use client';
 
 import { type ShareContent, buildLineShareUrl, buildXIntentUrl } from '@/shared/share/share-utils';
+import { trackUiEvent } from '@/shared/telemetry/client';
 import { Check, Link2, Share2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -74,12 +75,14 @@ export function ShareBar({
   const lineUrl = buildLineShareUrl(content);
 
   async function handleCopy(): Promise<void> {
+    trackUiEvent('share_click', 'copy');
     const ok = await copyTextWithFallback(content.url);
     setCopyState(ok ? 'copied' : 'failed');
   }
 
   async function handleNativeShare(): Promise<void> {
     if (typeof navigator === 'undefined' || typeof navigator.share !== 'function') return;
+    trackUiEvent('share_click', 'native');
     try {
       await navigator.share({
         title: content.title,
@@ -110,6 +113,7 @@ export function ShareBar({
           href={xUrl}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() => trackUiEvent('share_click', 'x')}
           aria-label="Xでシェア（新しいタブ）"
           className="inline-flex min-h-[38px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-ink bg-ink px-3 text-xs font-semibold text-white transition-colors hover:border-brand-700 hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-1"
         >
@@ -121,6 +125,7 @@ export function ShareBar({
           href={lineUrl}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() => trackUiEvent('share_click', 'line')}
           aria-label="LINEでシェア（新しいタブ）"
           className="inline-flex min-h-[38px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-border-strong bg-surface px-3 text-xs font-semibold text-insight-700 transition-colors hover:border-insight-600 hover:bg-insight-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-insight-600 focus-visible:ring-offset-1"
         >

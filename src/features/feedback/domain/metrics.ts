@@ -55,6 +55,20 @@ export interface FeedbackCommentRow {
   readonly commentMasked: string;
 }
 
+export interface ClientErrorMetricRow {
+  readonly errorKind: string;
+  readonly routePattern: string;
+  readonly browserFamily: string;
+  readonly count: number;
+  readonly sampleMessage: string;
+}
+
+export interface UiEventMetricRow {
+  readonly eventName: string;
+  readonly detailTag: string | null;
+  readonly count: number;
+}
+
 export interface MetricsReportInput {
   readonly targetLabel: string;
   readonly windowDays: number;
@@ -63,6 +77,8 @@ export interface MetricsReportInput {
   readonly bySubject: readonly SubjectMetricRow[];
   readonly hotspots: readonly ProblemHotspotRow[];
   readonly byModel: readonly ModelMetricRow[];
+  readonly clientErrors?: readonly ClientErrorMetricRow[];
+  readonly uiEvents?: readonly UiEventMetricRow[];
   readonly comments?: readonly FeedbackCommentRow[];
 }
 
@@ -191,10 +207,44 @@ export function formatMetricsMarkdown(input: MetricsReportInput): string {
     }
   }
 
+  lines.push(
+    '',
+    '## 5. ブラウザ異常レポート（ゼロPII・旧タブ/通信エラー検知）',
+    '',
+    '| 種別 | 画面 | ブラウザ | 件数 | 内容サンプル |',
+    '| :--- | :--- | :--- | ---: | :--- |',
+  );
+
+  if (!input.clientErrors || input.clientErrors.length === 0) {
+    lines.push('| （異常レポートなし） | — | — | 0 | — |');
+  } else {
+    for (const err of input.clientErrors) {
+      lines.push(
+        `| ${err.errorKind} | ${sanitizeCell(err.routePattern)} | ${err.browserFamily} | ${err.count} | ${sanitizeCell(err.sampleMessage.slice(0, 80))} |`,
+      );
+    }
+  }
+
+  lines.push(
+    '',
+    '## 6. 主要クリック・導線イベント（匿名カウント）',
+    '',
+    '| イベント | 詳細 | 件数 |',
+    '| :--- | :--- | ---: |',
+  );
+
+  if (!input.uiEvents || input.uiEvents.length === 0) {
+    lines.push('| （イベントなし） | — | 0 |');
+  } else {
+    for (const ev of input.uiEvents) {
+      lines.push(`| ${ev.eventName} | ${sanitizeCell(ev.detailTag ?? '—')} | ${ev.count} |`);
+    }
+  }
+
   if (input.comments && input.comments.length > 0) {
     lines.push(
       '',
-      '## 5. マスク済みフィードバックメモ（--include-comments 指定時のみ）',
+      '## 7. マスク済みフィードバックメモ（--include-comments 指定時のみ）',
       '',
       '| 更新日 | 評価 | 理由 | 対象 | メモ |',
       '| :--- | :--- | :--- | :--- | :--- |',

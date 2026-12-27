@@ -115,6 +115,22 @@ describe('formatMetricsMarkdown', () => {
           avgCostMicrousd: 2500,
         },
       ],
+      clientErrors: [
+        {
+          errorKind: 'chunk_load',
+          routePattern: '/pricing',
+          browserFamily: 'safari_ios',
+          count: 2,
+          sampleMessage: 'Loading chunk 123 failed',
+        },
+      ],
+      uiEvents: [
+        {
+          eventName: 'specimen_tab_switch',
+          detailTag: 'diagram',
+          count: 5,
+        },
+      ],
       comments: [
         {
           updatedAt: '2026-12-27T03:00:00.000Z',
@@ -133,6 +149,9 @@ describe('formatMetricsMarkdown', () => {
     expect(md).toContain('sample_j2_linear_func');
     expect(md).toContain('答えが先にわかった');
     expect(md).toContain('2450ms');
+    expect(md).toContain('chunk_load');
+    expect(md).toContain('safari_ios');
+    expect(md).toContain('specimen_tab_switch');
     expect(md).toContain('1行目 2行目 ｜ 区切り');
   });
 });

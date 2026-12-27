@@ -42,6 +42,7 @@ import {
 import type { SampleProblemRecord } from '@/features/curriculum/repositories/unit-repository';
 import { AddToHomeButton } from '@/shared/pwa/AddToHomeButton';
 import { buildExamScopeShareContent, buildLibraryShareContent } from '@/shared/share/share-utils';
+import { trackUiEvent } from '@/shared/telemetry/client';
 import { ShareBar } from '@/shared/ui/ShareBar';
 import {
   ArrowUp,
@@ -264,6 +265,7 @@ export function PracticeGallery({
   }
 
   function handleTogglePinUnit(unitId: string): void {
+    trackUiEvent('exam_scope_pin_toggle', pinnedUnitSet.has(unitId) ? 'unpinned' : 'pinned');
     setPinnedUnitIds((prev) => {
       const next = togglePinnedUnit(prev, unitId);
       persistExamScope(next);

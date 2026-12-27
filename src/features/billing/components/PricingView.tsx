@@ -7,6 +7,7 @@ import {
   formatJpy,
 } from '@/features/billing/domain/plans';
 import { BILLING_FAQ_ITEMS, FINAL_CONFIRMATION_ITEMS } from '@/features/legal/data/legal-info';
+import { trackUiEvent } from '@/shared/telemetry/client';
 import { CheckCircle2, ExternalLink, Loader2, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -51,6 +52,7 @@ export function PricingView({ initialConfigured }: { initialConfigured: boolean 
 
   async function handleCheckout(): Promise<void> {
     if (submitting || !isConfigured) return;
+    trackUiEvent('pricing_checkout_click');
     setSubmitting('checkout');
     setErrorMsg(null);
     try {
@@ -74,6 +76,7 @@ export function PricingView({ initialConfigured }: { initialConfigured: boolean 
 
   async function handlePortal(): Promise<void> {
     if (submitting || !isConfigured) return;
+    trackUiEvent('pricing_portal_click');
     setSubmitting('portal');
     setErrorMsg(null);
     try {

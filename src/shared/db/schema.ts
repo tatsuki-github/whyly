@@ -305,3 +305,33 @@ export const explanationFeedback = sqliteTable('explanation_feedback', {
   createdAt: text('created_at').notNull(),
   updatedAt: text('updated_at').notNull(),
 });
+
+export const clientErrorLogs = sqliteTable('client_error_logs', {
+  id: text('id').primaryKey(),
+  errorKind: text('error_kind', {
+    enum: ['chunk_load', 'window_error', 'unhandled_rejection', 'react_boundary', 'api_fetch'],
+  }).notNull(),
+  routePattern: text('route_pattern').notNull(),
+  browserFamily: text('browser_family').notNull(),
+  messageMasked: text('message_masked').notNull(),
+  createdAt: text('created_at').notNull(),
+});
+
+export const uiEvents = sqliteTable('ui_events', {
+  id: text('id').primaryKey(),
+  eventName: text('event_name', {
+    enum: [
+      'specimen_tab_switch',
+      'pricing_checkout_click',
+      'pricing_portal_click',
+      'print_worksheet_click',
+      'mock_test_reveal_click',
+      'exam_scope_pin_toggle',
+      'share_click',
+    ],
+  }).notNull(),
+  routePattern: text('route_pattern').notNull(),
+  browserFamily: text('browser_family').notNull(),
+  detailTag: text('detail_tag'),
+  createdAt: text('created_at').notNull(),
+});

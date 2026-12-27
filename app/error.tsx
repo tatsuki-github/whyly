@@ -1,14 +1,25 @@
 'use client';
 
+import { reportClientError } from '@/shared/telemetry/client';
+import { isChunkLoadErrorMessage } from '@/shared/telemetry/telemetry';
 import { Home, RotateCcw } from 'lucide-react';
 import Link from 'next/link';
+import { useEffect } from 'react';
 
 export default function GlobalError({
+  error,
   reset,
 }: {
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  useEffect(() => {
+    const msg = error?.message || error?.digest || 'react_boundary_error';
+    reportClientError({
+      errorKind: isChunkLoadErrorMessage(msg) ? 'chunk_load' : 'react_boundary',
+      message: msg,
+    });
+  }, [error]);
   return (
     <section
       role="alert"
