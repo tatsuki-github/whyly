@@ -6,6 +6,11 @@ import {
   getUnitLearningNav,
 } from '@/features/curriculum/repositories/unit-repository';
 import {
+  type RephraseMode,
+  type RephraseOutput,
+  RephraseOutputSchema,
+} from '@/features/explanation/domain/rephrase';
+import {
   AnswerPathSchema,
   PublicExplanationSchema,
   UpdateSessionProgressSchema,
@@ -14,7 +19,7 @@ import { MiniTeacherFeedbackSchema } from '@/features/mini-teacher/domain/schema
 import { getTwinChallengePublic } from '@/features/twin-challenge/services/twin-challenge-service';
 import { attachGuestCookie, resolveGuestLearner } from '@/shared/auth/resolve-learner';
 import { createDb } from '@/shared/db/client';
-import { learningSessions, miniTeacherAttempts } from '@/shared/db/schema';
+import { learningSessions, miniTeacherAttempts, sessionRephrases } from '@/shared/db/schema';
 import { AppError, createRequestId, toProblemResponse } from '@/shared/errors/app-error';
 import { and, desc, eq } from 'drizzle-orm';
 
@@ -43,27 +48,55 @@ export async function GET(
       });
     }
 
-    const [unit, sampleProblem, prerequisites, unitNav, latestAttempt, twinChallenge] =
-      await Promise.all([
-        getUnitById(db, session.identifiedUnitId),
-        session.sampleProblemId
-          ? getActiveSampleProblemById(db, session.sampleProblemId)
-          : Promise.resolve(null),
-        getPrerequisiteTrace(env.DB, session.identifiedUnitId, 3),
-        getUnitLearningNav(db, session.identifiedUnitId, session.subjectId, 2),
-        db
-          .select()
-          .from(miniTeacherAttempts)
-          .where(
-            and(
-              eq(miniTeacherAttempts.sessionId, id),
-              eq(miniTeacherAttempts.learnerId, learner.learnerId),
-            ),
-          )
-          .orderBy(desc(miniTeacherAttempts.createdAt))
-          .get(),
-        getTwinChallengePublic(db, learner.learnerId, id),
-      ]);
+    const [
+      unit,
+      sampleProblem,
+      prerequisites,
+      unitNav,
+      latestAttempt,
+      twinChallenge,
+      rephraseRows,
+    ] = await Promise.all([
+      getUnitById(db, session.identifiedUnitId),
+      session.sampleProblemId
+        ? getActiveSampleProblemById(db, session.sampleProblemId)
+        : Promise.resolve(null),
+      getPrerequisiteTrace(env.DB, session.identifiedUnitId, 3),
+      getUnitLearningNav(db, session.identifiedUnitId, session.subjectId, 2),
+      db
+        .select()
+        .from(miniTeacherAttempts)
+        .where(
+          and(
+            eq(miniTeacherAttempts.sessionId, id),
+            eq(miniTeacherAttempts.learnerId, learner.learnerId),
+          ),
+        )
+        .orderBy(desc(miniTeacherAttempts.createdAt))
+        .get(),
+      getTwinChallengePublic(db, learner.learnerId, id),
+      db
+        .select({
+          mode: sessionRephrases.mode,
+          payloadJson: sessionRephrases.payloadJson,
+        })
+        .from(sessionRephrases)
+        .where(
+          and(
+            eq(sessionRephrases.sessionId, id),
+            eq(sessionRephrases.learnerId, learner.learnerId),
+          ),
+        )
+        .all(),
+    ]);
+
+    const rephrases: Partial<Record<RephraseMode, RephraseOutput>> = {};
+    for (const row of rephraseRows) {
+      const parsedRephrase = RephraseOutputSchema.safeParse(JSON.parse(row.payloadJson));
+      if (parsedRephrase.success) {
+        rephrases[row.mode] = parsedRephrase.data;
+      }
+    }
 
     const explanation = PublicExplanationSchema.parse(JSON.parse(session.explanationPayload));
     const revealedAnswerPath =
@@ -92,6 +125,7 @@ export async function GET(
         explanation,
         prerequisites,
         unitNav,
+        rephrases,
         maxRevealedStep: session.maxRevealedStep,
         preferredStyle: session.preferredStyle,
         revealedAnswerPath,

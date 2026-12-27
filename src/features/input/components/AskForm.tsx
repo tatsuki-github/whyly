@@ -21,18 +21,23 @@ const STUCK_OPTIONS: readonly StuckType[] = [
 ];
 
 const SUBMIT_STAGE_LABELS = [
-  '単元とつまずき箇所を特定しています…',
-  '思考のズレ診断と図解を作成中…',
-  '答えが漏れていないかチェック中…',
+  '単元とつまずき箇所を特定',
+  '思考のズレ診断と図解を作成',
+  '答えが漏れていないか最終確認',
 ] as const;
 
-export function AskForm() {
+export function AskForm({
+  initialMode = 'text',
+}: {
+  initialMode?: 'text' | 'image_ocr';
+}) {
   const router = useRouter();
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const cameraInputRef = useRef<HTMLInputElement | null>(null);
 
   const [subjectId, setSubjectId] = useState<SubjectId>('math');
-  const [inputMode, setInputMode] = useState<'text' | 'image_ocr'>('text');
+  const [inputMode, setInputMode] = useState<'text' | 'image_ocr'>(initialMode);
   const subjectMeta = getSubjectMeta(subjectId);
   const [problemText, setProblemText] = useState('');
   const [learnerAttemptText, setLearnerAttemptText] = useState('');
@@ -92,6 +97,7 @@ export function AskForm() {
       setOcrStatus('error');
       setOcrMessage(fileCheck.message);
       if (fileInputRef.current) fileInputRef.current.value = '';
+      if (cameraInputRef.current) cameraInputRef.current.value = '';
       return;
     }
 
@@ -150,6 +156,7 @@ export function AskForm() {
       );
     } finally {
       if (fileInputRef.current) fileInputRef.current.value = '';
+      if (cameraInputRef.current) cameraInputRef.current.value = '';
     }
   }
 
@@ -262,25 +269,45 @@ export function AskForm() {
             className="sr-only"
             id="note-photo-input"
           />
+          <input
+            ref={cameraInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            capture="environment"
+            onChange={(e) => void handleFileSelected(e)}
+            className="sr-only"
+            id="note-camera-input"
+          />
           <Camera className="mx-auto h-7 w-7 text-brand-600" aria-hidden="true" />
           <p className="mt-2 text-sm font-bold text-ink">ノートやワークの問題を撮って選ぶ</p>
           <p className="mt-1 text-xs text-ink-muted">
             端末で小さくしてから文字起こし。元画像は保存されません。
           </p>
           <p className="mt-1 text-[11px] font-medium text-brand-700">コツ：{subjectMeta.ocrHint}</p>
-          <label
-            htmlFor="note-photo-input"
-            className="mt-3 inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-surface px-5 text-sm font-bold text-brand-700 shadow-xs ring-1 ring-brand-200 hover:bg-brand-50"
-          >
-            {ocrStatus === 'processing' ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                読み取り中…
-              </>
-            ) : (
-              '写真を選ぶ'
-            )}
-          </label>
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+            <label
+              htmlFor="note-camera-input"
+              className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-ink px-4 text-xs font-semibold text-white transition-colors hover:bg-brand-700"
+            >
+              {ocrStatus === 'processing' ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  読み取り中…
+                </>
+              ) : (
+                <>
+                  <Camera className="h-4 w-4" aria-hidden="true" />
+                  カメラで撮る
+                </>
+              )}
+            </label>
+            <label
+              htmlFor="note-photo-input"
+              className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-lg border border-border-strong bg-surface px-4 text-xs font-semibold text-ink hover:bg-surface-muted"
+            >
+              写真を選ぶ
+            </label>
+          </div>
           {ocrMessage ? (
             <p
               role={ocrStatus === 'error' ? 'alert' : 'status'}
@@ -436,6 +463,50 @@ export function AskForm() {
         </div>
       ) : null}
 
+      {submitStatus === 'submitting' ? (
+        <output
+          aria-live="polite"
+          className="block space-y-2 rounded-xl border border-brand-200 bg-brand-50/60 p-4"
+        >
+          <p className="text-xs font-bold text-brand-700">
+            『なぜ』カードを準備しています（通常 3〜6 秒）
+          </p>
+          <ol className="space-y-1.5 text-xs">
+            {SUBMIT_STAGE_LABELS.map((label, idx) => {
+              const done = idx < submitStage;
+              const current = idx === submitStage;
+              return (
+                <li
+                  key={label}
+                  className={`flex items-center gap-2 ${
+                    done
+                      ? 'font-medium text-insight-700'
+                      : current
+                        ? 'font-bold text-ink'
+                        : 'text-ink-muted'
+                  }`}
+                >
+                  {done ? (
+                    <Check className="h-3.5 w-3.5 shrink-0 text-insight-600" aria-hidden="true" />
+                  ) : current ? (
+                    <Loader2
+                      className="h-3.5 w-3.5 shrink-0 animate-spin text-brand-600"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className="inline-block h-3.5 w-3.5 shrink-0 rounded-full border border-border-strong"
+                    />
+                  )}
+                  <span>{label}</span>
+                </li>
+              );
+            })}
+          </ol>
+        </output>
+      ) : null}
+
       <button
         type="submit"
         disabled={submitStatus === 'submitting'}
@@ -444,7 +515,7 @@ export function AskForm() {
         {submitStatus === 'submitting' ? (
           <>
             <Loader2 className="h-5 w-5 shrink-0 animate-spin" aria-hidden="true" />
-            <span>{SUBMIT_STAGE_LABELS[submitStage]}</span>
+            <span>{SUBMIT_STAGE_LABELS[submitStage]}…</span>
           </>
         ) : (
           <>

@@ -232,6 +232,7 @@ pnpm wrangler secret put OPENAI_API_KEY --config dist/server/wrangler.json
 - [x] **Phase 4（教科横断 DAG 接続 & 前提・次単元ナビ）**: 理科↔数学・社会↔数学・国語↔数学・英語↔国語の **教科横断エッジ 18 本**を追加（172 単元・201 エッジ、全エッジ非巡回＆学年単調性をテスト保証）。Card 3 の `教科横断` タグ表示、および `/p/[id]`・Card 5 完了後の「戻る前提問題／進む次の問題」ワンタップ遷移を実装
 - [x] **Phase 4（定期テスト範囲チェックリスト / 今日の復習キュー＋PWA）**: `/practice` に単元ピン留め（`localStorage`＋D1 同期・URL 非汚染・最大 60 単元）、「範囲のみ表示」、優先度付き「今日の復習（最大3問）」キュー、および `manifest.webmanifest`＋`icon-192.png` / `icon-512.png`（`maskable`）によるホーム画面追加対応を実装
 - [x] **Phase 4（消えない学習記録＋保護者向け期限付き共有リンク `/s/[token]`）**: D1 `0004_sync_and_parent_share.sql`（`learner_sync_codes` / `learner_device_tokens` / `parent_share_links` / `learner_exam_scopes`）を追加。80bit 引き継ぎコード（SHA-256 ハッシュ保存・複数端末同時ログイン維持・レート制限）で履歴とテスト範囲を端末間同期し、256bit 期限付き（7日/30日）・即時無効化・生テキスト非露出の `/s/[token]` で保護者のスマホへ安全に共有可能
+- [x] **Phase 4（1タップ深掘り＋カメラ直結＋生成中3段階表示）**: D1 `0005_session_rephrases.sql` を追加し、Card 3 直下にチャット化しない固定 3 種ボタン（`別のたとえで` / `もっと短く（3行）` / 教科別 `途中式を1行だけ` or `最初の一歩だけ`、ネタバレ再試行＋安全フォールバック＋キャッシュ付）を実装。ホームからの `/ask?mode=ocr` 直結・`capture="environment"` カメラボタン・生成中の 3 段階進捗カードを追加
 - [ ] **Phase 4（発展）**: 実 API キーでの `eval:4subj` / `eval:cross-family` 実測レポート取得・Google / パスキー OAuth 連携・フォールバック自己修復リトライ
 
 ---

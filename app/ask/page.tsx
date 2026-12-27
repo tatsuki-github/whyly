@@ -2,7 +2,19 @@ import { AskForm } from '@/features/input/components/AskForm';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 
-export default function AskPage() {
+export const dynamic = 'force-dynamic';
+
+export default async function AskPage({
+  searchParams,
+}: {
+  searchParams?:
+    | Promise<Record<string, string | string[] | undefined>>
+    | Record<string, string | string[] | undefined>;
+}) {
+  const resolved = await Promise.resolve(searchParams ?? {});
+  const rawMode = Array.isArray(resolved.mode) ? resolved.mode[0] : resolved.mode;
+  const initialMode = rawMode === 'ocr' ? 'image_ocr' : 'text';
+
   return (
     <div className="space-y-6">
       <div>
@@ -22,7 +34,7 @@ export default function AskPage() {
       </div>
 
       <section className="rounded-xl border border-border-subtle bg-surface p-5 shadow-[var(--shadow-card)] sm:p-7">
-        <AskForm />
+        <AskForm initialMode={initialMode} />
       </section>
     </div>
   );

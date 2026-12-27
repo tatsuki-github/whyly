@@ -156,6 +156,25 @@ export const learnerExamScopes = sqliteTable('learner_exam_scopes', {
   updatedAt: text('updated_at').notNull(),
 });
 
+export const sessionRephrases = sqliteTable(
+  'session_rephrases',
+  {
+    sessionId: text('session_id')
+      .notNull()
+      .references(() => learningSessions.id, { onDelete: 'cascade' }),
+    mode: text('mode', {
+      enum: ['another_analogy', 'shorter', 'one_step_hint'],
+    }).notNull(),
+    learnerId: text('learner_id')
+      .notNull()
+      .references(() => learners.id, { onDelete: 'cascade' }),
+    payloadJson: text('payload_json').notNull(),
+    modelName: text('model_name').notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.sessionId, table.mode] })],
+);
+
 export const miniTeacherAttempts = sqliteTable('mini_teacher_attempts', {
   id: text('id').primaryKey(),
   sessionId: text('session_id')

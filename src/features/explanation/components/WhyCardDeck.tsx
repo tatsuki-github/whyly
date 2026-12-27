@@ -11,6 +11,12 @@ import { formatGradeLabel } from '@/features/curriculum/domain/dag';
 import { getSubjectMeta } from '@/features/curriculum/domain/subjects';
 import type { UnitSummary } from '@/features/curriculum/repositories/unit-repository';
 import { MathDiagramSvg } from '@/features/explanation/components/MathDiagramSvg';
+import { RephraseBar } from '@/features/explanation/components/RephraseBar';
+import {
+  type RephraseMode,
+  type RephraseOutput,
+  getRephraseButtonsForSubject,
+} from '@/features/explanation/domain/rephrase';
 import type {
   AnswerPath,
   PublicExplanation,
@@ -61,6 +67,7 @@ export interface SessionClientData {
   readonly explanation: PublicExplanation;
   readonly prerequisites: readonly PrerequisiteTraceItem[];
   readonly unitNav?: UnitLearningNav;
+  readonly rephrases?: Partial<Record<RephraseMode, RephraseOutput>>;
   readonly maxRevealedStep: number;
   readonly preferredStyle: WhyStyle | null;
   readonly revealedAnswerPath: AnswerPath | null;
@@ -532,6 +539,12 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
               </>
             ) : null}
           </div>
+
+          <RephraseBar
+            sessionId={initial.id}
+            subjectId={sessionSubject.id}
+            initialRephrases={initial.rephrases}
+          />
 
           {/* Prerequisite DAG Trace */}
           {initial.prerequisites.length > 0 ? (

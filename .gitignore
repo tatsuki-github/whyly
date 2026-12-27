@@ -11,3 +11,4 @@ playwright-report/
 test-results/
 .dev.vars
 /public/og/p/
+.DS_Store

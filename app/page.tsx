@@ -5,7 +5,7 @@ import { listActiveSampleProblems } from '@/features/curriculum/repositories/uni
 import { createDb } from '@/shared/db/client';
 import { buildHomeShareContent } from '@/shared/share/share-utils';
 import { ShareBar } from '@/shared/ui/ShareBar';
-import { ArrowRight, Lock } from 'lucide-react';
+import { ArrowRight, Camera, Lock } from 'lucide-react';
 import Link from 'next/link';
 
 export const dynamic = 'force-dynamic';
@@ -67,6 +67,16 @@ export default async function HomePage() {
                 className="inline-flex min-h-[46px] shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-border-strong bg-surface px-6 text-sm font-semibold text-ink transition-colors hover:border-ink hover:bg-surface-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
               >
                 自分の問題を質問する
+              </Link>
+            </div>
+
+            <div className="mt-3">
+              <Link
+                href="/ask?mode=ocr"
+                className="inline-flex min-h-[34px] items-center gap-1.5 text-xs font-semibold text-brand-700 underline decoration-brand-200 underline-offset-4 transition-colors hover:decoration-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+              >
+                <Camera className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                ノートの写真をそのまま撮って質問する
               </Link>
             </div>
 

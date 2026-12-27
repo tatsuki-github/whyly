@@ -33,7 +33,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `pnpm db:prepare:local && pnpm exec wrangler dev --config dist/server/wrangler.json --port ${PORT} --ip 127.0.0.1 --persist-to .wrangler/state --var SESSION_SECRET:${TEST_SESSION_SECRET}`,
+    command: `pnpm db:prepare:local && pnpm exec wrangler d1 execute whyly-db --local --persist-to .wrangler/state --command "DELETE FROM rate_limit_buckets WHERE bucket_key LIKE 'rl:sync_restore:%'" --yes && pnpm exec wrangler dev --config dist/server/wrangler.json --port ${PORT} --ip 127.0.0.1 --persist-to .wrangler/state --var SESSION_SECRET:${TEST_SESSION_SECRET}`,
     url: `${BASE_URL}/api/health`,
     timeout: 90_000,
     reuseExistingServer: !process.env.CI,
