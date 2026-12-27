@@ -130,6 +130,17 @@ test.describe('Whyly mobile (375px) home camera shortcut & 1-tap rephrase', () =
       await expect(page.getByText('まだモヤモヤする？（1回だけかみ砕く）')).toBeVisible();
       await expect(page.getByRole('button', { name: '途中式を1行だけ' })).toBeVisible();
 
+      // Primary "Next: Hint" CTA must sit above secondary rescue tools to prevent Step 3->4 drop-off
+      const nextHintBox = await page
+        .getByRole('button', { name: '次へ：次の一手ヒントを見る' })
+        .boundingBox();
+      const rephraseHeadingBox = await page
+        .getByText('まだモヤモヤする？（1回だけかみ砕く）')
+        .boundingBox();
+      expect(nextHintBox).not.toBeNull();
+      expect(rephraseHeadingBox).not.toBeNull();
+      expect((nextHintBox?.y ?? 0) < (rephraseHeadingBox?.y ?? 0)).toBe(true);
+
       const analogyBtn = page.getByRole('button', { name: '別のたとえで' });
       await analogyBtn.click();
       await expect(page.getByText('エレベーターで考えてみよう')).toBeVisible();

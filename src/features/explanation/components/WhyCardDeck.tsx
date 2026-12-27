@@ -543,6 +543,17 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
             ) : null}
           </div>
 
+          {revealedStep < 4 ? (
+            <button
+              type="button"
+              onClick={() => advanceTo(4)}
+              className="mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg bg-ink px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
+            >
+              次へ：次の一手ヒントを見る
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          ) : null}
+
           <RephraseBar
             sessionId={initial.id}
             subjectId={sessionSubject.id}
@@ -551,12 +562,12 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
 
           {/* Prerequisite DAG Trace */}
           {initial.prerequisites.length > 0 ? (
-            <div className="mt-5 border-t border-border-subtle pt-4">
+            <div className="mt-3.5 border-t border-border-subtle pt-3">
               <div className="flex items-center gap-1.5 text-xs font-bold text-empathy-700">
                 <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>さかのぼり原因チェック（ここが土台だよ）</span>
               </div>
-              <div className="mt-2.5 divide-y divide-border-subtle rounded-lg border border-border-subtle bg-canvas/60">
+              <div className="mt-2 divide-y divide-border-subtle rounded-lg border border-border-subtle bg-canvas/60">
                 {initial.prerequisites.map((prereq) => {
                   const isCrossSubject = Boolean(
                     prereq.subjectId && prereq.subjectId !== sessionSubject.id,
@@ -567,7 +578,7 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
                       key={prereq.id}
                       type="button"
                       onClick={() => setOpenPrereqId(prereq.id)}
-                      className="flex min-h-[44px] w-full items-center justify-between gap-2 px-3 py-2.5 text-left transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600"
+                      className="flex min-h-[42px] w-full items-center justify-between gap-2 px-3 py-2 text-left transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600"
                     >
                       <div className="min-w-0">
                         <span className="flex flex-wrap items-center gap-1.5 text-xs font-bold text-ink">
@@ -594,17 +605,6 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
                 })}
               </div>
             </div>
-          ) : null}
-
-          {revealedStep < 4 ? (
-            <button
-              type="button"
-              onClick={() => advanceTo(4)}
-              className="mt-5 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg bg-ink px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
-            >
-              次へ：次の一手ヒントを見る
-              <ChevronRight className="h-4 w-4" aria-hidden="true" />
-            </button>
           ) : null}
         </section>
       ) : (
