@@ -47,3 +47,19 @@ export function extractSubscriptionPeriodEndIso(subscription: {
   }
   return new Date(firstPeriodEnd * 1000).toISOString();
 }
+
+/**
+ * Flexible Billing (`billing_mode.type = "flexible"`) sets `cancel_at` while keeping
+ * `cancel_at_period_end` as `false` when canceled via Customer Portal.
+ */
+export function isSubscriptionCancelScheduled(subscription: {
+  readonly status: string;
+  readonly cancel_at_period_end?: boolean;
+  readonly cancel_at?: number | null;
+}): boolean {
+  if (subscription.cancel_at_period_end) return true;
+  if (subscription.status === 'active' || subscription.status === 'trialing') {
+    return typeof subscription.cancel_at === 'number' && Number.isFinite(subscription.cancel_at);
+  }
+  return false;
+}

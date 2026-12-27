@@ -1,3 +1,4 @@
+import { isSubscriptionCancelScheduled } from '@/features/billing/infrastructure/stripe-client';
 import type Stripe from 'stripe';
 import { describe, expect, it } from 'vitest';
 import {
@@ -250,5 +251,36 @@ describe('billing service', () => {
     });
     expect(retry.duplicate).toBe(false);
     expect(fake.upserts).toHaveLength(1);
+  });
+
+  it('detects scheduled cancellation under both legacy cancel_at_period_end and flexible billing cancel_at', () => {
+    expect(
+      isSubscriptionCancelScheduled({
+        status: 'active',
+        cancel_at_period_end: false,
+        cancel_at: 1801017831,
+      }),
+    ).toBe(true);
+    expect(
+      isSubscriptionCancelScheduled({
+        status: 'trialing',
+        cancel_at_period_end: false,
+        cancel_at: 1801017831,
+      }),
+    ).toBe(true);
+    expect(
+      isSubscriptionCancelScheduled({
+        status: 'active',
+        cancel_at_period_end: true,
+        cancel_at: null,
+      }),
+    ).toBe(true);
+    expect(
+      isSubscriptionCancelScheduled({
+        status: 'active',
+        cancel_at_period_end: false,
+        cancel_at: null,
+      }),
+    ).toBe(false);
   });
 });

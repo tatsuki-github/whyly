@@ -5,7 +5,10 @@ import {
   normalizeStripeSubscriptionStatus,
   sanitizeReturnPath,
 } from '@/features/billing/domain/plans';
-import { extractSubscriptionPeriodEndIso } from '@/features/billing/infrastructure/stripe-client';
+import {
+  extractSubscriptionPeriodEndIso,
+  isSubscriptionCancelScheduled,
+} from '@/features/billing/infrastructure/stripe-client';
 import {
   claimStripeWebhookEvent,
   getLearnerIdByStripeCustomerId,
@@ -77,7 +80,7 @@ function toSnapshot(sub: Stripe.Subscription): StripeSubscriptionSnapshot {
     priceId,
     status: normalizeStripeSubscriptionStatus(sub.status),
     currentPeriodEnd: extractSubscriptionPeriodEndIso(sub),
-    cancelAtPeriodEnd: Boolean(sub.cancel_at_period_end),
+    cancelAtPeriodEnd: isSubscriptionCancelScheduled(sub),
     metadataLearnerId,
   };
 }
