@@ -113,7 +113,6 @@ test.describe('Whyly mobile (375px) 5-subject library & /ask', () => {
     expect('answerPath' in session.explanation).toBe(false);
     expect(session.revealedAnswerPath).toBeNull();
 
-    await page.getByRole('button', { name: /次へ：着眼点を見る/ }).click();
     await page.getByRole('button', { name: /次へ：「なぜそうなるの？」を開く/ }).click();
     await page.getByRole('tab', { name: '図解イメージ' }).click();
     await expect(page.getByRole('tabpanel').getByText('廃藩置県', { exact: true })).toBeVisible();

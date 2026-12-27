@@ -125,8 +125,8 @@ const UNDERSTANDING_BADGE: Readonly<
 };
 
 export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
-  // Minimal UI state — all progress/lock flags derived inline during render
-  const [revealedStep, setRevealedStep] = useState<number>(Math.max(1, initial.maxRevealedStep));
+  // Open Cards 1 + 2 by default so learners reach the core Card 3 diagram in 1 tap (no extra DB write on mount).
+  const [revealedStep, setRevealedStep] = useState<number>(Math.max(2, initial.maxRevealedStep));
   const [activeStyle, setActiveStyle] = useState<WhyStyle>(initial.preferredStyle ?? 'visual');
   const miniTeacherInputRef = useRef<HTMLTextAreaElement | null>(null);
   const starterChips = getMiniTeacherStarterChips(initial.subjectId ?? initial.unit?.subjectId);
@@ -326,7 +326,9 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
           aria-expanded={showProblemDetail}
           className="mt-2.5 flex w-full items-center justify-between gap-2 rounded-lg border border-border-subtle bg-surface px-3 py-2 text-left text-xs font-medium text-ink-secondary hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
         >
-          <span className="min-w-0 truncate">問題：{initial.problemText.replace(/\n/g, ' ')}</span>
+          <span className="line-clamp-2 min-w-0 leading-relaxed">
+            問題：{initial.problemText.replace(/\n/g, ' ')}
+          </span>
           <ChevronDown
             className={`h-4 w-4 shrink-0 transition-transform ${showProblemDetail ? 'rotate-180' : ''}`}
             aria-hidden="true"
@@ -551,14 +553,26 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
           </div>
 
           {revealedStep < 4 ? (
-            <button
-              type="button"
-              onClick={() => advanceTo(4)}
-              className="mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg bg-ink px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
-            >
-              次へ：次の一手ヒントを見る
-              <ChevronRight className="h-4 w-4" aria-hidden="true" />
-            </button>
+            <div className="mt-4 space-y-2">
+              <button
+                type="button"
+                onClick={() => advanceTo(4)}
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg bg-ink px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
+              >
+                次へ：次の一手ヒントを見る
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setConfirmReveal(true);
+                  advanceTo(4);
+                }}
+                className="block w-full py-1 text-center text-[11.5px] font-medium text-ink-muted underline decoration-border-strong underline-offset-4 transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+              >
+                もう自分で解いた → ヒントを飛ばして答えの道筋を見る
+              </button>
+            </div>
           ) : null}
 
           <RephraseBar
@@ -725,6 +739,11 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
         <LockedCardPlaceholder stepLabel="4. 次の一手ヒント" onUnlock={() => advanceTo(4)} />
       )}
 
+      <ExplanationFeedbackBar
+        sessionId={initial.id}
+        initialFeedback={initial.latestFeedback ?? null}
+      />
+
       {/* Card 5: ミニ先生チェック */}
       {revealedStep >= 5 ? (
         <section
@@ -834,12 +853,6 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
                 <MathInlineText text={miniTeacherState.data.summaryNote} />
               </p>
 
-              <TwinChallengeCard
-                sessionId={initial.id}
-                initialTwin={initial.twinChallenge ?? null}
-                onSelfCheckChange={(sc) => setTwinSolved(sc === 'solved')}
-              />
-
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-surface px-3 py-2 text-[11.5px] text-ink-secondary">
                 <span>この記録は履歴ノートに残ったよ。</span>
                 <div className="flex shrink-0 flex-wrap items-center gap-3">
@@ -894,15 +907,23 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
               </div>
             </div>
           ) : null}
+
+          <div className="mt-4 border-t border-border-subtle pt-4">
+            {miniTeacherState.status !== 'success' ? (
+              <p className="mb-2 text-[11.5px] text-ink-muted">
+                書くのはあと回しにして、類題だけ先に試してみてもOKだよ。
+              </p>
+            ) : null}
+            <TwinChallengeCard
+              sessionId={initial.id}
+              initialTwin={initial.twinChallenge ?? null}
+              onSelfCheckChange={(sc) => setTwinSolved(sc === 'solved')}
+            />
+          </div>
         </section>
       ) : (
         <LockedCardPlaceholder stepLabel="5. ミニ先生チェック" onUnlock={() => advanceTo(5)} />
       )}
-
-      <ExplanationFeedbackBar
-        sessionId={initial.id}
-        initialFeedback={initial.latestFeedback ?? null}
-      />
 
       <p className="text-center text-[11px] text-ink-muted">
         {initial.cacheHit ? '収録済みの解説を表示' : 'AIが作成した解説を表示'}

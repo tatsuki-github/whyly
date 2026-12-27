@@ -5,7 +5,7 @@ test.describe('Whyly mobile (375px) home camera shortcut & 1-tap rephrase', () =
     page,
   }) => {
     await page.goto('/');
-    const cameraLink = page.getByRole('link', { name: 'ノートの写真をそのまま撮って質問する' });
+    const cameraLink = page.getByRole('link', { name: 'ノートを撮って質問する' });
     await expect(cameraLink).toBeVisible();
     await cameraLink.click();
 
@@ -124,7 +124,6 @@ test.describe('Whyly mobile (375px) home camera shortcut & 1-tap rephrase', () =
         });
       });
 
-      await page.getByRole('button', { name: /次へ：着眼点を見る/ }).click();
       await page.getByRole('button', { name: /次へ：「なぜそうなるの？」を開く/ }).click();
 
       await expect(page.getByText('まだモヤモヤする？（1回だけかみ砕く）')).toBeVisible();

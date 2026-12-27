@@ -108,8 +108,7 @@ test.describe('Whyly mobile (375px) critical user journeys', () => {
     expect(card1Text).not.toMatch(/\$[^$]+\$/);
     await assertNoHorizontalOverflow(page);
 
-    // Card 2 -> Card 3: style tabs (diagram SVG + textbook KaTeX display)
-    await page.getByRole('button', { name: '次へ：着眼点を見る' }).click();
+    // Cards 1 + 2 open immediately by default so 1 tap reaches Card 3 (diagram SVG + textbook KaTeX display)
     await expect(page.getByRole('heading', { name: '2. 着眼点（ここを見よう）' })).toBeVisible();
     await assertNoHorizontalOverflow(page);
 

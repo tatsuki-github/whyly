@@ -29,7 +29,6 @@ test.describe('Whyly mobile (375px) cross-subject DAG navigation', () => {
       await expect(page).toHaveURL(/\/sessions\/[^/?]+$/, { timeout: 2000 });
     }).toPass();
 
-    await page.getByRole('button', { name: /次へ：着眼点を見る/ }).click();
     await page.getByRole('button', { name: /次へ：「なぜそうなるの？」を開く/ }).click();
     await expect(page.getByText('さかのぼり原因チェック（ここが土台だよ）')).toBeVisible();
     await expect(page.getByText(/数学・教科横断/).first()).toBeVisible();
