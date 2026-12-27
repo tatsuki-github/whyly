@@ -1,4 +1,5 @@
 import type { SummaryWindowDays } from '@/features/billing/domain/plans';
+import type { LookaheadAlertItem } from '@/features/summary/domain/lookahead';
 
 export interface WeeklyStumbleUnit {
   readonly unitId: string;
@@ -29,6 +30,8 @@ export interface WeeklySummaryPayload extends WeeklySummaryMetrics {
   readonly windowDays?: SummaryWindowDays;
   readonly planTier: 'free' | 'plus';
   readonly homeTips: readonly HomeEncouragementTip[];
+  readonly lookaheadAlerts?: readonly LookaheadAlertItem[];
+  readonly lookaheadLockedCount?: number;
   readonly privacyGuarantee: string;
 }
 

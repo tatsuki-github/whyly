@@ -5,6 +5,7 @@ import {
   formatJpy,
 } from '@/features/billing/domain/plans';
 import { formatGradeLabel } from '@/features/curriculum/domain/dag';
+import { getSubjectMeta } from '@/features/curriculum/domain/subjects';
 import {
   type WeeklySummaryPayload,
   getSummaryPeriodLabel,
@@ -18,6 +19,7 @@ import {
   CheckCircle2,
   Compass,
   HeartHandshake,
+  Lock,
   MessageSquareHeart,
   ShieldCheck,
   Target,
@@ -212,6 +214,78 @@ export function WeeklySummaryView({
               </div>
             ))}
           </div>
+        </section>
+      ) : null}
+
+      {/* Lookahead prerequisite alerts (Plus-only data; calm teaser for Free) */}
+      {summary.planTier === 'plus' && (summary.lookaheadAlerts?.length ?? 0) > 0 ? (
+        <section className="space-y-3 border-b border-border-subtle pb-6">
+          <div className="flex items-center gap-2 text-brand-700">
+            <Compass className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <h2 className="font-editorial text-[17px] font-bold text-ink">
+              つぎに気をつけたい単元（先回りアラート）
+            </h2>
+          </div>
+          <p className="text-xs leading-relaxed text-ink-secondary">
+            いま見つかった土台単元につながっている、これから習う・テストに出やすい単元です。
+          </p>
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            {(summary.lookaheadAlerts ?? []).map((alert) => {
+              const nextSubject = getSubjectMeta(alert.nextSubjectId);
+              return (
+                <div
+                  key={alert.nextUnitId}
+                  className="flex h-full flex-col rounded-lg border border-border-subtle bg-surface p-3.5"
+                >
+                  <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-semibold">
+                    <span className={`rounded px-2 py-0.5 ${nextSubject.badgeClassName}`}>
+                      {nextSubject.shortName}・{formatGradeLabel(alert.nextGradeLevel)}
+                    </span>
+                    {alert.isCrossSubject ? (
+                      <span className="rounded bg-hint-50 px-1.5 py-0.5 text-hint-700">
+                        教科横断
+                      </span>
+                    ) : null}
+                  </div>
+                  <p className="mt-2 text-sm font-bold text-ink">{alert.nextUnitTitle}</p>
+                  <p className="mt-1 flex-1 text-[11px] leading-relaxed text-ink-secondary">
+                    {alert.reasonTemplate}
+                  </p>
+                  <Link
+                    href={`/u/${alert.nextUnitId}`}
+                    className="mt-3 inline-flex min-h-[34px] items-center justify-center gap-1 rounded-md border border-border-strong bg-canvas px-3 text-[11px] font-semibold text-brand-700 transition-colors hover:bg-brand-50"
+                  >
+                    30秒おさらいを見る
+                    <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                  </Link>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      ) : summary.planTier === 'free' && (summary.lookaheadLockedCount ?? 0) > 0 ? (
+        <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border-subtle bg-canvas/80 px-4 py-3.5">
+          <div className="flex min-w-0 items-start gap-2.5">
+            <Lock className="mt-0.5 h-4 w-4 shrink-0 text-brand-700" aria-hidden="true" />
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-ink">
+                つぎに困りやすい関連単元が{' '}
+                <span className="tabular-nums">{summary.lookaheadLockedCount}</span> 件あります
+              </p>
+              <p className="mt-0.5 text-[11px] leading-relaxed text-ink-secondary">
+                先回り弱点アラート（教科横断含む）は Whyly Plus で確認できます。
+              </p>
+            </div>
+          </div>
+          {!isSharedView ? (
+            <Link
+              href="/pricing"
+              className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg border border-border-strong bg-surface px-3.5 text-[11px] font-semibold text-ink hover:bg-surface-muted"
+            >
+              プラン詳細
+              <ArrowRight className="h-3 w-3" aria-hidden="true" />
+            </Link>
+          ) : null}
         </section>
       ) : null}
 

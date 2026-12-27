@@ -53,9 +53,9 @@ export function CheckoutSuccessClient() {
           <CheckCircle2 className="mx-auto h-10 w-10 text-insight-600" aria-hidden="true" />
           <h1 className="font-editorial text-2xl font-bold text-ink">Whyly Plus へようこそ！</h1>
           <p className="text-xs leading-relaxed text-ink-secondary">
-            月額プランが有効になりました。AI
-            解説・ノート写真の文字読み取り・深掘りの回数上限拡大と、ふりかえりサマリーの期間拡張（30日
-            / 90日）をすぐにお使いいただけます。
+            月額プランが有効になりました。A4
+            弱点克服プリント・5問類題ミニテスト・先回り弱点アラート・ふりかえり期間拡張（30日 /
+            90日）・AI解説の回数上限拡大をすぐにお使いいただけます。
           </p>
         </div>
       ) : (
@@ -102,11 +102,23 @@ export function CheckoutSuccessClient() {
 
       <div className="flex flex-wrap items-center justify-center gap-2.5">
         <Link
-          href="/summary"
+          href="/practice/print"
           className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-ink px-5 text-xs font-semibold text-white hover:bg-brand-700"
         >
-          保護者サマリーを見る
+          A4弱点プリントを作る
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </Link>
+        <Link
+          href="/practice/mock-test"
+          className="inline-flex min-h-[44px] items-center rounded-lg border border-border-strong bg-surface px-4 text-xs font-semibold text-ink hover:bg-surface-muted"
+        >
+          5問ミニテスト
+        </Link>
+        <Link
+          href="/summary"
+          className="inline-flex min-h-[44px] items-center rounded-lg border border-border-strong bg-surface px-4 text-xs font-semibold text-ink hover:bg-surface-muted"
+        >
+          保護者サマリー
         </Link>
         <Link
           href="/history#sync"

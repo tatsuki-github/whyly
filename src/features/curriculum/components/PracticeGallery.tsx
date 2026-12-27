@@ -49,13 +49,16 @@ import {
   CalendarDays,
   CalendarPlus,
   ChevronDown,
+  ClipboardCheck,
   Compass,
+  Printer,
   RotateCcw,
   Search,
   Share2,
   SlidersHorizontal,
   X,
 } from 'lucide-react';
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
 const INITIAL_VISIBLE_COUNT = 18;
@@ -404,6 +407,20 @@ export function PracticeGallery({
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
+            <Link
+              href="/practice/print"
+              className="inline-flex min-h-[30px] shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-border-subtle bg-surface px-2.5 text-[11px] font-semibold text-ink-secondary transition-colors hover:border-border-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+            >
+              <Printer className="h-3 w-3" aria-hidden="true" />
+              弱点プリント
+            </Link>
+            <Link
+              href="/practice/mock-test"
+              className="inline-flex min-h-[30px] shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-border-subtle bg-surface px-2.5 text-[11px] font-semibold text-ink-secondary transition-colors hover:border-border-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+            >
+              <ClipboardCheck className="h-3 w-3" aria-hidden="true" />
+              5問ミニテスト
+            </Link>
             <button
               type="button"
               aria-expanded={showDatePicker}

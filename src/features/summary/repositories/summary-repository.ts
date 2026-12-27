@@ -1,5 +1,9 @@
 import { clampSummaryWindowDays } from '@/features/billing/domain/entitlements';
 import {
+  type LookaheadAlertItem,
+  selectLookaheadAlerts,
+} from '@/features/summary/domain/lookahead';
+import {
   WEEKLY_PRIVACY_GUARANTEE,
   type WeeklyStumbleUnit,
   type WeeklySummaryPayload,
@@ -72,12 +76,43 @@ export async function getWeeklySummary(
       .all<WeeklyStumbleUnit>(),
   ]);
 
+  const topStumbleUnits = stumbleRows.results ?? [];
+  let lookaheadCandidates: LookaheadAlertItem[] = [];
+  if (topStumbleUnits.length > 0) {
+    const placeholders = topStumbleUnits.map((_, i) => `?${i + 1}`).join(', ');
+    const lookaheadRes = await d1
+      .prepare(
+        `SELECT
+           src.id AS sourceUnitId,
+           src.title AS sourceUnitTitle,
+           src.subject_id AS sourceSubjectId,
+           dst.id AS nextUnitId,
+           dst.title AS nextUnitTitle,
+           dst.subject_id AS nextSubjectId,
+           dst.grade_level AS nextGradeLevel,
+           up.reason_template AS reasonTemplate
+         FROM unit_prerequisites up
+         INNER JOIN units src ON src.id = up.prerequisite_unit_id
+         INNER JOIN units dst ON dst.id = up.unit_id
+         WHERE up.prerequisite_unit_id IN (${placeholders})
+         LIMIT 20`,
+      )
+      .bind(...topStumbleUnits.map((u) => u.unitId))
+      .all<Omit<LookaheadAlertItem, 'isCrossSubject'>>();
+
+    lookaheadCandidates = (lookaheadRes.results ?? []).map((row) => ({
+      ...row,
+      isCrossSubject: row.sourceSubjectId !== row.nextSubjectId,
+    }));
+  }
+  const pickedLookahead = selectLookaheadAlerts(lookaheadCandidates, 3);
+
   const metrics = {
     weeklySessionCount: sessionCountRow?.count ?? 0,
     explainedCount: miniTeacherRow?.explainedCount ?? 0,
     masteredCount: miniTeacherRow?.masteredCount ?? 0,
     twinSolvedCount: twinSolvedRow?.count ?? 0,
-    topStumbleUnits: stumbleRows.results ?? [],
+    topStumbleUnits,
   };
 
   return {
@@ -87,6 +122,8 @@ export async function getWeeklySummary(
     planTier,
     ...metrics,
     homeTips: buildHomeEncouragementTips(metrics, windowDays),
+    lookaheadAlerts: planTier === 'plus' ? pickedLookahead : [],
+    lookaheadLockedCount: planTier === 'plus' ? 0 : pickedLookahead.length,
     privacyGuarantee: WEEKLY_PRIVACY_GUARANTEE,
   };
 }

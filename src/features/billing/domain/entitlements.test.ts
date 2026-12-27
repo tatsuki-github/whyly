@@ -50,12 +50,15 @@ describe('billing domain plans & entitlements', () => {
   });
 
   it('returns differentiated daily rate limits while preserving abuse caps', () => {
-    expect(getDailyLimitForPlan('explain', 'free')).toBe(10);
+    expect(getDailyLimitForPlan('explain', 'free')).toBe(3);
     expect(getDailyLimitForPlan('explain', 'plus')).toBe(100);
-    expect(getDailyLimitForPlan('ocr', 'free')).toBe(15);
+    expect(getDailyLimitForPlan('ocr', 'free')).toBe(3);
     expect(getDailyLimitForPlan('ocr', 'plus')).toBe(100);
+    expect(getDailyLimitForPlan('rephrase', 'free')).toBe(10);
     expect(getDailyLimitForPlan('rephrase', 'plus')).toBe(100);
+    expect(getDailyLimitForPlan('mini_teacher', 'free')).toBe(10);
     expect(getDailyLimitForPlan('mini_teacher', 'plus')).toBe(150);
+    expect(getDailyLimitForPlan('twin_challenge', 'free')).toBe(5);
     expect(getDailyLimitForPlan('twin_challenge', 'plus')).toBe(100);
     expect(getDailyLimitForPlan('sync_restore', 'plus')).toBe(10);
     expect(getDailyLimitForPlan('billing_checkout', 'free')).toBe(15);

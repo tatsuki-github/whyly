@@ -1,11 +1,11 @@
 import type { BillingRateLimitScope, PlanTier, SummaryWindowDays } from './plans';
 
 const DAILY_LIMITS: Readonly<Record<BillingRateLimitScope, Readonly<Record<PlanTier, number>>>> = {
-  explain: { free: 10, plus: 100 },
-  ocr: { free: 15, plus: 100 },
-  rephrase: { free: 20, plus: 100 },
-  mini_teacher: { free: 25, plus: 150 },
-  twin_challenge: { free: 20, plus: 100 },
+  explain: { free: 3, plus: 100 },
+  ocr: { free: 3, plus: 100 },
+  rephrase: { free: 10, plus: 100 },
+  mini_teacher: { free: 10, plus: 150 },
+  twin_challenge: { free: 5, plus: 100 },
   sync_code: { free: 10, plus: 10 },
   sync_restore: { free: 10, plus: 10 },
   share_links: { free: 10, plus: 10 },
