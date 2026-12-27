@@ -165,7 +165,7 @@ export default async function UnitHubPage({
           </span>
         </div>
 
-        <h1 className="font-editorial mt-4 text-2xl font-bold leading-snug tracking-tight text-ink sm:text-[28px]">
+        <h1 className="font-editorial mt-4 text-[22px] font-bold leading-snug tracking-tight text-ink [text-wrap:balance] sm:text-[28px]">
           {unit.title}
         </h1>
 

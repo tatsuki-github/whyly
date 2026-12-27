@@ -41,10 +41,16 @@ export function SessionPageClient({ sessionId }: { sessionId: string }) {
   if (state.status === 'loading') {
     return (
       <div className="space-y-4" aria-busy="true" aria-label="学習カードを読み込み中">
-        <div className="h-24 animate-pulse rounded-2xl bg-surface-muted" />
-        <div className="h-44 animate-pulse rounded-2xl bg-surface-muted" />
-        <div className="h-14 animate-pulse rounded-2xl bg-surface-muted" />
-        <div className="h-14 animate-pulse rounded-2xl bg-surface-muted" />
+        <p className="flex items-center gap-2 text-xs font-semibold text-ink-secondary">
+          <span
+            aria-hidden="true"
+            className="inline-block h-2 w-2 animate-pulse rounded-full bg-brand-600"
+          />
+          解説カードを開いています…
+        </p>
+        <div className="h-20 animate-pulse rounded-xl bg-surface-muted" />
+        <div className="h-44 animate-pulse rounded-xl bg-surface-muted" />
+        <div className="h-14 animate-pulse rounded-xl bg-surface-muted" />
       </div>
     );
   }

@@ -317,9 +317,9 @@ export function PracticeGallery({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-5">
       {/* Quiet ruled progress meter directly on paper canvas */}
-      <div className="border-y border-border-subtle py-3.5">
+      <div className="border-y border-border-subtle py-2.5 sm:py-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <span className="font-semibold text-ink-secondary">進捗</span>
           <div className="flex flex-wrap items-center gap-3">
@@ -334,7 +334,9 @@ export function PracticeGallery({
               </button>
             ) : null}
             <span className="tabular-nums font-semibold text-ink">
-              クリア済 {completedCount} / {items.length} 問（{unitCount}単元・{completionPct}%）
+              {completionPct >= 1
+                ? `クリア済 ${completedCount} / ${items.length} 問（${unitCount}単元・${completionPct}%）`
+                : `クリア済 ${completedCount} / ${items.length} 問（${unitCount}単元）`}
             </span>
           </div>
         </div>
@@ -397,9 +399,7 @@ export function PracticeGallery({
                 </button>
               </>
             ) : (
-              <span className="text-ink-muted">
-                各カードのしおりボタンで「今回のテスト範囲」をピン留めできます（引き継ぎコードで別端末にも同期）
-              </span>
+              <span className="text-ink-muted">しおりボタンでテスト範囲をピン留め</span>
             )}
           </div>
 
@@ -503,7 +503,7 @@ export function PracticeGallery({
             type="search"
             value={query}
             onChange={(e) => applyFilters({ query: e.target.value })}
-            placeholder="単元名・キーワード検索（例：一次関数・明治）"
+            placeholder="検索（例：一次関数・オーム・明治）"
             className="min-h-[42px] w-full rounded-lg border border-border-subtle bg-canvas pl-10 pr-10 text-xs text-ink placeholder:text-ink-muted focus:border-ink focus:bg-surface focus:outline-none focus:ring-1 focus:ring-ink sm:text-sm"
           />
           {query.length > 0 ? (

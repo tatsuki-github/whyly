@@ -37,7 +37,7 @@ test.describe('Whyly mobile (375px) 5-subject library & /ask', () => {
 
     await expect(page).toHaveURL(/\/practice$/);
     await expect(page.getByRole('heading', { name: '5教科 学習ライブラリ' })).toBeVisible();
-    await expect(page.getByText('クリア済 0 / 504 問（168単元・0%）')).toBeVisible();
+    await expect(page.getByText('クリア済 0 / 504 問（168単元）')).toBeVisible();
     // Initial pagination renders 18 cards for crisp mobile scrolling
     await expect(page.getByRole('article')).toHaveCount(18);
     await page.getByRole('button', { name: /さらに 24 問を表示/ }).click();
@@ -150,7 +150,7 @@ test.describe('Whyly mobile (375px) 5-subject library & /ask', () => {
 
     // Reload preserves URL and surfaces 要復習 shortcut pill + status=review filter
     await page.reload();
-    await expect(page.getByText('クリア済 0 / 504 問（168単元・0%）')).toBeVisible();
+    await expect(page.getByText('クリア済 0 / 504 問（168単元）')).toBeVisible();
     await page.getByRole('button', { name: '要復習 1問' }).click();
     await expect(page).toHaveURL(/status=review/);
     await expect(page.getByRole('article')).toHaveCount(1);

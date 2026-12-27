@@ -33,33 +33,30 @@ export default async function PracticePage({
   const progressBySampleId = learnerId ? await getLearnerSampleProgressMap(env.DB, learnerId) : {};
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-2.5">
+    <div className="space-y-4 sm:space-y-6">
+      <div className="space-y-1.5 sm:space-y-2.5">
         <Link
           href="/"
-          className="inline-flex min-h-[32px] items-center gap-1 text-xs font-medium text-ink-muted hover:text-ink"
+          className="inline-flex min-h-[28px] items-center gap-1 text-xs font-medium text-ink-muted hover:text-ink"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           ホームへ
         </Link>
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="text-[11px] font-semibold tabular-nums tracking-[0.12em] text-brand-600">
-              全{unitCount}単元・{problems.length}問収録（類題つき）
-            </p>
-            <h1 className="font-editorial mt-1 text-[26px] font-bold tracking-tight text-ink">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="min-w-0">
+            <h1 className="font-editorial text-[22px] font-bold tracking-tight text-ink sm:text-[26px]">
               5教科 学習ライブラリ
             </h1>
-            <p className="mt-1 max-w-xl text-[13px] leading-relaxed text-ink-secondary">
-              中学3年間・5教科の主要単元を均等に収録。検索・学年・観点から選んで、すぐ『なぜ』カードで学べます。
+            <p className="mt-0.5 text-[12px] text-ink-secondary sm:mt-1 sm:text-[13px]">
+              全{unitCount}単元・{problems.length}問（類題つき）から選んで学べます。
             </p>
           </div>
           <Link
             href="/ask"
-            className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-4 text-xs font-semibold text-ink transition-colors hover:border-ink hover:bg-surface-muted/60"
+            className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-3.5 text-xs font-semibold text-ink transition-colors hover:border-ink hover:bg-surface-muted/60"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            自分の問題を質問する
+            質問する
           </Link>
         </div>
       </div>

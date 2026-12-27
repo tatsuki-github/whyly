@@ -53,51 +53,54 @@ export default async function HomePage() {
       <HomeResumeBanner resume={resumeTarget} />
 
       {/* Open-page editorial hero directly on washi paper canvas */}
-      <section className="border-b border-border-subtle pb-12 pt-2 sm:pb-14 sm:pt-4">
-        <div className="grid grid-cols-1 items-center gap-10 md:grid-cols-[1.2fr_0.8fr]">
+      <section className="border-b border-border-subtle pb-10 pt-1 sm:pb-14 sm:pt-4">
+        <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-[1.2fr_0.8fr] md:gap-10">
           <div className="min-w-0">
             <p className="text-[11px] font-semibold tracking-[0.14em] text-brand-600">
               中学5教科の「なぜ？」をほどく学習ノート
             </p>
 
-            <h1 className="font-editorial mt-4 text-[30px] font-bold leading-[1.32] tracking-tight text-ink sm:text-[38px]">
+            <h1 className="font-editorial mt-2.5 text-[27px] font-bold leading-[1.3] tracking-tight text-ink sm:mt-4 sm:text-[38px]">
               答えを写さない。
               <br />
               <span className="inline-block">「あ、そういうことか！」</span>
               <span className="inline-block">まで一緒に。</span>
             </h1>
 
-            <p className="mt-5 max-w-lg text-[14px] leading-[1.85] text-ink-secondary sm:text-[15px]">
-              ワイリーは、いきなり答えを返すチャットではありません。思考のズレ診断・3スタイル図解・さかのぼり原因・ミニ先生チェックの紙面で、自分の言葉で説明できる理解をつくります。
+            <p className="mt-3 max-w-lg text-[13px] leading-[1.75] text-ink-secondary sm:mt-5 sm:text-[15px] sm:leading-[1.85]">
+              ズレ診断・図解・さかのぼり・ミニ先生チェックで、自分の言葉で説明できる理解をつくります。
             </p>
 
-            <div className="mt-7 flex flex-col gap-2.5 sm:flex-row sm:items-center">
+            <div className="mt-4 grid grid-cols-2 gap-2 sm:mt-7 sm:flex sm:flex-row sm:items-center sm:gap-2.5">
               <a
                 href="#demo-samples"
-                className="inline-flex min-h-[46px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-ink px-6 text-sm font-semibold text-white transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+                className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-ink px-4 text-xs font-semibold text-white transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas sm:min-h-[46px] sm:px-6 sm:text-sm"
               >
                 1分デモを試す
-                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <ArrowRight className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
               </a>
               <Link
                 href="/ask"
-                className="inline-flex min-h-[46px] shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-border-strong bg-surface px-6 text-sm font-semibold text-ink transition-colors hover:border-ink hover:bg-surface-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+                className="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-border-strong bg-surface px-4 text-xs font-semibold text-ink transition-colors hover:border-ink hover:bg-surface-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 sm:min-h-[46px] sm:px-6 sm:text-sm"
               >
-                自分の問題を質問する
+                問題を質問する
               </Link>
             </div>
 
-            <div className="mt-3">
+            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 sm:mt-3">
               <Link
                 href="/ask?mode=ocr"
-                className="inline-flex min-h-[34px] items-center gap-1.5 text-xs font-semibold text-brand-700 underline decoration-brand-200 underline-offset-4 transition-colors hover:decoration-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+                className="inline-flex min-h-[32px] items-center gap-1.5 text-xs font-semibold text-brand-700 underline decoration-brand-200 underline-offset-4 transition-colors hover:decoration-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
               >
                 <Camera className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                ノートの写真をそのまま撮って質問する
+                ノートを撮って質問する
               </Link>
+              <span className="text-[11px] text-ink-muted sm:hidden">
+                {unitCount}単元・{allSamples.length}問／ログイン不要
+              </span>
             </div>
 
-            <dl className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border-subtle pt-4 text-xs text-ink-muted">
+            <dl className="mt-6 hidden flex-wrap items-center gap-x-5 gap-y-2 border-t border-border-subtle pt-4 text-xs text-ink-muted sm:flex">
               <div className="flex items-baseline gap-1.5">
                 <dt>教科</dt>
                 <dd className="font-semibold text-ink">中学5教科均等</dd>
