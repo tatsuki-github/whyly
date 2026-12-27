@@ -28,47 +28,26 @@ function isNavActive(pathname: string, href: string): boolean {
 }
 
 /**
- * Bespoke understated brand mark: open notebook sheet with drafting-ink margin line.
+ * Bespoke brand mark: drafting-blue tile with sculpted "?" and vermilion akamaru ring ("赤丸").
  */
 function WhylyMark() {
   return (
     <svg
-      width="26"
-      height="26"
-      viewBox="0 0 28 28"
+      width="27"
+      height="27"
+      viewBox="0 0 64 64"
       fill="none"
       aria-hidden="true"
       className="shrink-0"
     >
-      <rect width="28" height="28" rx="6" fill="#181715" />
-      <rect x="6" y="6" width="16" height="16" rx="2" stroke="#f7f5f0" strokeWidth="1.5" />
-      <line
-        x1="11"
-        y1="6"
-        x2="11"
-        y2="22"
+      <rect width="64" height="64" rx="14" fill="#1d4d77" />
+      <path
+        d="M19.8 21.8C19.8 14.9 25.2 10.2 32.7 10.2C40.1 10.2 45 14.6 45 20.9C45 26.4 41 29.5 36.1 31.7C33.1 33.1 32 34.4 32 37.3V37.9"
         stroke="#f7f5f0"
-        strokeWidth="1.2"
-        strokeOpacity="0.55"
-      />
-      <line
-        x1="14"
-        y1="11.5"
-        x2="19"
-        y2="11.5"
-        stroke="#f7f5f0"
-        strokeWidth="1.5"
+        strokeWidth="7.0"
         strokeLinecap="round"
       />
-      <line
-        x1="14"
-        y1="15.5"
-        x2="17.5"
-        y2="15.5"
-        stroke="#82a6c7"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
+      <circle cx="32" cy="50.4" r="4.8" stroke="#ee6a4f" strokeWidth="3.4" />
     </svg>
   );
 }
