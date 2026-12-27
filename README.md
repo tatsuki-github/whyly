@@ -3,9 +3,9 @@
 > **答えより先に、「なぜ」がわかる。**  
 > 答えを直接教えるのではなく、「なぜそうなるのか」の原理と思考のズレを段階的に解き明かす、中学生向けAI学習アプリ。
 
-![Status](https://img.shields.io/badge/status-MVP%20Deployed-059669?style=flat-square)
-![Target](https://img.shields.io/badge/subject-%E4%B8%AD%E5%AD%A65%E6%95%99%E7%A7%91%20(%E4%B8%AD1%E3%80%9C%E4%B8%AD3)-4f46e5?style=flat-square)
-![Stack](https://img.shields.io/badge/stack-vinext%20%7C%20TypeScript%20%7C%20Cloudflare%20D1%20%7C%20Workers%20AI-0f172a?style=flat-square)
+![Status](https://img.shields.io/badge/status-MVP%20Deployed-1f6b53?style=flat-square)
+![Target](https://img.shields.io/badge/subject-%E4%B8%AD%E5%AD%A65%E6%95%99%E7%A7%91%20(%E4%B8%AD1%E3%80%9C%E4%B8%AD3)-1d4d77?style=flat-square)
+![Stack](https://img.shields.io/badge/stack-vinext%20%7C%20TypeScript%20%7C%20Cloudflare%20D1%20%7C%20Workers%20AI-181715?style=flat-square)
 
 - **本番デモ**: https://whyly.dev
 - **ヘルスチェック**: https://whyly.dev/api/health
@@ -15,14 +15,24 @@
 
 <table>
   <tr>
-    <th align="center">ホーム（5教科1分デモ）</th>
-    <th align="center">おすすめ問題（5教科30問）</th>
-    <th align="center">年表図解（社会・明治維新）</th>
+    <th align="center">ホーム（5教科・1分デモ）</th>
+    <th align="center">学習ライブラリ（165単元・495問）</th>
+    <th align="center">公開問題ページ（/p/[id]）</th>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/home-375.png" alt="ホーム画面（5教科・375px）" width="240" /></td>
-    <td align="center"><img src="docs/screenshots/practice-5subj-375.png" alt="おすすめ問題ライブラリ（5教科30問・375px）" width="240" /></td>
-    <td align="center"><img src="docs/screenshots/timeline-social-375.png" alt="段階的『なぜ』カード 年表図解（社会・375px）" width="240" /></td>
+    <td align="center"><img src="docs/screenshots/home-375.png" alt="ホーム画面（和紙×墨×濃藍・375px）" width="230" /></td>
+    <td align="center"><img src="docs/screenshots/practice-5subj-375.png" alt="学習ライブラリ（5教科165単元・495問・375px）" width="230" /></td>
+    <td align="center"><img src="docs/screenshots/public-problem-375.png" alt="公開問題ページとSNSシェア（/p/[id]・375px）" width="230" /></td>
+  </tr>
+  <tr>
+    <th align="center">座標平面図解（数学・中2）</th>
+    <th align="center">年表図解（社会）</th>
+    <th align="center">ふりかえり（土台単元 TOP3）</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/card-diagram-375.png" alt="段階的『なぜ』カード 座標平面図解（数学・375px）" width="230" /></td>
+    <td align="center"><img src="docs/screenshots/timeline-social-375.png" alt="段階的『なぜ』カード 年表図解（社会・375px）" width="230" /></td>
+    <td align="center"><img src="docs/screenshots/history-375.png" alt="マイふりかえり履歴（土台単元 TOP3・375px）" width="230" /></td>
   </tr>
 </table>
 
@@ -45,12 +55,12 @@ Whyly は **「答えを写すAI」ではなく、「なぜそうなるのかが
 
 ```mermaid
 flowchart LR
-    A["ホーム / 1分デモ<br/>(サンプル問題4問)"] --> B["低負荷入力<br/>テキスト・数式チップ / OCR<br/>＋ どこで止まったか3択"]
+    A["ホーム / 1分デモ<br/>(5教科タブ切替)"] --> B["低負荷入力<br/>テキスト・数式チップ / OCR<br/>＋ どこで止まったか3択"]
     B --> C["段階的『なぜ』カード<br/>1. 思考のズレ診断<br/>2. 着眼点<br/>3. なぜ？（3スタイル切替）<br/>4. 次の一手ヒント"]
     C --> D["さかのぼり原因<br/>単元DAG + 30秒おさらい"]
     D --> E["ミニ先生チェック<br/>自分の言葉で1行説明"]
     E --> F["もう1問（類題チャレンジ）<br/>答え非表示→自己チェック"]
-    F --> G["マイふりかえり<br/>つまずき前提単元TOP3"]
+    F --> G["マイふりかえり・SNSシェア<br/>(TOP3 / 公開URL /p/[id])"]
 ```
 
 | 体験 | 実装のポイント |
@@ -60,7 +70,8 @@ flowchart LR
 | **答えの道筋（オンデマンド開示）** | `answerPath` は DB・API ともに初回レスポンスから物理分離し、「答えの道筋を見る」を明示タップしたときのみ `POST /api/sessions/:id/reveal-answer` で取得（ネットワークタブ経由のネタバレも防止） |
 | **さかのぼり原因の提示（単元 DAG）** | 学習指導要領ベースの中学 5 教科＋基礎前提（**172 単元・183 エッジ**）を D1 の有向非巡回グラフ（DAG）で管理。SQLite 再帰 CTE（`WITH RECURSIVE`、循環防御付き）で決定論的に前提単元と「30 秒おさらい」モーダル（ネイティブ `<dialog>`）を提示 |
 | **ミニ先生チェック** | 「友達に一言で説明するなら？」の短文アウトプットに軽量 LLM が共感的にフィードバックし、理解の定着と達成感（Peak-End）を設計 |
-| **マイふりかえり** | 過去セッション履歴（Keyset ページネーション）と「よくさかのぼった土台単元 TOP3」を可視化（将来の保護者向け週次レポートの原型） |
+| **マイふりかえり** | 過去セッション履歴（Keyset ページネーション）と「よくさかのぼった土台単元 TOP3」（ワンタップで 30 秒おさらい起動・教科別フィルタ）を可視化 |
+| **SNSシェア & 公開問題ページ（`/p/[id]`）** | X・LINE・リンクコピー・Web Share に対応。個人用 `/sessions/:id` は IDOR 防止で非公開のまま、収録問題は公開 `/p/[id]`（動的 OGP・新規ゲスト即起動・実 HTTP `404`・`sitemap.xml` 498 URL）を共有。自由入力は単元 URL へ安全にフォールバック |
 
 ---
 
@@ -214,13 +225,15 @@ pnpm wrangler secret put OPENAI_API_KEY --config dist/server/wrangler.json
 - [x] **Phase 4（約300問化 Batch 1: 観点分類基盤＋数学99問）**: `sample_problems` に文科省2観点 `mext_aspect`（`知識・技能`/`思考・判断・表現`）・`difficulty`（`基本`/`標準`/`応用`）を追加（無停止 migration `0003_problem_aspects.sql`）。数学全33単元へ基本・応用各1問（**+66問・+66類題**）を追加し **計167問・167類題**。URL同期 `?aspect=` フィルタ・単元数/問題数の正確な分離表示を実装
 - [x] **Phase 4（約300問化 Batch 2〜5: 5教科303問コンプリート）**: 英語・理科・社会・国語の各17単元にも `知識・技能（基本）`＋`思考・判断・表現（応用・ひっかけ）` を追加（各 **+34問・+34類題**、計 **101単元 × 3問 ＝ 303問・303類題**、独自ドメイン `https://whyly.dev` 公開済）
 - [x] **Phase 4（5教科均等網羅 Batch 3: 全5教科33単元×3問＝495問・495類題）**: 英語・理科・社会・国語に各 **+16単元（計+64単元・+64前提エッジ・+192問・+192類題）** を追加し、全5教科を **各33単元（中1/中2/中3 各11単元）・各99問・各99類題（計165単元 / DB 172単元・183エッジ・495問・495類題＝990題）** へ完全均等化
-- [ ] **Phase 4（発展）**: 実 API キーでの `eval:4subj` / `eval:cross-family` 実測レポート取得・フォールバック自己修復リトライ・教科横断 DAG 接続
+- [x] **Phase 4（UI/UX刷新・エディトリアルデザイン同期）**: 和紙×墨×濃藍・明朝見出し・独自ノートロゴ `WhylyMark`・モバイル下部ナビ・超スリム学習バー・SVG 白フチ保護へ全画面を刷新し、OGP・`icon.svg`・`favicon`・`apple-icon`・README スクショ（375px）を最新デザインへ同期
+- [x] **Phase 4（SNSシェア・問題別公開ページ `/p/[id]`）**: X・LINE・リンクコピー・Web Share 対応、全 495 問の公開ページ `/p/[id]`（動的 OGP・新規ゲスト即起動・`app/loading.tsx` ルート移設による実 HTTP `404` 保証・`sitemap.xml` 498 URL）、IDOR 非露出設計（自由入力は単元 URL へフォールバック）
+- [ ] **Phase 4（発展）**: 実 API キーでの `eval:4subj` / `eval:cross-family` 実測レポート取得・フォールバック自己修復リトライ・教科横断 DAG 接続・問題別動的 OGP 画像
 
 ---
 
 ## 🔮 今後の拡張方針（MVP 後）
 
-- **中学理科への拡張**: `subjects` テーブル分離により、単元マスタと理科用 SVG 図解（回路図・力の矢印等）の追加で既存基盤を再利用
+- **問題別動的 OGP 画像 & 教科横断 DAG 接続**: `/p/[id]` ごとの問題文入り OGP カード生成、および理科（圧力・オームの法則等）↔ 数学（比例・一次方程式等）の単元横断エッジ接続
 - **保護者向け価値・課金連携**: `learners.plan_tier` と `stumble_logs` を活かし、無料枠の回数制限緩和や週次つまずきレポート＋ Stripe 連携を接続可能
 
 ---

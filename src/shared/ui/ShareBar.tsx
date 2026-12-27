@@ -114,7 +114,7 @@ export function ShareBar({
           className="inline-flex min-h-[38px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-ink bg-ink px-3 text-xs font-semibold text-white transition-colors hover:border-brand-700 hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-1"
         >
           <XMarkIcon />
-          <span>X</span>
+          <span>ポスト</span>
         </a>
 
         <a
