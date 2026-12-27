@@ -462,7 +462,7 @@ export function MockTestClient({
                           <p className="text-xs font-bold text-ink">{u.unitTitle}</p>
                           {u.summary30s ? (
                             <p className="line-clamp-2 text-[11px] leading-relaxed text-ink-secondary">
-                              {u.summary30s}
+                              <MathInlineText text={u.summary30s} />
                             </p>
                           ) : null}
                         </div>

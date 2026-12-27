@@ -327,7 +327,7 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
           className="mt-2.5 flex w-full items-center justify-between gap-2 rounded-lg border border-border-subtle bg-surface px-3 py-2 text-left text-xs font-medium text-ink-secondary hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
         >
           <span className="line-clamp-2 min-w-0 leading-relaxed">
-            問題：{initial.problemText.replace(/\n/g, ' ')}
+            <MathInlineText text={`問題：${initial.problemText.replace(/\n/g, ' ')}`} />
           </span>
           <ChevronDown
             className={`h-4 w-4 shrink-0 transition-transform ${showProblemDetail ? 'rotate-180' : ''}`}
@@ -337,11 +337,13 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
 
         {showProblemDetail ? (
           <div className="whyly-card-enter mt-2 space-y-2 border-l-2 border-border-strong bg-surface px-3.5 py-2.5 text-sm text-ink">
-            <p className="whitespace-pre-line">{initial.problemText}</p>
+            <p className="whitespace-pre-line">
+              <MathInlineText text={initial.problemText} />
+            </p>
             {initial.learnerAttemptText ? (
               <p className="border-t border-border-subtle pt-2 text-xs text-ink-secondary">
                 <strong className="text-ink">あなたのメモ：</strong>
-                {initial.learnerAttemptText}
+                <MathInlineText text={initial.learnerAttemptText} />
               </p>
             ) : null}
           </div>

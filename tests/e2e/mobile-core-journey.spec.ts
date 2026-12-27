@@ -344,4 +344,34 @@ test.describe('Whyly mobile (375px) critical user journeys', () => {
       await contextB.close();
     }
   });
+
+  test('回帰：問題文バーと展開表示で $x^2 = 5x$ の生ドル記号を出さず KaTeX 描画する', async ({
+    page,
+  }) => {
+    const createRes = await page.request.post('/api/sessions', {
+      data: {
+        subjectId: 'math',
+        inputMode: 'sample',
+        sampleProblemId: 'sample_j3_quadratic_eq_ta',
+        problemText: '次の方程式を間違えずに解きなさい。\n$x^2 = 5x$',
+        stuckType: 'unconvinced_by_answer',
+        learnerAttemptText: '$x = 5$ だと思った',
+      },
+    });
+    expect(createRes.status()).toBe(201);
+    const { sessionId } = (await createRes.json()) as { sessionId: string };
+
+    await page.goto(`/sessions/${sessionId}`);
+    const toggleBtn = page.getByRole('button', { name: /問題：次の方程式を間違えずに解きなさい/ });
+    await expect(toggleBtn).toBeVisible();
+    await expect(toggleBtn.locator('.katex').first()).toBeVisible();
+    expect(await toggleBtn.innerText()).not.toContain('$');
+
+    await toggleBtn.click();
+    const bodyText = await page.locator('main').innerText();
+    expect(bodyText).not.toMatch(/\$[^$]+\$/);
+    expect(bodyText).not.toContain('$x^2 = 5x$');
+    expect(bodyText).not.toContain('$x = 5$');
+    await assertNoHorizontalOverflow(page);
+  });
 });
