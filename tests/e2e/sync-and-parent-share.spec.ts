@@ -74,12 +74,20 @@ test.describe('Whyly mobile (375px) device sync & parent share links', () => {
         await expect(pageB.locator('#sync-code-input')).toBeVisible({ timeout: 500 });
       }).toPass();
       await pageB.locator('#sync-code-input').fill(syncCode);
-      await pageB.getByRole('button', { name: 'この端末にひきつぐ' }).click();
-      await expect(pageB.getByText(/引き継ぎ完了（1件の記録）/)).toBeVisible();
+      const [restoreRes] = await Promise.all([
+        pageB.waitForResponse(
+          (res) =>
+            new URL(res.url()).pathname === '/api/sync/restore' &&
+            res.request().method() === 'POST',
+        ),
+        pageB.getByRole('button', { name: 'この端末にひきつぐ' }).click(),
+      ]);
+      expect(restoreRes.status()).toBe(200);
+      const restoreJson = (await restoreRes.json()) as { sessionCount: number };
+      expect(restoreJson.sessionCount).toBe(1);
 
-      // After reload, Device B sees Device A's session AND synced exam scope
-      await pageB.waitForTimeout(900);
-      await expect(pageB.getByText('一次関数 y = 2x − 3')).toBeVisible();
+      // DeviceSyncCard auto-reloads after 650ms; wait directly for restored session & synced exam scope
+      await expect(pageB.getByText('一次関数 y = 2x − 3')).toBeVisible({ timeout: 10_000 });
       await pageB.goto('/practice');
       await expect(pageB.getByText('テスト範囲 1 単元')).toBeVisible();
 

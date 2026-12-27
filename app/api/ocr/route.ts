@@ -1,4 +1,6 @@
 import { env } from 'cloudflare:workers';
+import { getDailyLimitForPlan } from '@/features/billing/domain/entitlements';
+import { getLearnerPlanTier } from '@/features/billing/repositories/billing-repository';
 import {
   ImageExtractionSchema,
   OcrRequestSchema,
@@ -34,11 +36,13 @@ export async function POST(request: Request): Promise<Response> {
     const db = createDb(env.DB);
     const learner = await resolveGuestLearner(request, db);
 
+    const planTier = await getLearnerPlanTier(db, learner.learnerId);
     await enforceDailyRateLimit({
       d1: env.DB,
       scope: 'ocr',
       identifier: learner.learnerId,
-      maxPerDay: 15,
+      maxPerDay: getDailyLimitForPlan('ocr', planTier),
+      planTier,
     });
 
     // Image is processed strictly in-memory and never persisted to DB or storage

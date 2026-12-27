@@ -1,4 +1,6 @@
 import { env } from 'cloudflare:workers';
+import { getDailyLimitForPlan } from '@/features/billing/domain/entitlements';
+import { getLearnerPlanTier } from '@/features/billing/repositories/billing-repository';
 import { getSubjectMeta } from '@/features/curriculum/domain/subjects';
 import {
   REPHRASE_JSON_SCHEMA,
@@ -85,11 +87,13 @@ export async function POST(
       return attachGuestCookie(response, learner.setCookieHeader);
     }
 
+    const planTier = await getLearnerPlanTier(db, learner.learnerId);
     await enforceDailyRateLimit({
       d1: env.DB,
       scope: 'rephrase',
       identifier: learner.learnerId,
-      maxPerDay: 20,
+      maxPerDay: getDailyLimitForPlan('rephrase', planTier),
+      planTier,
     });
 
     const subject = getSubjectMeta(session.subjectId);

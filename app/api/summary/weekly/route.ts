@@ -12,10 +12,12 @@ import { createRequestId, toProblemResponse } from '@/shared/errors/app-error';
 export async function GET(request: Request): Promise<Response> {
   const requestId = createRequestId();
   try {
+    const url = new URL(request.url);
+    const requestedDays = url.searchParams.get('days');
     const db = createDb(env.DB);
     const learnerId = await findGuestLearnerIdReadOnly(request.headers.get('cookie'), db);
     if (!learnerId) {
-      const { windowStartIso, windowEndIso } = getWeeklyWindow(new Date());
+      const { windowStartIso, windowEndIso } = getWeeklyWindow(new Date(), 7);
       const emptyMetrics = {
         weeklySessionCount: 0,
         explainedCount: 0,
@@ -27,6 +29,7 @@ export async function GET(request: Request): Promise<Response> {
         {
           windowStartIso,
           windowEndIso,
+          windowDays: 7,
           planTier: 'free',
           ...emptyMetrics,
           homeTips: buildHomeEncouragementTips(emptyMetrics),
@@ -36,7 +39,7 @@ export async function GET(request: Request): Promise<Response> {
       );
     }
 
-    const summary = await getWeeklySummary(env.DB, learnerId);
+    const summary = await getWeeklySummary(env.DB, learnerId, new Date(), requestedDays);
     return Response.json(summary, {
       headers: { 'x-request-id': requestId, 'cache-control': 'private, no-store' },
     });

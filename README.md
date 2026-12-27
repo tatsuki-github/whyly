@@ -233,6 +233,7 @@ pnpm wrangler secret put OPENAI_API_KEY --config dist/server/wrangler.json
 - [x] **Phase 4（定期テスト範囲チェックリスト / 今日の復習キュー＋PWA）**: `/practice` に単元ピン留め（`localStorage`＋D1 同期・URL 非汚染・最大 60 単元）、「範囲のみ表示」、優先度付き「今日の復習（最大3問）」キュー、および `manifest.webmanifest`＋`icon-192.png` / `icon-512.png`（`maskable`）によるホーム画面追加対応を実装
 - [x] **Phase 4（消えない学習記録＋保護者向け期限付き共有リンク `/s/[token]`）**: D1 `0004_sync_and_parent_share.sql`（`learner_sync_codes` / `learner_device_tokens` / `parent_share_links` / `learner_exam_scopes`）を追加。80bit 引き継ぎコード（SHA-256 ハッシュ保存・複数端末同時ログイン維持・レート制限）で履歴とテスト範囲を端末間同期し、256bit 期限付き（7日/30日）・即時無効化・生テキスト非露出の `/s/[token]` で保護者のスマホへ安全に共有可能
 - [x] **Phase 4（1タップ深掘り＋カメラ直結＋生成中3段階表示）**: D1 `0005_session_rephrases.sql` を追加し、Card 3 直下にチャット化しない固定 3 種ボタン（`別のたとえで` / `もっと短く（3行）` / 教科別 `途中式を1行だけ` or `最初の一歩だけ`、ネタバレ再試行＋安全フォールバック＋キャッシュ付）を実装。ホームからの `/ask?mode=ocr` 直結・`capture="environment"` カメラボタン・生成中の 3 段階進捗カードを追加
+- [x] **Phase 4（Stripe 課金基盤・特商法/法務ページ整備）**: [`ADR-003`](docs/adr/003-stripe-parent-billing.md) に基づき D1 `0006_stripe_billing.sql`・Workers 互換 `constructEventAsync`（WebCrypto）・冪等 Webhook・ホスト型 Checkout/Portal API・`/pricing`・`/pricing/success`・`/tokutei`・`/terms`・`/privacy`・`/contact` を実装（`STRIPE_*` 未設定時は安全に「準備中」縮退表示）
 - [ ] **Phase 4（発展）**: 実 API キーでの `eval:4subj` / `eval:cross-family` 実測レポート取得・Google / パスキー OAuth 連携・フォールバック自己修復リトライ
 
 ---
@@ -248,3 +249,4 @@ pnpm wrangler secret put OPENAI_API_KEY --config dist/server/wrangler.json
 - [MVP 開発計画書（`docs/mvp-plan.md`）](docs/mvp-plan.md) — スコープ、画面構成、ADR-001〜006、物理スキーマ、再帰 CTE、Zod スキーマ、OWASP LLM Top 10 対策、30 問 Eval 仕様、実装タスク一覧
 - [ADR-001: Cloudflare Workers（vinext + D1 + Workers AI）構成の採用](docs/adr/001-cloudflare-vinext-d1.md) — 初期計画からのホスティング・DB・AI 選定理由とトレードオフ
 - [ADR-002: 問題別 OGP 画像のビルド時静的生成（`/og/p/*.jpg`）とエッジ直接配信](docs/adr/002-static-problem-og-images.md) — Workers CPU / バンドル制限を回避し 0ms CDN 配信を実現した設計判断
+- [ADR-003: Stripe による保護者課金（Whyly Plus）の設計](docs/adr/003-stripe-parent-billing.md) — 別アカウント分離、Workers WebCrypto 非同期検証、D1 冪等性、ゼロPII、特定商取引法・審査対応

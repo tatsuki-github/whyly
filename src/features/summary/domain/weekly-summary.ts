@@ -1,3 +1,5 @@
+import type { SummaryWindowDays } from '@/features/billing/domain/plans';
+
 export interface WeeklyStumbleUnit {
   readonly unitId: string;
   readonly unitTitle: string;
@@ -24,6 +26,7 @@ export interface HomeEncouragementTip {
 export interface WeeklySummaryPayload extends WeeklySummaryMetrics {
   readonly windowStartIso: string;
   readonly windowEndIso: string;
+  readonly windowDays?: SummaryWindowDays;
   readonly planTier: 'free' | 'plus';
   readonly homeTips: readonly HomeEncouragementTip[];
   readonly privacyGuarantee: string;
@@ -32,14 +35,17 @@ export interface WeeklySummaryPayload extends WeeklySummaryMetrics {
 export const WEEKLY_PRIVACY_GUARANTEE =
   '問題文・途中式・お子さまが書いた説明文そのものは表示せず、学習のあゆみと声かけヒントのみをまとめています。';
 
-const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
-export function getWeeklyWindow(now = new Date()): {
+export function getWeeklyWindow(
+  now = new Date(),
+  days: SummaryWindowDays = 7,
+): {
   readonly windowStartIso: string;
   readonly windowEndIso: string;
 } {
   return {
-    windowStartIso: new Date(now.getTime() - SEVEN_DAYS_MS).toISOString(),
+    windowStartIso: new Date(now.getTime() - days * ONE_DAY_MS).toISOString(),
     windowEndIso: now.toISOString(),
   };
 }

@@ -5,6 +5,7 @@ export async function enforceDailyRateLimit(params: {
   readonly scope: string;
   readonly identifier: string;
   readonly maxPerDay: number;
+  readonly planTier?: 'free' | 'plus';
 }): Promise<void> {
   const now = new Date();
   const dayKey = now.toISOString().slice(0, 10);
@@ -24,11 +25,15 @@ export async function enforceDailyRateLimit(params: {
     .first<{ request_count: number }>();
 
   if (!row) {
+    const detail =
+      params.planTier === 'plus'
+        ? `安全保護のため1日${params.maxPerDay}回の上限に到達しました。明日またご利用いただけます。収録495問のサンプルや履歴はいつでも閲覧できます。`
+        : `無料ゲスト枠では1日${params.maxPerDay}回までご利用いただけます。収録495問や履歴はいつでも無制限で見られるよ！（上限を広げたい保護者の方は /pricing をご覧ください）`;
     throw new AppError({
       code: 'RATE_LIMITED',
       status: 429,
-      title: 'きょうの質問回数上限に到達しました',
-      detail: `無料ゲスト枠では1日${params.maxPerDay}回まで新しい問題を生成できるよ。サンプル問題や履歴はいつでも見られるよ！`,
+      title: 'きょうの回数上限に到達しました',
+      detail,
     });
   }
 }

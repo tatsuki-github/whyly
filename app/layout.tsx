@@ -76,24 +76,46 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
         </main>
         <footer className="border-t border-border-subtle bg-canvas pb-24 pt-8 text-xs text-ink-muted sm:pb-10">
-          <div className="mx-auto flex max-w-4xl flex-col gap-3 px-4 sm:flex-row sm:items-end sm:justify-between sm:px-6">
-            <div className="space-y-1">
-              <p className="font-editorial text-sm font-semibold tracking-wide text-ink">
-                ワイリー{' '}
-                <span className="ml-1 font-sans text-[10px] font-medium tracking-[0.14em] text-ink-muted">
-                  WHYLY
-                </span>
-              </p>
-              <p>
-                中学5教科の「わかったつもり」を卒業する学習ノート。ノート画像・氏名・学校名は保存しません。
-              </p>
+          <div className="mx-auto flex max-w-4xl flex-col gap-5 px-4 sm:px-6">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <div className="space-y-1">
+                <p className="font-editorial text-sm font-semibold tracking-wide text-ink">
+                  ワイリー{' '}
+                  <span className="ml-1 font-sans text-[10px] font-medium tracking-[0.14em] text-ink-muted">
+                    WHYLY
+                  </span>
+                </p>
+                <p>
+                  中学5教科の「わかったつもり」を卒業する学習ノート。ノート画像・氏名・学校名は保存しません。
+                </p>
+              </div>
+              <Link
+                href="/summary"
+                className="shrink-0 whitespace-nowrap font-semibold text-ink-secondary underline decoration-border-strong underline-offset-4 transition-colors hover:text-brand-700 hover:decoration-brand-600"
+              >
+                保護者向け：今週のふりかえりサマリー
+              </Link>
             </div>
-            <Link
-              href="/summary"
-              className="shrink-0 whitespace-nowrap font-semibold text-ink-secondary underline decoration-border-strong underline-offset-4 transition-colors hover:text-brand-700 hover:decoration-brand-600"
+            <nav
+              aria-label="フッターリンク"
+              className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border-subtle pt-4 text-[11px] text-ink-muted"
             >
-              保護者向け：今週のふりかえりサマリー
-            </Link>
+              <Link href="/pricing" className="hover:text-ink hover:underline underline-offset-2">
+                料金プラン
+              </Link>
+              <Link href="/tokutei" className="hover:text-ink hover:underline underline-offset-2">
+                特定商取引法に基づく表記
+              </Link>
+              <Link href="/terms" className="hover:text-ink hover:underline underline-offset-2">
+                利用規約
+              </Link>
+              <Link href="/privacy" className="hover:text-ink hover:underline underline-offset-2">
+                プライバシーポリシー
+              </Link>
+              <Link href="/contact" className="hover:text-ink hover:underline underline-offset-2">
+                お問い合わせ
+              </Link>
+            </nav>
           </div>
         </footer>
       </body>

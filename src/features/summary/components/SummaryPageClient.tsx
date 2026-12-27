@@ -1,5 +1,6 @@
 'use client';
 
+import type { SummaryWindowDays } from '@/features/billing/domain/plans';
 import { WeeklySummaryView } from '@/features/summary/components/WeeklySummaryView';
 import type { WeeklySummaryPayload } from '@/features/summary/domain/weekly-summary';
 import { useEffect, useState } from 'react';
@@ -10,11 +11,13 @@ type SummaryState =
   | { readonly status: 'error'; readonly message: string };
 
 export function SummaryPageClient() {
+  const [windowDays, setWindowDays] = useState<SummaryWindowDays>(7);
   const [state, setState] = useState<SummaryState>({ status: 'loading' });
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch('/api/summary/weekly', { signal: controller.signal })
+    const query = windowDays === 7 ? '' : `?days=${windowDays}`;
+    fetch(`/api/summary/weekly${query}`, { signal: controller.signal, cache: 'no-store' })
       .then(async (res) => {
         const json = (await res.json()) as WeeklySummaryPayload & { detail?: string };
         if (!res.ok) {
@@ -29,7 +32,7 @@ export function SummaryPageClient() {
       });
 
     return () => controller.abort();
-  }, []);
+  }, [windowDays]);
 
   if (state.status === 'loading') {
     return (
@@ -56,5 +59,11 @@ export function SummaryPageClient() {
     );
   }
 
-  return <WeeklySummaryView summary={state.data} />;
+  return (
+    <WeeklySummaryView
+      summary={state.data}
+      selectedDays={windowDays}
+      onChangeDays={state.data.planTier === 'plus' ? setWindowDays : undefined}
+    />
+  );
 }

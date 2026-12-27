@@ -23,8 +23,12 @@ test.describe('Whyly mobile (375px) parent weekly summary', () => {
     await expect(page.getByRole('main').getByRole('status')).toContainText(
       '今週の記録はまだこれからです',
     );
-    await expect(page.getByText('Whyly Plus（提供予定）')).toBeVisible();
-    await expect(page.getByText(/決済機能（Stripe 連携）.*未実装/)).toBeVisible();
+    await expect(page.getByText('Whyly Plus', { exact: true })).toBeVisible();
+    await expect(page.getByText(/月額 ¥480（税込）/)).toBeVisible();
+    await expect(page.getByRole('link', { name: '料金プラン・詳細を見る' })).toHaveAttribute(
+      'href',
+      '/pricing',
+    );
     await assertNoHorizontalOverflow(page);
 
     expect(pageErrors).toEqual([]);

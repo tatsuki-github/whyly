@@ -45,11 +45,12 @@ test.describe('Whyly mobile (375px) home camera shortcut & 1-tap rephrase', () =
     const sampleProblem = '2x + 3 = 11 を解きなさい。';
     const problemInput = page.locator('#problem-text');
     await expect(async () => {
+      await problemInput.click();
       await problemInput.fill(sampleProblem);
       await expect(page.getByText(`${sampleProblem.length} / 2000`)).toBeVisible({
-        timeout: 500,
+        timeout: 2000,
       });
-    }).toPass();
+    }).toPass({ timeout: 15_000 });
 
     try {
       await page.getByRole('button', { name: '段階的『なぜ』カードを作る' }).click();

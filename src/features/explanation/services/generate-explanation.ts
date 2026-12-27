@@ -1,3 +1,5 @@
+import { getDailyLimitForPlan } from '@/features/billing/domain/entitlements';
+import { getLearnerPlanTier } from '@/features/billing/repositories/billing-repository';
 import type { PrerequisiteTraceItem } from '@/features/curriculum/domain/dag';
 import { type SubjectId, getDefaultUnitIdForSubject } from '@/features/curriculum/domain/subjects';
 import {
@@ -27,8 +29,6 @@ import { logInfo, logWarn } from '@/shared/logging/logger';
 import { detectAndMaskPii } from '@/shared/security/pii-guard';
 import { enforceDailyRateLimit } from '@/shared/security/rate-limit';
 import { and, eq, gt, sql } from 'drizzle-orm';
-
-const DAILY_NEW_GENERATION_LIMIT = 10;
 
 export function stripAnswerPath(full: WhylyExplanation): PublicExplanation {
   const { answerPath: _hidden, ...publicPart } = full;
@@ -170,12 +170,14 @@ export async function createExplanationSession(params: {
       throw new Error('Cached explanation failed schema validation');
     }
   } else {
-    // Only count non-cached LLM calls against the guest's daily limit
+    // Only count non-cached LLM calls against the learner's daily limit
+    const planTier = await getLearnerPlanTier(params.db, params.learnerId);
     await enforceDailyRateLimit({
       d1: params.d1,
       scope: 'explain',
       identifier: params.learnerId,
-      maxPerDay: DAILY_NEW_GENERATION_LIMIT,
+      maxPerDay: getDailyLimitForPlan('explain', planTier),
+      planTier,
     });
 
     const catalogUnits = await listUnitsBySubject(params.db, params.input.subjectId);

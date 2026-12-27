@@ -240,3 +240,42 @@ export const twinChallenges = sqliteTable('twin_challenges', {
   createdAt: text('created_at').notNull(),
   updatedAt: text('updated_at').notNull(),
 });
+
+export const stripeCustomers = sqliteTable('stripe_customers', {
+  learnerId: text('learner_id')
+    .primaryKey()
+    .references(() => learners.id, { onDelete: 'cascade' }),
+  stripeCustomerId: text('stripe_customer_id').notNull().unique(),
+  createdAt: text('created_at').notNull(),
+});
+
+export const stripeSubscriptions = sqliteTable('stripe_subscriptions', {
+  stripeSubscriptionId: text('stripe_subscription_id').primaryKey(),
+  learnerId: text('learner_id')
+    .notNull()
+    .references(() => learners.id, { onDelete: 'cascade' }),
+  stripeCustomerId: text('stripe_customer_id').notNull(),
+  priceId: text('price_id').notNull(),
+  status: text('status', {
+    enum: [
+      'active',
+      'trialing',
+      'past_due',
+      'canceled',
+      'unpaid',
+      'incomplete',
+      'incomplete_expired',
+      'paused',
+    ],
+  }).notNull(),
+  currentPeriodEnd: text('current_period_end'),
+  cancelAtPeriodEnd: integer('cancel_at_period_end').notNull().default(0),
+  tosAcceptedAt: text('tos_accepted_at'),
+  updatedAt: text('updated_at').notNull(),
+});
+
+export const stripeWebhookEvents = sqliteTable('stripe_webhook_events', {
+  eventId: text('event_id').primaryKey(),
+  eventType: text('event_type').notNull(),
+  processedAt: text('processed_at').notNull(),
+});

@@ -1,3 +1,9 @@
+import {
+  FREE_PLAN,
+  type SummaryWindowDays,
+  WHYLY_PLUS_PLAN,
+  formatJpy,
+} from '@/features/billing/domain/plans';
 import { formatGradeLabel } from '@/features/curriculum/domain/dag';
 import type { WeeklySummaryPayload } from '@/features/summary/domain/weekly-summary';
 import { buildSummaryShareContent } from '@/shared/share/share-utils';
@@ -23,9 +29,13 @@ function formatShortDate(iso: string): string {
 export function WeeklySummaryView({
   summary,
   isSharedView = false,
+  selectedDays = 7,
+  onChangeDays,
 }: {
   summary: WeeklySummaryPayload;
   isSharedView?: boolean;
+  selectedDays?: SummaryWindowDays;
+  onChangeDays?: (days: SummaryWindowDays) => void;
 }) {
   const rangeLabel = `${formatShortDate(summary.windowStartIso)} 〜 ${formatShortDate(summary.windowEndIso)}`;
 
@@ -33,16 +43,38 @@ export function WeeklySummaryView({
     <div className="space-y-6">
       {/* Privacy promise banner */}
       <section className="border-l-2 border-insight-600 bg-insight-50/70 px-4 py-3.5">
-        <div className="flex items-start gap-2.5">
-          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-insight-700" aria-hidden="true" />
-          <div className="min-w-0">
-            <p className="text-sm font-bold text-insight-700">
-              見守り専用サマリー（読み取り専用・{rangeLabel}）
-            </p>
-            <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
-              {summary.privacyGuarantee}
-            </p>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex min-w-0 items-start gap-2.5">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-insight-700" aria-hidden="true" />
+            <div className="min-w-0">
+              <p className="text-sm font-bold text-insight-700">
+                見守り専用サマリー（読み取り専用・{rangeLabel}）
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
+                {summary.privacyGuarantee}
+              </p>
+            </div>
           </div>
+          {onChangeDays && !isSharedView ? (
+            <fieldset className="inline-flex shrink-0 rounded-lg bg-surface p-1 shadow-[var(--shadow-card)]">
+              <legend className="sr-only">集計期間</legend>
+              {([7, 30, 90] as const).map((days) => (
+                <button
+                  key={days}
+                  type="button"
+                  aria-pressed={selectedDays === days}
+                  onClick={() => onChangeDays(days)}
+                  className={`min-h-[30px] rounded px-2.5 text-[11px] font-semibold transition-colors ${
+                    selectedDays === days
+                      ? 'bg-ink text-white'
+                      : 'text-ink-secondary hover:text-ink'
+                  }`}
+                >
+                  {days}日
+                </button>
+              ))}
+            </fieldset>
+          ) : null}
         </div>
       </section>
 
@@ -194,83 +226,75 @@ export function WeeklySummaryView({
         </div>
       </section>
 
-      {/* Plus Plan Preview (no dark patterns, transparent MVP notice) */}
+      {/* Plus Plan Preview (aligned with /pricing for Stripe compliance) */}
       <section className="space-y-4 rounded-xl border border-border-subtle bg-surface p-5">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3">
           <h2 className="font-editorial text-[17px] font-bold text-ink">
             保護者向けプランのご案内
           </h2>
           <span className="rounded bg-surface-muted px-2.5 py-1 text-xs font-semibold text-ink-secondary">
-            現在のプラン：{summary.planTier === 'plus' ? 'Whyly Plus' : '無料ゲスト枠'}
+            現在のプラン：{summary.planTier === 'plus' ? 'Whyly Plus' : '無料プラン'}
           </span>
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="flex h-full flex-col rounded-lg border border-border-subtle bg-canvas/60 p-4">
-            <p className="text-sm font-bold text-ink">無料プラン</p>
-            <p className="mt-0.5 text-xs text-ink-muted">まずは気軽に試したい方向け</p>
+            <p className="text-sm font-bold text-ink">{FREE_PLAN.name}</p>
+            <p className="mt-0.5 text-xs text-ink-muted">{FREE_PLAN.tagline}</p>
             <ul className="mt-3 space-y-1.5 text-xs text-ink-secondary">
-              <li className="flex items-start gap-1.5">
-                <CheckCircle2
-                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-insight-600"
-                  aria-hidden="true"
-                />
-                中学5教科 165単元・495問（類題495問・無制限・即応答）
-              </li>
-              <li className="flex items-start gap-1.5">
-                <CheckCircle2
-                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-insight-600"
-                  aria-hidden="true"
-                />
-                自由質問・ノート写真 OCR（日次上限あり）
-              </li>
-              <li className="flex items-start gap-1.5">
-                <CheckCircle2
-                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-insight-600"
-                  aria-hidden="true"
-                />
-                直近 7 日間の見守りサマリー
-              </li>
+              {FREE_PLAN.features.slice(0, 4).map((item) => (
+                <li key={item} className="flex items-start gap-1.5">
+                  <CheckCircle2
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-insight-600"
+                    aria-hidden="true"
+                  />
+                  {item}
+                </li>
+              ))}
             </ul>
           </div>
 
           <div className="flex h-full flex-col rounded-lg border-2 border-ink bg-surface p-4">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-sm font-bold text-ink">Whyly Plus（提供予定）</p>
-              <span className="rounded bg-brand-50 px-2 py-0.5 text-[10px] font-semibold text-brand-700">
-                構想中
+              <p className="text-sm font-bold text-ink">{WHYLY_PLUS_PLAN.name}</p>
+              <span className="rounded bg-brand-50 px-2 py-0.5 text-[10px] font-semibold text-brand-700 tabular-nums">
+                月額 {formatJpy(WHYLY_PLUS_PLAN.priceJpy)}（税込）
               </span>
             </div>
-            <p className="mt-0.5 text-xs text-ink-muted">テスト前の継続サポート向け</p>
-            <ul className="mt-3 space-y-1.5 text-xs text-ink-secondary">
-              <li className="flex items-start gap-1.5">
-                <CheckCircle2
-                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-600"
-                  aria-hidden="true"
-                />
-                自由質問・OCR・AI 類題の回数上限を緩和
-              </li>
-              <li className="flex items-start gap-1.5">
-                <CheckCircle2
-                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-600"
-                  aria-hidden="true"
-                />
-                月次・定期テスト前の単元別レポート（保護者メール配信）
-              </li>
-              <li className="flex items-start gap-1.5">
-                <CheckCircle2
-                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-600"
-                  aria-hidden="true"
-                />
-                複数端末の履歴引き継ぎ（任意登録・Lazy Auth）
-              </li>
+            <p className="mt-0.5 text-xs text-ink-muted">{WHYLY_PLUS_PLAN.tagline}</p>
+            <ul className="mt-3 flex-1 space-y-1.5 text-xs text-ink-secondary">
+              {WHYLY_PLUS_PLAN.features.slice(0, 5).map((item) => (
+                <li key={item} className="flex items-start gap-1.5">
+                  <CheckCircle2
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-600"
+                    aria-hidden="true"
+                  />
+                  {item}
+                </li>
+              ))}
             </ul>
+            {!isSharedView ? (
+              <Link
+                href="/pricing"
+                className="mt-4 inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-lg bg-ink px-4 text-xs font-semibold text-white transition-colors hover:bg-brand-700"
+              >
+                {summary.planTier === 'plus' ? 'プランを管理する' : '料金プラン・詳細を見る'}
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            ) : null}
           </div>
         </div>
 
         <p className="text-[11px] leading-relaxed text-ink-muted">
-          ※ 現在は MVP 公開版のため決済機能（Stripe
-          連携）およびメール配信は未実装です。将来の保護者向け価値提供の設計プレビューとして表示しています。
+          ※ お申し込み・お支払いは保護者（法定代理人）または保護者の同意を得た方に限られます。詳細は{' '}
+          <Link href="/pricing" className="underline underline-offset-2 hover:text-ink">
+            料金プラン
+          </Link>
+          ・
+          <Link href="/tokutei" className="underline underline-offset-2 hover:text-ink">
+            特定商取引法に基づく表記
+          </Link>
+          をご覧ください。
         </p>
       </section>
     </div>

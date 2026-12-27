@@ -1,3 +1,5 @@
+import { getDailyLimitForPlan } from '@/features/billing/domain/entitlements';
+import { getLearnerPlanTier } from '@/features/billing/repositories/billing-repository';
 import { getUnitById } from '@/features/curriculum/repositories/unit-repository';
 import { PublicExplanationSchema } from '@/features/explanation/domain/schema';
 import type { MiniTeacherFeedback } from '@/features/mini-teacher/domain/schema';
@@ -44,11 +46,13 @@ export async function evaluateMiniTeacherAttempt(params: {
     });
   }
 
+  const planTier = await getLearnerPlanTier(params.db, params.learnerId);
   await enforceDailyRateLimit({
     d1: params.d1,
     scope: 'mini_teacher',
     identifier: params.learnerId,
-    maxPerDay: 25,
+    maxPerDay: getDailyLimitForPlan('mini_teacher', planTier),
+    planTier,
   });
 
   const unit = await getUnitById(params.db, session.identifiedUnitId);

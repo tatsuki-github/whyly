@@ -6,6 +6,17 @@ interface OptionalSecrets {
   readonly GEMINI_API_KEY?: string;
   readonly GOOGLE_GENERATIVE_AI_API_KEY?: string;
   readonly OPENAI_API_KEY?: string;
+  readonly STRIPE_SECRET_KEY?: string;
+  readonly STRIPE_WEBHOOK_SECRET?: string;
+  readonly STRIPE_PRICE_ID?: string;
+  readonly APP_ORIGIN?: string;
+}
+
+export interface StripeRuntimeConfig {
+  readonly secretKey: string;
+  readonly webhookSecret: string;
+  readonly priceId: string;
+  readonly appOrigin: string;
 }
 
 export function getOptionalSecrets(): OptionalSecrets {
@@ -19,6 +30,46 @@ export function getOptionalSecrets(): OptionalSecrets {
     GEMINI_API_KEY: readStr('GEMINI_API_KEY'),
     GOOGLE_GENERATIVE_AI_API_KEY: readStr('GOOGLE_GENERATIVE_AI_API_KEY'),
     OPENAI_API_KEY: readStr('OPENAI_API_KEY'),
+    STRIPE_SECRET_KEY: readStr('STRIPE_SECRET_KEY'),
+    STRIPE_WEBHOOK_SECRET: readStr('STRIPE_WEBHOOK_SECRET'),
+    STRIPE_PRICE_ID: readStr('STRIPE_PRICE_ID'),
+    APP_ORIGIN: readStr('APP_ORIGIN'),
+  };
+}
+
+export function isStripeBillingConfigured(): boolean {
+  const secrets = getOptionalSecrets();
+  return Boolean(
+    secrets.STRIPE_SECRET_KEY && secrets.STRIPE_WEBHOOK_SECRET && secrets.STRIPE_PRICE_ID,
+  );
+}
+
+export function resolveAllowedAppOrigin(requestUrl: string): string {
+  const configured = getOptionalSecrets().APP_ORIGIN;
+  if (configured) return configured.replace(/\/+$/, '');
+  const parsed = new URL(requestUrl);
+  if (parsed.hostname === '127.0.0.1' || parsed.hostname === 'localhost') {
+    return parsed.origin;
+  }
+  return 'https://whyly.dev';
+}
+
+export function requireStripeConfig(requestUrl: string): StripeRuntimeConfig {
+  const secrets = getOptionalSecrets();
+  if (!secrets.STRIPE_SECRET_KEY || !secrets.STRIPE_WEBHOOK_SECRET || !secrets.STRIPE_PRICE_ID) {
+    throw new AppError({
+      code: 'EXTERNAL_ERROR',
+      status: 503,
+      title: '決済機能は現在準備中です',
+      detail:
+        'まもなくご利用いただけるよう設定を進めています。無料プランはそのままお使いいただけます。',
+    });
+  }
+  return {
+    secretKey: secrets.STRIPE_SECRET_KEY,
+    webhookSecret: secrets.STRIPE_WEBHOOK_SECRET,
+    priceId: secrets.STRIPE_PRICE_ID,
+    appOrigin: resolveAllowedAppOrigin(requestUrl),
   };
 }
 

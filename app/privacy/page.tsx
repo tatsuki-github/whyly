@@ -1,0 +1,123 @@
+import { LEGAL_META } from '@/features/legal/data/legal-info';
+import { ArrowLeft } from 'lucide-react';
+import type { Metadata } from 'next';
+import Link from 'next/link';
+
+export const metadata: Metadata = {
+  title: 'プライバシーポリシー｜ワイリー（Whyly）',
+  description:
+    'ワイリー（Whyly）のプライバシーポリシー（児童プライバシー配慮・外部送信・Stripe 連携）。',
+};
+
+export default function PrivacyPage() {
+  return (
+    <div className="space-y-6">
+      <div className="space-y-2.5">
+        <Link
+          href="/"
+          className="inline-flex min-h-[32px] items-center gap-1 text-xs font-medium text-ink-muted hover:text-ink"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          ホームへ戻る
+        </Link>
+        <div>
+          <h1 className="font-editorial text-[26px] font-bold tracking-tight text-ink">
+            プライバシーポリシー
+          </h1>
+          <p className="mt-1 text-xs text-ink-muted">制定日：{LEGAL_META.establishedDate}</p>
+        </div>
+      </div>
+
+      <article className="space-y-7 rounded-xl border border-border-subtle bg-surface p-6 text-sm leading-[1.85] text-ink-secondary">
+        <section className="space-y-2">
+          <h2 className="font-editorial text-base font-bold text-ink">
+            1. 基本方針（ゼロPII 設計）
+          </h2>
+          <p>
+            {LEGAL_META.serviceName}（運営：{LEGAL_META.operatorName}
+            ）は、中学生が安心して学べるよう、
+            <strong className="text-ink">
+              氏名・学校名・メールアドレス・ノート元画像を本サービスのデータベースに保存しない設計
+            </strong>
+            を徹底しています。
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-editorial text-base font-bold text-ink">2. 取り扱う情報</h2>
+          <ul className="list-disc space-y-1.5 pl-5">
+            <li>
+              <strong className="text-ink">匿名セッション識別子：</strong>署名付き Cookie の SHA-256
+              ハッシュおよび任意の引き継ぎコードのハッシュ値（生値は非保存）
+            </li>
+            <li>
+              <strong className="text-ink">学習記録：</strong>入力された問題文（PII
+              パターン検出時は自動マスク）、つまずき種別、カード進捗、ミニ先生チェックの短い説明文、類題の自己チェック結果
+            </li>
+            <li>
+              <strong className="text-ink">ノート写真（OCR 利用時）：</strong>
+              端末内で縮小後に一時的にメモリ上で文字起こしを行い、元画像は一切保存せず即時破棄します
+            </li>
+            <li>
+              <strong className="text-ink">有料プラン決済情報：</strong>本サービス側には Stripe
+              の顧客 ID・契約
+              ID・ステータス・更新日・規約同意日時のみを保存し、カード番号・保護者メールアドレス・請求先住所は
+              Stripe 側でのみ管理します
+            </li>
+            <li>
+              <strong className="text-ink">アクセスログ：</strong>
+              不正利用・レート制限判定のためにハッシュ化された IP アドレス、リクエスト
+              ID、遅延・エラーログ
+            </li>
+          </ul>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-editorial text-base font-bold text-ink">3. 利用目的</h2>
+          <ul className="list-disc space-y-1 pl-5">
+            <li>段階的解説カード・図解・類題・ふりかえりサマリーの提供</li>
+            <li>端末間引き継ぎ・保護者向け期限付き共有リンクの提供</li>
+            <li>有料プラン（Whyly Plus）の契約管理・利用上限の適用</li>
+            <li>品質改善・不正アクセス防止・レート制限の運用</li>
+          </ul>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-editorial text-base font-bold text-ink">
+            4. 外部サービスへの送信・委託先
+          </h2>
+          <p>
+            本サービスは機能提供のため以下の外部サービスを利用しており、各社のプライバシーポリシーおよびセキュリティ基準に基づき処理されます。法令に基づく場合を除き、本人の同意なく第三者へ販売・提供することはありません。
+          </p>
+          <ul className="list-disc space-y-1 pl-5">
+            <li>Cloudflare（ホスティング・D1 データベース・Workers AI）</li>
+            <li>Google LLC（Gemini API：テキスト解説・OCR 抽出処理）</li>
+            <li>Stripe, Inc.（有料プラン決済・サブスクリプション管理・領収書発行）</li>
+          </ul>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-editorial text-base font-bold text-ink">5. Cookie の利用</h2>
+          <p>
+            学習履歴およびプラン状態の識別に必須の `HttpOnly; SameSite=Lax` Cookie
+            のみを使用します。広告トラッキング目的のサードパーティ Cookie は使用しません。
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-editorial text-base font-bold text-ink">
+            6. 開示・削除請求・お問い合わせ窓口
+          </h2>
+          <p>
+            学習データの削除、特商法に基づく情報開示、その他個人情報の取り扱いに関するご相談は、
+            <Link href="/contact" className="font-semibold text-brand-700 underline">
+              お問い合わせ窓口
+            </Link>
+            （{LEGAL_META.supportEmail}
+            ）までご連絡ください。本人または保護者からの正当な請求であることを確認の上、遅滞なく対応します。
+          </p>
+        </section>
+      </article>
+    </div>
+  );
+}
