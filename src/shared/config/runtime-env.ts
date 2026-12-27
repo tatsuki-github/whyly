@@ -1,4 +1,5 @@
 import { env } from 'cloudflare:workers';
+import { isBillingCheckoutFlagEnabled } from '@/features/billing/domain/plans';
 import { AppError } from '@/shared/errors/app-error';
 
 interface OptionalSecrets {
@@ -9,6 +10,7 @@ interface OptionalSecrets {
   readonly STRIPE_SECRET_KEY?: string;
   readonly STRIPE_WEBHOOK_SECRET?: string;
   readonly STRIPE_PRICE_ID?: string;
+  readonly BILLING_CHECKOUT_ENABLED?: string;
   readonly APP_ORIGIN?: string;
 }
 
@@ -33,14 +35,20 @@ export function getOptionalSecrets(): OptionalSecrets {
     STRIPE_SECRET_KEY: readStr('STRIPE_SECRET_KEY'),
     STRIPE_WEBHOOK_SECRET: readStr('STRIPE_WEBHOOK_SECRET'),
     STRIPE_PRICE_ID: readStr('STRIPE_PRICE_ID'),
+    BILLING_CHECKOUT_ENABLED: readStr('BILLING_CHECKOUT_ENABLED'),
     APP_ORIGIN: readStr('APP_ORIGIN'),
   };
 }
 
+/**
+ * Explicit opt-in flag (`BILLING_CHECKOUT_ENABLED === "true"`) keeps Stripe test keys
+ * inactive on public /pricing until live review approval and live key swap.
+ */
 export function isStripeBillingConfigured(): boolean {
   const secrets = getOptionalSecrets();
-  return Boolean(
-    secrets.STRIPE_SECRET_KEY && secrets.STRIPE_WEBHOOK_SECRET && secrets.STRIPE_PRICE_ID,
+  return (
+    isBillingCheckoutFlagEnabled(secrets.BILLING_CHECKOUT_ENABLED) &&
+    Boolean(secrets.STRIPE_SECRET_KEY && secrets.STRIPE_WEBHOOK_SECRET && secrets.STRIPE_PRICE_ID)
   );
 }
 
@@ -54,9 +62,18 @@ export function resolveAllowedAppOrigin(requestUrl: string): string {
   return 'https://whyly.dev';
 }
 
-export function requireStripeConfig(requestUrl: string): StripeRuntimeConfig {
+export function requireStripeConfig(
+  requestUrl: string,
+  options?: { readonly requireCheckoutEnabled?: boolean },
+): StripeRuntimeConfig {
   const secrets = getOptionalSecrets();
-  if (!secrets.STRIPE_SECRET_KEY || !secrets.STRIPE_WEBHOOK_SECRET || !secrets.STRIPE_PRICE_ID) {
+  const requireCheckout = options?.requireCheckoutEnabled ?? true;
+  if (
+    (requireCheckout && !isBillingCheckoutFlagEnabled(secrets.BILLING_CHECKOUT_ENABLED)) ||
+    !secrets.STRIPE_SECRET_KEY ||
+    !secrets.STRIPE_WEBHOOK_SECRET ||
+    !secrets.STRIPE_PRICE_ID
+  ) {
     throw new AppError({
       code: 'EXTERNAL_ERROR',
       status: 503,

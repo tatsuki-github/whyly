@@ -20,7 +20,7 @@ const PortalRequestSchema = z
 export async function POST(request: Request): Promise<Response> {
   const requestId = createRequestId();
   try {
-    const config = requireStripeConfig(request.url);
+    const config = requireStripeConfig(request.url, { requireCheckoutEnabled: false });
     const body = await request.json().catch(() => ({}));
     const parsed = PortalRequestSchema.safeParse(body);
 

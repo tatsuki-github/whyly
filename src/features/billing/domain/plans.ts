@@ -99,6 +99,10 @@ export function formatJpy(amount: number): string {
   return `¥${amount.toLocaleString('ja-JP')}`;
 }
 
+export function isBillingCheckoutFlagEnabled(raw: string | undefined): boolean {
+  return raw?.trim() === 'true';
+}
+
 export function sanitizeReturnPath(raw: unknown, fallback = '/pricing'): string {
   if (typeof raw !== 'string') return fallback;
   const trimmed = raw.trim();

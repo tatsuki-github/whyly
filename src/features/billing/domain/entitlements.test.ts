@@ -6,6 +6,7 @@ import {
 } from './entitlements';
 import {
   formatJpy,
+  isBillingCheckoutFlagEnabled,
   isEntitledStatus,
   mapStripeStatusToPlanTier,
   sanitizeReturnPath,
@@ -58,6 +59,14 @@ describe('billing domain plans & entitlements', () => {
     expect(getDailyLimitForPlan('twin_challenge', 'plus')).toBe(100);
     expect(getDailyLimitForPlan('sync_restore', 'plus')).toBe(10);
     expect(getDailyLimitForPlan('billing_checkout', 'free')).toBe(15);
+  });
+
+  it('enables checkout strictly when BILLING_CHECKOUT_ENABLED is true', () => {
+    expect(isBillingCheckoutFlagEnabled('true')).toBe(true);
+    expect(isBillingCheckoutFlagEnabled(' true ')).toBe(true);
+    expect(isBillingCheckoutFlagEnabled('false')).toBe(false);
+    expect(isBillingCheckoutFlagEnabled(undefined)).toBe(false);
+    expect(isBillingCheckoutFlagEnabled('1')).toBe(false);
   });
 
   it('clamps summary window strictly to 7 days for free learners', () => {
