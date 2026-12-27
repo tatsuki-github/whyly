@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { expect, test } from '@playwright/test';
 
 test.describe('Whyly mobile (375px) SNS share flows', () => {
@@ -140,6 +142,19 @@ test.describe('Whyly mobile (375px) SNS share flows', () => {
       'content',
       /傾きと切片、どっちがどっち？/,
     );
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      'content',
+      /\/og\/p\/sample_j2_linear_func\.jpg$/,
+    );
+    await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute(
+      'content',
+      /\/og\/p\/sample_j2_linear_func\.jpg$/,
+    );
+    if (existsSync(resolve(process.cwd(), 'public/og/p/sample_j2_linear_func.jpg'))) {
+      const ogRes = await page.request.get('/og/p/sample_j2_linear_func.jpg');
+      expect(ogRes.status()).toBe(200);
+      expect(ogRes.headers()['content-type']).toContain('image/jpeg');
+    }
 
     const overflow = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,

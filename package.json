@@ -7,8 +7,9 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
+    "og:generate": "tsx scripts/generate-problem-og.ts",
     "start": "wrangler dev --config dist/server/wrangler.json",
-    "deploy": "vite build && vinext-cloudflare deploy --config dist/server/wrangler.json",
+    "deploy": "pnpm og:generate && vite build && vinext-cloudflare deploy --config dist/server/wrangler.json",
     "types": "wrangler types",
     "typecheck": "tsc --noEmit",
     "lint": "biome check .",

@@ -2,6 +2,11 @@ import { env } from 'cloudflare:workers';
 import { StartSampleProblemButton } from '@/features/curriculum/components/StartSampleProblemButton';
 import { formatGradeLabel } from '@/features/curriculum/domain/dag';
 import { ASPECT_LABELS, DIFFICULTY_LABELS } from '@/features/curriculum/domain/practice-filter';
+import {
+  PROBLEM_OG_HEIGHT,
+  PROBLEM_OG_WIDTH,
+  resolveProblemOgImageUrl,
+} from '@/features/curriculum/domain/problem-og';
 import { getSubjectMeta } from '@/features/curriculum/domain/subjects';
 import { getActiveSampleProblemById } from '@/features/curriculum/repositories/unit-repository';
 import { STUCK_TYPE_LABELS } from '@/features/explanation/domain/schema';
@@ -41,6 +46,7 @@ export async function generateMetadata({
   const title = `${sample.title}｜${subject.name}・${gradeLabel}｜ワイリー`;
   const plainProblem = sample.problemText.replace(/\s+/g, ' ').replace(/\$/g, '').slice(0, 110);
   const description = `答えをいきなり教えない1分カード：${plainProblem}（${sample.unitTitle}）`;
+  const ogImageUrl = resolveProblemOgImageUrl(sample.id);
 
   return {
     title,
@@ -55,9 +61,10 @@ export async function generateMetadata({
       type: 'article',
       images: [
         {
-          url: '/og-image.png',
-          width: 1200,
-          height: 630,
+          url: ogImageUrl,
+          width: PROBLEM_OG_WIDTH,
+          height: PROBLEM_OG_HEIGHT,
+          type: 'image/jpeg',
           alt: title,
         },
       ],
@@ -66,7 +73,7 @@ export async function generateMetadata({
       card: 'summary_large_image',
       title,
       description,
-      images: ['/og-image.png'],
+      images: [ogImageUrl],
     },
   };
 }

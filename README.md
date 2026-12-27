@@ -71,7 +71,7 @@ flowchart LR
 | **さかのぼり原因の提示（単元 DAG）** | 学習指導要領ベースの中学 5 教科＋基礎前提（**172 単元・183 エッジ**）を D1 の有向非巡回グラフ（DAG）で管理。SQLite 再帰 CTE（`WITH RECURSIVE`、循環防御付き）で決定論的に前提単元と「30 秒おさらい」モーダル（ネイティブ `<dialog>`）を提示 |
 | **ミニ先生チェック** | 「友達に一言で説明するなら？」の短文アウトプットに軽量 LLM が共感的にフィードバックし、理解の定着と達成感（Peak-End）を設計 |
 | **マイふりかえり** | 過去セッション履歴（Keyset ページネーション）と「よくさかのぼった土台単元 TOP3」（ワンタップで 30 秒おさらい起動・教科別フィルタ）を可視化 |
-| **SNSシェア & 公開問題ページ（`/p/[id]`）** | X・LINE・リンクコピー・Web Share に対応。個人用 `/sessions/:id` は IDOR 防止で非公開のまま、収録問題は公開 `/p/[id]`（動的 OGP・新規ゲスト即起動・実 HTTP `404`・`sitemap.xml` 498 URL）を共有。自由入力は単元 URL へ安全にフォールバック |
+| **SNSシェア & 公開問題ページ（`/p/[id]`）** | X・LINE・リンクコピー・Web Share に対応。個人用 `/sessions/:id` は IDOR 防止で非公開のまま、収録問題は公開 `/p/[id]`（**全495問の問題固有 OGP 画像**・新規ゲスト即起動・実 HTTP `404`・`sitemap.xml` 498 URL）を共有。自由入力は単元 URL へ安全にフォールバック |
 
 ---
 
@@ -185,6 +185,7 @@ pnpm eval:4subj         # 非数学 4 教科 24 問フル Eval + 教科別 Judge
 pnpm eval:all           # 5 教科 54 問フル Eval + 教科別 Judge（OPENAI_API_KEY 共存で異系列 gpt-4o 自動選択）
 pnpm eval:cross-family  # 5 教科 54 問・異系列 Judge 強制（--judge-provider=openai）
 pnpm eval:samples       # 事前キャッシュサンプル Judge 採点
+pnpm og:generate    # 全495問の問題固有 OGP 画像（1200×630 JPEG）を差分生成（.gitignore 管理）
 pnpm build          # Cloudflare Workers 本番ビルド
 pnpm db:prepare:local # ローカル D1 へマイグレーション＋シード適用（非対話）
 pnpm test:e2e       # スマホ幅 375px Playwright E2E（要事前 pnpm build）
@@ -226,14 +227,15 @@ pnpm wrangler secret put OPENAI_API_KEY --config dist/server/wrangler.json
 - [x] **Phase 4（約300問化 Batch 2〜5: 5教科303問コンプリート）**: 英語・理科・社会・国語の各17単元にも `知識・技能（基本）`＋`思考・判断・表現（応用・ひっかけ）` を追加（各 **+34問・+34類題**、計 **101単元 × 3問 ＝ 303問・303類題**、独自ドメイン `https://whyly.dev` 公開済）
 - [x] **Phase 4（5教科均等網羅 Batch 3: 全5教科33単元×3問＝495問・495類題）**: 英語・理科・社会・国語に各 **+16単元（計+64単元・+64前提エッジ・+192問・+192類題）** を追加し、全5教科を **各33単元（中1/中2/中3 各11単元）・各99問・各99類題（計165単元 / DB 172単元・183エッジ・495問・495類題＝990題）** へ完全均等化
 - [x] **Phase 4（UI/UX刷新・エディトリアルデザイン同期）**: 和紙×墨×濃藍・明朝見出し・独自ノートロゴ `WhylyMark`・モバイル下部ナビ・超スリム学習バー・SVG 白フチ保護へ全画面を刷新し、OGP・`icon.svg`・`favicon`・`apple-icon`・README スクショ（375px）を最新デザインへ同期
-- [x] **Phase 4（SNSシェア・問題別公開ページ `/p/[id]`）**: X・LINE・リンクコピー・Web Share 対応、全 495 問の公開ページ `/p/[id]`（動的 OGP・新規ゲスト即起動・`app/loading.tsx` ルート移設による実 HTTP `404` 保証・`sitemap.xml` 498 URL）、IDOR 非露出設計（自由入力は単元 URL へフォールバック）
-- [ ] **Phase 4（発展）**: 実 API キーでの `eval:4subj` / `eval:cross-family` 実測レポート取得・フォールバック自己修復リトライ・教科横断 DAG 接続・問題別動的 OGP 画像
+- [x] **Phase 4（SNSシェア・問題別公開ページ `/p/[id]`）**: X・LINE・リンクコピー・Web Share 対応、全 495 問の公開ページ `/p/[id]`（動的 OGP メタデータ・新規ゲスト即起動・`app/loading.tsx` ルート移設による実 HTTP `404` 保証・`sitemap.xml` 498 URL）、IDOR 非露出設計（自由入力は単元 URL へフォールバック）
+- [x] **Phase 4（問題別 OGP 画像・エッジ直接配信）**: [`ADR-002`](docs/adr/002-static-problem-og-images.md) に基づき全 495 問の教科別和紙×罫線ノート OGP 画像（`1200×630` JPEG）をビルド時差分生成（4.6秒 / Worker バンドル増加 `0 KiB`）し、`wrangler.jsonc` の `run_worker_first` 除外で CDN 直接配信（CPU `0ms`）
+- [ ] **Phase 4（発展）**: 実 API キーでの `eval:4subj` / `eval:cross-family` 実測レポート取得・フォールバック自己修復リトライ・教科横断 DAG 接続
 
 ---
 
 ## 🔮 今後の拡張方針（MVP 後）
 
-- **問題別動的 OGP 画像 & 教科横断 DAG 接続**: `/p/[id]` ごとの問題文入り OGP カード生成、および理科（圧力・オームの法則等）↔ 数学（比例・一次方程式等）の単元横断エッジ接続
+- **教科横断 DAG 接続**: 理科（圧力・オームの法則・水溶液の濃度等）↔ 数学（比例・一次方程式・割合等）の単元横断エッジ接続、および `/p/[id]` / Card 5 からの前提・次単元ナビ
 - **保護者向け価値・課金連携**: `learners.plan_tier` と `stumble_logs` を活かし、無料枠の回数制限緩和や週次つまずきレポート＋ Stripe 連携を接続可能
 
 ---
@@ -242,3 +244,4 @@ pnpm wrangler secret put OPENAI_API_KEY --config dist/server/wrangler.json
 
 - [MVP 開発計画書（`docs/mvp-plan.md`）](docs/mvp-plan.md) — スコープ、画面構成、ADR-001〜006、物理スキーマ、再帰 CTE、Zod スキーマ、OWASP LLM Top 10 対策、30 問 Eval 仕様、実装タスク一覧
 - [ADR-001: Cloudflare Workers（vinext + D1 + Workers AI）構成の採用](docs/adr/001-cloudflare-vinext-d1.md) — 初期計画からのホスティング・DB・AI 選定理由とトレードオフ
+- [ADR-002: 問題別 OGP 画像のビルド時静的生成（`/og/p/*.jpg`）とエッジ直接配信](docs/adr/002-static-problem-og-images.md) — Workers CPU / バンドル制限を回避し 0ms CDN 配信を実現した設計判断
