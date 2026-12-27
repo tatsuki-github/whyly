@@ -1,11 +1,12 @@
 import { env } from 'cloudflare:workers';
 import { HomeDemoShowcase } from '@/features/curriculum/components/HomeDemoShowcase';
+import { HomeSpecimenCard } from '@/features/curriculum/components/HomeSpecimenCard';
 import { countUniqueUnits } from '@/features/curriculum/domain/practice-filter';
 import { listActiveSampleProblems } from '@/features/curriculum/repositories/unit-repository';
 import { createDb } from '@/shared/db/client';
 import { buildHomeShareContent } from '@/shared/share/share-utils';
 import { ShareBar } from '@/shared/ui/ShareBar';
-import { ArrowRight, Camera, Lock } from 'lucide-react';
+import { ArrowRight, Camera } from 'lucide-react';
 import Link from 'next/link';
 
 export const dynamic = 'force-dynamic';
@@ -102,42 +103,8 @@ export default async function HomePage() {
             </dl>
           </div>
 
-          {/* Authentic ruled-paper notebook specimen */}
-          <figure
-            aria-hidden="true"
-            className="hidden rotate-[0.6deg] rounded-lg border border-border-strong/70 bg-surface p-5 shadow-[var(--shadow-card)] md:block"
-          >
-            <div className="flex items-center justify-between border-b border-ink/15 pb-2 text-[10px] font-semibold tracking-[0.12em] text-ink-muted">
-              <span>数学 · 中1 · 正負の数</span>
-              <span className="tabular-nums">SHEET 01 / 05</span>
-            </div>
-
-            <div className="notebook-rules mt-3 border-l-2 border-vermilion-600/35 pl-3.5">
-              <p className="font-editorial text-[13px] font-bold leading-7 text-ink">
-                問題：3 − (−5) はなぜたし算？
-              </p>
-              <p className="mt-1 text-[11.5px] leading-[28px] text-ink-secondary">
-                <span className="mr-1.5 font-semibold text-vermilion-700">01</span>
-                「ひく記号」と「負の符号」をまとめて見ているところが惜しい点。
-              </p>
-              <p className="text-[11.5px] leading-[28px] text-ink-secondary">
-                <span className="mr-1.5 font-semibold text-brand-700">02</span>
-                「左へ5」を取り消す＝反対の反対。
-              </p>
-              <p className="text-[11.5px] leading-[28px] text-insight-700">
-                <span className="mr-1.5 font-semibold">03</span>
-                たとえ話 ／ 数直線図解 ／ 教科書
-              </p>
-            </div>
-
-            <div className="mt-4 flex items-center justify-between border-t border-dashed border-border-strong pt-2.5 text-[11px] text-ink-muted">
-              <span className="inline-flex items-center gap-1.5">
-                <Lock className="h-3 w-3" />
-                答えの道筋は、考えてから開く
-              </span>
-              <span className="font-semibold text-ink">秘密</span>
-            </div>
-          </figure>
+          {/* Interactive 3-second ruled-paper specimen (visible on mobile & desktop) */}
+          <HomeSpecimenCard />
         </div>
       </section>
 
@@ -186,6 +153,20 @@ export default async function HomePage() {
           >
             {unitCount}単元・全{allSamples.length}問ライブラリを開く
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border-subtle bg-surface px-4 py-3 text-xs text-ink-secondary">
+          <span>
+            <strong className="text-ink">保護者の方へ：</strong>
+            文章や答えを監視せずに、今週取り組んだ数と声かけヒントだけを確認できます。
+          </span>
+          <Link
+            href="/summary"
+            className="inline-flex shrink-0 items-center gap-1 font-semibold text-brand-700 hover:underline"
+          >
+            今週のふりかえりを見る
+            <ArrowRight className="h-3 w-3" aria-hidden="true" />
           </Link>
         </div>
 

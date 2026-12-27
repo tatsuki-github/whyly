@@ -52,6 +52,23 @@ test.describe('Whyly mobile (375px) critical user journeys', () => {
       /\/og-image\.png$/,
     );
     await expect(page.getByRole('heading', { name: /答えを写さない/ })).toBeVisible();
+    // Interactive 3-second specimen card is visible & switchable on 375px mobile hero
+    const specimen = page.getByRole('figure', { name: '触れる3秒ミニ体験カード' });
+    await expect(specimen).toBeVisible();
+    const analogyTab = specimen.getByRole('tab', { name: 'たとえ話' });
+    await expect(async () => {
+      await analogyTab.click();
+      await expect(analogyTab).toHaveAttribute('aria-selected', 'true', { timeout: 500 });
+    }).toPass();
+    await expect(specimen.getByText('借りていたお金')).toBeVisible();
+    await specimen.getByRole('tab', { name: '図解' }).click();
+    await expect(
+      specimen.getByRole('img', { name: '数直線上で3から右へ5進むと答えの方向がわかる図' }),
+    ).toBeVisible();
+    await expect(page.getByRole('link', { name: '今週のふりかえりを見る' })).toHaveAttribute(
+      'href',
+      '/summary',
+    );
     await assertNoHorizontalOverflow(page);
 
     // Start 1-min demo sample (linear function) and verify initial GET strips answerPath
@@ -101,6 +118,15 @@ test.describe('Whyly mobile (375px) critical user journeys', () => {
       .locator('section')
       .filter({ has: page.getByRole('heading', { name: '3. なぜそうなるの？' }) });
     await expect(card3).toBeVisible();
+    // Card 3 opens straight on diagram-first ("図解イメージ")
+    await expect(page.getByRole('tab', { name: '図解イメージ' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await expect(
+      page.getByRole('img', { name: '例：切片(0, -1)から「右1・上3」で伸びる直線' }),
+    ).toBeVisible();
+    await page.getByRole('tab', { name: 'たとえ話' }).click();
     const analogyText = await card3.innerText();
     expect(analogyText).not.toMatch(/\$[^$]+\$/);
 
@@ -152,11 +178,18 @@ test.describe('Whyly mobile (375px) critical user journeys', () => {
     await page.getByRole('button', { name: 'ラスト：ミニ先生チェックへ' }).click();
     expect((await patchStep5Promise).ok()).toBe(true);
 
+    await page.getByRole('button', { name: 'ポイントは＿＿だから、' }).click();
+    await expect(page.getByLabel('友達への一言説明')).toHaveValue('ポイントは＿＿だから、');
     await page
       .getByLabel('友達への一言説明')
       .fill('切片はxが0のときのスタート地点で、傾きは右に1進むと上にいくつ動くかだよ。');
     await page.getByRole('button', { name: 'ワイリーに説明してみる' }).click();
     await expect(page.getByText('バッチリ説明できた！')).toBeVisible();
+    await expect(
+      page.getByText(
+        'この記録は履歴ノートに残ったよ。ホーム画面に追加するとテスト前すぐ開けます。',
+      ),
+    ).toBeVisible();
     const card5 = page
       .locator('section')
       .filter({ has: page.getByRole('heading', { name: '5. ミニ先生チェック' }) });

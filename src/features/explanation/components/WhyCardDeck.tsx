@@ -27,6 +27,10 @@ import type {
 import { STUCK_TYPE_LABELS } from '@/features/explanation/domain/schema';
 import type { ExplanationFeedbackPublic } from '@/features/feedback/domain/feedback';
 import type { MiniTeacherFeedback } from '@/features/mini-teacher/domain/schema';
+import {
+  appendStarterChip,
+  getMiniTeacherStarterChips,
+} from '@/features/mini-teacher/domain/starter-chips';
 import { TwinChallengeCard } from '@/features/twin-challenge/components/TwinChallengeCard';
 import type { TwinChallengePublic } from '@/features/twin-challenge/domain/schema';
 import { buildSessionShareContent } from '@/shared/share/share-utils';
@@ -86,8 +90,8 @@ export interface SessionClientData {
 }
 
 const STYLE_TABS: readonly { readonly id: WhyStyle; readonly label: string }[] = [
-  { id: 'analogy', label: 'たとえ話' },
   { id: 'visual', label: '図解イメージ' },
+  { id: 'analogy', label: 'たとえ話' },
   { id: 'textbook', label: '教科書どおり' },
 ];
 
@@ -122,7 +126,9 @@ const UNDERSTANDING_BADGE: Readonly<
 export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
   // Minimal UI state — all progress/lock flags derived inline during render
   const [revealedStep, setRevealedStep] = useState<number>(Math.max(1, initial.maxRevealedStep));
-  const [activeStyle, setActiveStyle] = useState<WhyStyle>(initial.preferredStyle ?? 'analogy');
+  const [activeStyle, setActiveStyle] = useState<WhyStyle>(initial.preferredStyle ?? 'visual');
+  const miniTeacherInputRef = useRef<HTMLTextAreaElement | null>(null);
+  const starterChips = getMiniTeacherStarterChips(initial.subjectId ?? initial.unit?.subjectId);
   const [openPrereqId, setOpenPrereqId] = useState<string | null>(null);
   const [showProblemDetail, setShowProblemDetail] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
@@ -735,11 +741,29 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
             どう言う？
           </p>
 
-          <form onSubmit={(e) => void handleSubmitMiniTeacher(e)} className="mt-3 space-y-3">
+          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+            <span className="text-[11px] text-ink-muted">書き出しヒント：</span>
+            {starterChips.map((chip) => (
+              <button
+                key={chip}
+                type="button"
+                onClick={() => {
+                  setMiniTeacherInput((prev) => appendStarterChip(prev, chip));
+                  miniTeacherInputRef.current?.focus();
+                }}
+                className="min-h-[30px] rounded-md border border-border-subtle bg-canvas px-2.5 text-[11px] font-medium text-ink-secondary transition-colors hover:border-border-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+              >
+                {chip}
+              </button>
+            ))}
+          </div>
+
+          <form onSubmit={(e) => void handleSubmitMiniTeacher(e)} className="mt-2.5 space-y-3">
             <label htmlFor="mini-teacher-input" className="sr-only">
               友達への一言説明
             </label>
             <textarea
+              ref={miniTeacherInputRef}
               id="mini-teacher-input"
               rows={3}
               maxLength={500}
@@ -814,6 +838,19 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
                 initialTwin={initial.twinChallenge ?? null}
                 onSelfCheckChange={(sc) => setTwinSolved(sc === 'solved')}
               />
+
+              <p className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-surface px-3 py-2 text-[11.5px] text-ink-secondary">
+                <span>
+                  この記録は履歴ノートに残ったよ。ホーム画面に追加するとテスト前すぐ開けます。
+                </span>
+                <Link
+                  href="/history"
+                  className="inline-flex shrink-0 items-center gap-1 font-semibold text-brand-700 hover:underline"
+                >
+                  <History className="h-3 w-3" aria-hidden="true" />
+                  履歴を見る
+                </Link>
+              </p>
 
               <div className="border-t border-border-subtle pt-3">
                 <ShareBar
