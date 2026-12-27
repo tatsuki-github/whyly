@@ -1,4 +1,5 @@
 import { env } from 'cloudflare:workers';
+import { getSpacedRecommendationsForProblem } from '@/features/curriculum/repositories/spaced-recommendation-repository';
 import {
   getActiveSampleProblemById,
   getPrerequisiteTrace,
@@ -141,6 +142,19 @@ export async function GET(
         }
       : null;
 
+    const spacedNext = await getSpacedRecommendationsForProblem({
+      d1: env.DB,
+      db,
+      learnerId: learner.learnerId,
+      currentSampleId: sampleProblem?.id ?? null,
+      currentUnitId: session.identifiedUnitId,
+      currentSubjectId: session.subjectId,
+      currentGradeLevel: unit?.gradeLevel ?? 7,
+      currentAspect: sampleProblem?.mextAspect,
+      unitNav,
+      limit: 3,
+    });
+
     const response = Response.json(
       {
         id: session.id,
@@ -155,6 +169,7 @@ export async function GET(
         explanation,
         prerequisites,
         unitNav,
+        spacedNext,
         rephrases,
         maxRevealedStep: session.maxRevealedStep,
         preferredStyle: session.preferredStyle,

@@ -1,4 +1,5 @@
 import { env } from 'cloudflare:workers';
+import { SpacedNextSection } from '@/features/curriculum/components/SpacedNextSection';
 import { StartSampleProblemButton } from '@/features/curriculum/components/StartSampleProblemButton';
 import { UnitNavLinks } from '@/features/curriculum/components/UnitNavLinks';
 import {
@@ -12,6 +13,7 @@ import {
   resolveProblemOgImageUrl,
 } from '@/features/curriculum/domain/problem-og';
 import { getSubjectMeta } from '@/features/curriculum/domain/subjects';
+import { getSpacedRecommendationsForProblem } from '@/features/curriculum/repositories/spaced-recommendation-repository';
 import {
   getActiveSampleProblemById,
   getUnitById,
@@ -19,6 +21,7 @@ import {
   listActiveSampleProblemsByUnitId,
 } from '@/features/curriculum/repositories/unit-repository';
 import { STUCK_TYPE_LABELS } from '@/features/explanation/domain/schema';
+import { findGuestLearnerIdReadOnly } from '@/shared/auth/resolve-learner';
 import { createDb } from '@/shared/db/client';
 import { JsonLdScript } from '@/shared/seo/JsonLdScript';
 import { buildBreadcrumbJsonLd, buildProblemLearningResourceJsonLd } from '@/shared/seo/json-ld';
@@ -27,6 +30,7 @@ import { MathBlock, MathInlineText } from '@/shared/ui/MathMarkdown';
 import { ShareBar } from '@/shared/ui/ShareBar';
 import { ArrowLeft, ArrowRight, BookOpen, Lock } from 'lucide-react';
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
@@ -103,11 +107,25 @@ export default async function PublicProblemPage({
 
   const subject = getSubjectMeta(sample.subjectId);
   const gradeBadge = getDisplayGradeBadge(sample);
-  const [unit, unitProblems, unitNav] = await Promise.all([
+  const headerList = await headers();
+  const [unit, unitProblems, unitNav, learnerId] = await Promise.all([
     getUnitById(db, sample.unitId),
     listActiveSampleProblemsByUnitId(db, sample.unitId),
     getUnitLearningNav(db, sample.unitId, subject.id, 3),
+    findGuestLearnerIdReadOnly(headerList.get('cookie'), db),
   ]);
+  const spacedNext = await getSpacedRecommendationsForProblem({
+    d1: env.DB,
+    db,
+    learnerId,
+    currentSampleId: sample.id,
+    currentUnitId: sample.unitId,
+    currentSubjectId: subject.id,
+    currentGradeLevel: sample.gradeLevel,
+    currentAspect: sample.mextAspect,
+    unitNav,
+    limit: 3,
+  });
   const siblingProblems = unitProblems.filter((p) => p.id !== sample.id);
   const shareContent = buildProblemShareContent({
     id: sample.id,
@@ -227,6 +245,8 @@ export default async function PublicProblemPage({
           {unit.keyFormulaTex ? <MathBlock tex={unit.keyFormulaTex} /> : null}
         </section>
       ) : null}
+
+      <SpacedNextSection items={spacedNext} />
 
       {siblingProblems.length > 0 ? (
         <section aria-label="同じ単元のほかの問題" className="space-y-3">

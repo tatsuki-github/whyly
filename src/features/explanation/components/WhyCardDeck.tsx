@@ -5,9 +5,11 @@ import {
   type ProblemShareTarget,
 } from '@/features/curriculum/components/ProblemShareModal';
 import { QuickReviewModal } from '@/features/curriculum/components/QuickReviewModal';
+import { SpacedNextSection } from '@/features/curriculum/components/SpacedNextSection';
 import { UnitNavLinks } from '@/features/curriculum/components/UnitNavLinks';
 import type { PrerequisiteTraceItem, UnitLearningNav } from '@/features/curriculum/domain/dag';
 import { formatGradeLabel } from '@/features/curriculum/domain/dag';
+import type { SpacedRecommendationItem } from '@/features/curriculum/domain/spaced-learning';
 import { getSubjectMeta } from '@/features/curriculum/domain/subjects';
 import type { UnitSummary } from '@/features/curriculum/repositories/unit-repository';
 import { ExplanationFeedbackBar } from '@/features/explanation/components/ExplanationFeedbackBar';
@@ -74,6 +76,7 @@ export interface SessionClientData {
   readonly explanation: PublicExplanation;
   readonly prerequisites: readonly PrerequisiteTraceItem[];
   readonly unitNav?: UnitLearningNav;
+  readonly spacedNext?: readonly SpacedRecommendationItem[];
   readonly rephrases?: Partial<Record<RephraseMode, RephraseOutput>>;
   readonly maxRevealedStep: number;
   readonly preferredStyle: WhyStyle | null;
@@ -947,6 +950,10 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
       ) : (
         <LockedCardPlaceholder stepLabel="5. ミニ先生チェック" onUnlock={() => advanceTo(5)} />
       )}
+
+      {initial.spacedNext && initial.spacedNext.length > 0 ? (
+        <SpacedNextSection items={initial.spacedNext} compact />
+      ) : null}
 
       <p className="text-center text-[11px] text-ink-muted">
         {initial.cacheHit ? '収録済みの解説を表示' : 'AIが作成した解説を表示'}
