@@ -137,6 +137,26 @@ export function buildUnitShareContent(params: {
   };
 }
 
+export function buildExamScopeShareContent(params: {
+  readonly path: string;
+  readonly unitCount: number;
+  readonly daysLeft?: number | null;
+}): ShareContent {
+  const safeUrl = toSafePublicUrl(params.path);
+  const countLabel = `テスト範囲 ${params.unitCount}単元`;
+  const countdownText =
+    typeof params.daysLeft === 'number' && params.daysLeft > 0
+      ? `（あと${params.daysLeft}日）`
+      : params.daysLeft === 0
+        ? '（今日がテスト日）'
+        : '';
+  return {
+    title: `${countLabel}${countdownText}｜ワイリー テスト範囲まとめ`,
+    text: `今回の${countLabel}${countdownText}をまとめて復習できるリンクです。答えを見ずに「なぜ？」から確認できます。 #ワイリー #Whyly`,
+    url: safeUrl,
+  };
+}
+
 export function buildSessionShareContent(params: {
   readonly subjectId: SubjectId;
   readonly gradeLevel: number | null;

@@ -3,8 +3,13 @@
 import { DailyReviewQueue } from '@/features/curriculum/components/DailyReviewQueue';
 import { SampleProblemGrid } from '@/features/curriculum/components/SampleProblemGrid';
 import {
+  MAX_SHARED_SCOPE_UNITS,
+  buildExamScopeSharePath,
+  computeExamCountdown,
+  loadExamDate,
   loadPinnedUnitIds,
   pickDailyReviewQueue,
+  saveExamDate,
   savePinnedUnitIds,
   togglePinnedUnit,
 } from '@/features/curriculum/domain/exam-scope';
@@ -34,11 +39,12 @@ import {
   parsePracticeSearchParams,
 } from '@/features/curriculum/domain/practice-filter';
 import type { SampleProblemRecord } from '@/features/curriculum/repositories/unit-repository';
-import { buildLibraryShareContent } from '@/shared/share/share-utils';
+import { buildExamScopeShareContent, buildLibraryShareContent } from '@/shared/share/share-utils';
 import { ShareBar } from '@/shared/ui/ShareBar';
 import {
   ArrowUp,
   Bookmark,
+  CalendarDays,
   ChevronDown,
   Compass,
   RotateCcw,
@@ -85,6 +91,9 @@ export function PracticeGallery({
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [showSharePanel, setShowSharePanel] = useState(false);
   const [pinnedUnitIds, setPinnedUnitIds] = useState<readonly string[]>([]);
+  const [examDate, setExamDate] = useState<string | null>(null);
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [showScopeShare, setShowScopeShare] = useState(false);
   const [showExamScopeOnly, setShowExamScopeOnly] = useState(false);
   const [liveProgress, setLiveProgress] =
     useState<Readonly<Record<string, SampleProgressStatus>>>(progressBySampleId);
@@ -131,6 +140,7 @@ export function PracticeGallery({
 
     syncFromLocation();
     setPinnedUnitIds(loadPinnedUnitIds());
+    setExamDate(loadExamDate());
     refreshProgress();
 
     fetch('/api/practice/exam-scope', { signal: controller.signal, cache: 'no-store' })
@@ -170,7 +180,18 @@ export function PracticeGallery({
   const aspectCounts = countByAspect(aspectScoped);
   const categoryOptions = getCategoryOptionsForSubject(items, subject);
   const pinnedUnitSet = new Set(pinnedUnitIds);
+  const examCountdown = examDate ? computeExamCountdown(examDate) : null;
   const dailyReviewQueue = pickDailyReviewQueue(items, liveProgress, pinnedUnitIds, 3);
+  const scopeSharePath = buildExamScopeSharePath(pinnedUnitIds, examDate);
+  const scopeShareCount = Math.min(pinnedUnitIds.length, MAX_SHARED_SCOPE_UNITS);
+  const scopeShareContent = buildExamScopeShareContent({
+    path: scopeSharePath,
+    unitCount: scopeShareCount,
+    daysLeft:
+      examCountdown?.kind === 'upcoming' || examCountdown?.kind === 'today'
+        ? examCountdown.daysLeft
+        : null,
+  });
   const baseFiltered = filterPracticeProblems(
     items,
     grade,
@@ -247,6 +268,16 @@ export function PracticeGallery({
     setPinnedUnitIds([]);
     persistExamScope([]);
     setShowExamScopeOnly(false);
+    setShowScopeShare(false);
+  }
+
+  function handleChangeExamDate(value: string): void {
+    const next = value.trim().length > 0 ? value.trim() : null;
+    setExamDate(next);
+    saveExamDate(next);
+    if (next) {
+      setShowDatePicker(false);
+    }
   }
 
   function handleShowNeedsReview(): void {
@@ -285,51 +316,127 @@ export function PracticeGallery({
       </div>
 
       {/* Daily review queue (auto-prioritizes pinned exam scope + needs_review) */}
-      <DailyReviewQueue items={dailyReviewQueue} pinnedUnitCount={pinnedUnitIds.length} />
+      <DailyReviewQueue
+        items={dailyReviewQueue}
+        pinnedUnitCount={pinnedUnitIds.length}
+        countdown={examCountdown}
+      />
 
-      {/* Exam scope checklist toggle bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border-subtle bg-canvas/70 px-3.5 py-2.5 text-xs">
-        <div className="flex flex-wrap items-center gap-2">
-          <Bookmark
-            className="h-3.5 w-3.5 shrink-0 text-brand-600"
-            fill={pinnedUnitIds.length > 0 ? 'currentColor' : 'none'}
-            aria-hidden="true"
-          />
-          {pinnedUnitIds.length > 0 ? (
-            <>
-              <span className="font-semibold text-ink">
-                テスト範囲 <span className="tabular-nums">{pinnedUnitIds.length}</span> 単元
+      {/* Exam scope checklist & test-day countdown bar */}
+      <div className="space-y-2.5 rounded-lg border border-border-subtle bg-canvas/70 px-3.5 py-2.5 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <Bookmark
+              className="h-3.5 w-3.5 shrink-0 text-brand-600"
+              fill={pinnedUnitIds.length > 0 ? 'currentColor' : 'none'}
+              aria-hidden="true"
+            />
+            {pinnedUnitIds.length > 0 ? (
+              <>
+                <span className="font-semibold text-ink">
+                  テスト範囲 <span className="tabular-nums">{pinnedUnitIds.length}</span> 単元
+                </span>
+                <button
+                  type="button"
+                  aria-pressed={showExamScopeOnly}
+                  onClick={() => {
+                    setShowExamScopeOnly((prev) => !prev);
+                    setVisibleLimit(INITIAL_VISIBLE_COUNT);
+                  }}
+                  className={`min-h-[30px] rounded-md border px-2.5 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${
+                    showExamScopeOnly
+                      ? 'border-brand-600 bg-brand-600 text-white'
+                      : 'border-border-strong bg-surface text-ink hover:bg-surface-muted'
+                  }`}
+                >
+                  {showExamScopeOnly ? '範囲のみ表示中' : '範囲のみ表示'}
+                </button>
+                <button
+                  type="button"
+                  aria-expanded={showScopeShare}
+                  aria-controls="exam-scope-share-panel"
+                  onClick={() => setShowScopeShare((prev) => !prev)}
+                  className="inline-flex min-h-[30px] items-center gap-1 rounded-md border border-border-subtle bg-surface px-2.5 text-[11px] font-semibold text-ink-secondary transition-colors hover:border-border-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+                >
+                  <Share2 className="h-3 w-3" aria-hidden="true" />
+                  範囲を共有
+                </button>
+              </>
+            ) : (
+              <span className="text-ink-muted">
+                各カードのしおりボタンで「今回のテスト範囲」をピン留めできます（引き継ぎコードで別端末にも同期）
               </span>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              aria-expanded={showDatePicker}
+              onClick={() => setShowDatePicker((prev) => !prev)}
+              className={`inline-flex min-h-[30px] items-center gap-1 rounded-md border px-2.5 text-[11px] font-semibold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${
+                examCountdown
+                  ? 'border-brand-600/35 bg-brand-50 text-brand-700'
+                  : 'border-border-subtle bg-surface text-ink-secondary hover:border-border-strong hover:text-ink'
+              }`}
+            >
+              <CalendarDays className="h-3 w-3" aria-hidden="true" />
+              {examCountdown ? examCountdown.label : 'テスト日を設定'}
+            </button>
+            {pinnedUnitIds.length > 0 ? (
               <button
                 type="button"
-                aria-pressed={showExamScopeOnly}
-                onClick={() => {
-                  setShowExamScopeOnly((prev) => !prev);
-                  setVisibleLimit(INITIAL_VISIBLE_COUNT);
-                }}
-                className={`min-h-[30px] rounded-md border px-2.5 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${
-                  showExamScopeOnly
-                    ? 'border-brand-600 bg-brand-600 text-white'
-                    : 'border-border-strong bg-surface text-ink hover:bg-surface-muted'
-                }`}
+                onClick={handleClearExamScope}
+                className="min-h-[28px] shrink-0 rounded px-2 text-[11px] font-semibold text-ink-muted hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
               >
-                {showExamScopeOnly ? '範囲のみ表示中' : '範囲のみ表示'}
+                範囲をクリア
               </button>
-            </>
-          ) : (
-            <span className="text-ink-muted">
-              各カードのしおりボタンで「今回のテスト範囲」をピン留めできます（引き継ぎコードで別端末にも同期）
-            </span>
-          )}
+            ) : null}
+          </div>
         </div>
-        {pinnedUnitIds.length > 0 ? (
-          <button
-            type="button"
-            onClick={handleClearExamScope}
-            className="min-h-[28px] shrink-0 rounded px-2 text-[11px] font-semibold text-ink-muted hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+
+        {showDatePicker ? (
+          <div className="flex flex-wrap items-center gap-2 border-t border-border-subtle pt-2.5">
+            <label
+              htmlFor="exam-date-input"
+              className="text-[11px] font-semibold text-ink-secondary"
+            >
+              テスト予定日（この端末にだけ保存）
+            </label>
+            <input
+              id="exam-date-input"
+              type="date"
+              value={examDate ?? ''}
+              onChange={(e) => handleChangeExamDate(e.target.value)}
+              className="min-h-[36px] rounded-md border border-border-strong bg-surface px-2.5 text-xs text-ink focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600"
+            />
+            {examDate ? (
+              <button
+                type="button"
+                onClick={() => handleChangeExamDate('')}
+                className="min-h-[30px] rounded px-2 text-[11px] font-semibold text-ink-muted hover:bg-surface-muted hover:text-ink"
+              >
+                日付を消す
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+
+        {showScopeShare && pinnedUnitIds.length > 0 ? (
+          <div
+            id="exam-scope-share-panel"
+            className="space-y-2 border-t border-border-subtle pt-2.5"
           >
-            範囲をクリア
-          </button>
+            <ShareBar
+              content={scopeShareContent}
+              label={`テスト範囲 ${scopeShareCount}単元を友達・クラスへシェア`}
+              note={
+                pinnedUnitIds.length > MAX_SHARED_SCOPE_UNITS
+                  ? `リンクを短く保つため、最初の${MAX_SHARED_SCOPE_UNITS}単元を含めています（進捗・メモは含みません）。`
+                  : '相手の進捗やメモは混ざらず、単元リストとテスト予定日だけを共有します。'
+              }
+            />
+          </div>
         ) : null}
       </div>
 

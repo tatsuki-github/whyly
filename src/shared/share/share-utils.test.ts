@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   WHYLY_SITE_URL,
+  buildExamScopeShareContent,
   buildHomeShareContent,
   buildLibraryShareContent,
   buildLibraryShareUrl,
@@ -181,6 +182,16 @@ describe('share-utils', () => {
       problemCount: 3,
     });
     expect(unsafeUnit.url).toBe(`${WHYLY_SITE_URL}/`);
+
+    const scopeShare = buildExamScopeShareContent({
+      path: '/scope?units=j2_linear_function,sci_j1_pressure&exam=2027-01-20',
+      unitCount: 2,
+      daysLeft: 14,
+    });
+    expect(scopeShare.url).toBe(
+      `${WHYLY_SITE_URL}/scope?units=j2_linear_function,sci_j1_pressure&exam=2027-01-20`,
+    );
+    expect(scopeShare.text).toContain('テスト範囲 2単元（あと14日）');
 
     const fromSampleSession = buildSessionShareContent({
       subjectId: 'math',
