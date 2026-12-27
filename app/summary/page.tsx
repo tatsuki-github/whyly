@@ -1,9 +1,16 @@
 import { ParentShareManager } from '@/features/summary/components/ParentShareManager';
 import { SummaryPageClient } from '@/features/summary/components/SummaryPageClient';
 import { ArrowLeft } from 'lucide-react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  title: '保護者向けふりかえりサマリー｜ワイリー（Whyly）',
+  description: 'お子さまの学習のあゆみと声かけヒントを温かく見守る保護者向け画面。',
+  robots: { index: false, follow: false },
+};
 
 export default function SummaryPage() {
   return (

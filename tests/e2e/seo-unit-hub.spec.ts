@@ -10,6 +10,14 @@ test.describe('Whyly mobile (375px) SEO unit hubs (/u/[unitId]), enriched /p/[id
     const unitRes = await page.goto('/u/j2_linear_function');
     expect(unitRes?.status()).toBe(200);
     await expect(page.getByRole('region', { name: '30秒おさらい' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'この単元の弱点プリント（A4）' })).toHaveAttribute(
+      'href',
+      '/practice/print?units=j2_linear_function',
+    );
+    await expect(page.getByRole('link', { name: 'この単元のミニテスト' })).toHaveAttribute(
+      'href',
+      '/practice/mock-test?units=j2_linear_function',
+    );
     await expect(page.getByRole('heading', { name: 'この単元の解説カード（3問）' })).toBeVisible();
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
@@ -112,5 +120,31 @@ test.describe('Whyly mobile (375px) SEO unit hubs (/u/[unitId]), enriched /p/[id
     expect(xml).toContain('https://whyly.dev/u/sci_j3_daniell_cell');
     expect(xml).toContain('https://whyly.dev/p/sample_j2_box_plot_kb');
     expect(xml).not.toContain('https://whyly.dev/u/elem_fraction_calc');
+  });
+
+  test('固有メタ情報（/practice・/ask）、個人画面 noindex（/history・/summary）、robots.txt を配信する', async ({
+    page,
+    request,
+  }) => {
+    await page.goto('/practice');
+    await expect(page).toHaveTitle(/学習ライブラリ/);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/practice$/);
+
+    await page.goto('/ask');
+    await expect(page).toHaveTitle(/問題を質問する/);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/ask$/);
+
+    await page.goto('/history');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+
+    await page.goto('/summary');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+
+    const robotsRes = await request.get('/robots.txt');
+    expect(robotsRes.status()).toBe(200);
+    const robotsTxt = await robotsRes.text();
+    expect(robotsTxt).toContain('Disallow: /s/');
+    expect(robotsTxt).toContain('Disallow: /history');
+    expect(robotsTxt).toContain('Disallow: /summary');
   });
 });

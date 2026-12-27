@@ -71,7 +71,7 @@ flowchart LR
 | **さかのぼり原因の提示（教科横断 DAG）** | 学習指導要領ベースの中学 5 教科＋基礎前提（**175 単元・206 エッジ／うち教科横断 18 本**）を D1 の有向非巡回グラフ（DAG）で管理。SQLite 再帰 CTE（`WITH RECURSIVE`、循環防御付き）で前提単元と「30 秒おさらい」モーダルを提示し、`/p/[id]`・Card 5 から「つまずいたら戻る前提問題／わかったら進む次の問題」へワンタップ遷移（教科横断バッジ付き） |
 | **ミニ先生チェック** | 「友達に一言で説明するなら？」の短文アウトプットに軽量 LLM が共感的にフィードバックし、理解の定着と達成感（Peak-End）を設計 |
 | **マイふりかえり** | 過去セッション履歴（Keyset ページネーション）と「よくさかのぼった土台単元 TOP3」（ワンタップで 30 秒おさらい起動・教科別フィルタ）を可視化 |
-| **SNSシェア & 公開問題ページ（`/p/[id]`）** | X・LINE・リンクコピー・Web Share に対応。個人用 `/sessions/:id` は IDOR 防止で非公開のまま、収録問題は公開 `/p/[id]`（**全504問の問題固有 OGP 画像**・新規ゲスト即起動・実 HTTP `404`・`sitemap.xml` 512 URL）を共有。自由入力は単元 URL へ安全にフォールバック |
+| **SNSシェア & 公開問題ページ（`/p/[id]`・`/u/[unitId]`）** | X・LINE・リンクコピー・Web Share に対応。個人用 `/sessions/:id` は IDOR 防止で非公開のまま、収録問題は公開 `/p/[id]`（**全504問の問題固有 OGP 画像**・新規ゲスト即起動・実 HTTP `404`）と単元ハブ `/u/[unitId]`（**168単元・30秒おさらい＋プリント/ミニテスト導線**）を共有（`sitemap.xml` **680 URL**）。自由入力は単元 URL へ安全にフォールバック |
 
 ---
 
@@ -238,13 +238,19 @@ pnpm wrangler secret put OPENAI_API_KEY --config dist/server/wrangler.json
 - [x] **Phase 4（Stripe 課金基盤・特商法/法務ページ整備）**: [`ADR-003`](docs/adr/003-stripe-parent-billing.md) に基づき D1 `0006_stripe_billing.sql`・Workers 互換 `constructEventAsync`（WebCrypto）・冪等 Webhook・ホスト型 Checkout/Portal API・`/pricing`・`/pricing/success`・`/tokutei`・`/terms`・`/privacy`・`/contact` を実装（本番アカウント有効化・`BILLING_CHECKOUT_ENABLED="true"` 公開済）
 - [x] **Phase 4（1タップ品質フィードバック＋匿名改善ダッシュボード CLI）**: D1 `0007_explanation_feedback.sql`・`POST /api/sessions/:id/feedback`（IDOR 404・日次30回制限・PII 自動マスク・サーバー側メタデータ導出）・カード下部の `ExplanationFeedbackBar`（わかった/わかりにくい/誤り・ネタバレ報告）・ゼロPII集計 CLI（`pnpm metrics` / `pnpm metrics:remote`）を実装
 - [x] **Phase 4（2021年改訂必修3単元追加 & 中2表示対応・現場目線文言調整）**: 数学（中1 `累積度数と累積相対度数`・中2 `四分位範囲と箱ひげ図`）と理科（中3 `ダニエル電池とイオンの移動`）を追加（計168単元 / DB 175単元・206エッジ・504問・504類題＝1,008題）。既存 `圧力`・`植物のつくり・光合成と呼吸` を DB ID 不変で中2フィルタ／`中1・中2` バッジに表示し、`AskForm` に丸写し防止の学習約束ガイド、`ExplanationFeedbackBar` の平易表現化を実施
-- [ ] **Phase 4（発展）**: 実 API キーでの `eval:4subj` / `eval:cross-family` 実測レポート取得・Google / パスキー OAuth 連携・フォールバック自己修復リトライ
+- [x] **Phase 4（SEO ハブ `/u/[unitId]` 168単元・テスト日/共有・SNS カード）**: Cloudflare Web Analytics（Cookie 不要）＋Google Search Console 登録、168 単元 SEO ハブ `/u/[unitId]`（JSON-LD・同単元3問・プリント/ミニテスト導線）、`sitemap.xml` 680 URL 化、テスト日カウントダウン（`.ics` 復習メモ）・`/scope` 範囲共有リンク・SNS 用 1080×1350 図解カード 10 枚を実装
+- [x] **Phase 4（初見体験・再訪問・離脱改善）**: ホーム 3 秒インタラクティブサンプルカード、Card 1+2 初期表示・類題常時解放・評価バーの Peak-End 誘導、再訪問「つづきから」1 行、OS 別ホーム画面追加ガイドを実装
+- [x] **Phase 4（Whyly Plus 強化 4 点・ゼロ AI コスト）**: A4 弱点克服プリント（`/practice/print`・別紙解答改ページ）、5 問類題ミニテスト（`/practice/mock-test`・複数問サーバー側 `403` 防御）、`/summary` 先回り弱点アラート（教科横断優先）、無料/Plus 境界と家族共有・1か月解約 FAQ を整備
+- [x] **Phase 4（ゼロ PII 異常ログ・匿名イベント・図/グラフ一時画像連携）**: D1 `0008_telemetry_events.sql`（`client_error_logs` / `ui_events`）・旧タブ `ChunkLoadError` 復旧バー・`pnpm metrics:remote` 統合、AI フォールバック高速化＆深掘り上位 5 問＋社会の解説改善、ならびに OCR `hasDiagram` 検出と解説 AI への一時画像連携（保存ゼロ・PII 警告時は初期オフ）を実装
+- [x] **Phase 4（SEO メタ情報 & `robots.ts` 最適化）**: `/practice`・`/ask` に固有 `title`/`description`/`canonical`、`/history`・`/summary` に `noindex` を付与し、`robots.ts` で `/s/`・`/history`・`/summary` を除外して 680 公開 URL へ巡回集中
+- [ ] **Phase 4（発展）**: 実 API キーでの `eval:4subj` / `eval:cross-family` 実測レポート取得・Google / パスキー OAuth 連携・Search Console インデックス推移と `ui_events` を踏まえた継続改善
 
 ---
 
 ## 🔮 今後の拡張方針（MVP 後）
 
-- **保護者向け価値・課金連携**: `learners.plan_tier` と `stumble_logs` を活かし、無料枠の回数制限緩和や週次つまずきレポート＋ Stripe 連携を接続可能
+- **データ駆動の継続改善**: 蓄積した `ui_events`・`client_error_logs`・`explanation_feedback` と Search Console の検索クエリ推移をもとに、週次で解説・導線・図解を改善
+- **任意アカウント連携の拡張**: 引き継ぎコード（80bit）に加え、希望者向けの Google / パスキー連携を検討
 
 ---
 

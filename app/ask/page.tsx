@@ -1,8 +1,16 @@
 import { AskForm } from '@/features/input/components/AskForm';
 import { ArrowLeft } from 'lucide-react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  title: '問題を質問する（テキスト・ノート写真）｜ワイリー（Whyly）',
+  description:
+    '中学5教科のわからない問題をテキストやノート写真で送ると、答えをいきなり出さず「なぜ？」がわかる段階的カードを作ります（元画像は非保存）。',
+  alternates: { canonical: '/ask' },
+};
 
 export default async function AskPage({
   searchParams,

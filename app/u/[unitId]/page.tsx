@@ -27,7 +27,7 @@ import {
 import { buildUnitShareContent } from '@/shared/share/share-utils';
 import { MathBlock, MathInlineText } from '@/shared/ui/MathMarkdown';
 import { ShareBar } from '@/shared/ui/ShareBar';
-import { ArrowLeft, ArrowRight, BookOpen } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, ClipboardCheck, Printer } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -187,7 +187,24 @@ export default async function UnitHubPage({
           ) : null}
         </section>
 
-        <div className="mt-6 border-t border-border-subtle pt-5">
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Link
+            href={`/practice/print?units=${encodeURIComponent(unit.id)}`}
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-3.5 text-xs font-semibold text-ink transition-colors hover:border-ink hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+          >
+            <Printer className="h-3.5 w-3.5 text-brand-700" aria-hidden="true" />
+            この単元の弱点プリント（A4）
+          </Link>
+          <Link
+            href={`/practice/mock-test?units=${encodeURIComponent(unit.id)}`}
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-3.5 text-xs font-semibold text-ink transition-colors hover:border-ink hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+          >
+            <ClipboardCheck className="h-3.5 w-3.5 text-insight-700" aria-hidden="true" />
+            この単元のミニテスト
+          </Link>
+        </div>
+
+        <div className="mt-5 border-t border-border-subtle pt-5">
           <ShareBar
             content={shareContent}
             label="この単元まとめを友達・保護者・SNSにシェア"

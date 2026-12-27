@@ -9,10 +9,18 @@ import { getLearnerSampleProgressMap } from '@/features/history/repositories/his
 import { findGuestLearnerIdReadOnly } from '@/shared/auth/resolve-learner';
 import { createDb } from '@/shared/db/client';
 import { ArrowLeft, Plus } from 'lucide-react';
+import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import Link from 'next/link';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  title: '中学5教科 学習ライブラリ（168単元・504問）｜ワイリー（Whyly）',
+  description:
+    '数学・英語・理科・社会・国語の全168単元・504問（類題504問）から、学年・分野・観点・テスト範囲で絞り込んで学べる無料ライブラリ。',
+  alternates: { canonical: '/practice' },
+};
 
 export default async function PracticePage({
   searchParams,

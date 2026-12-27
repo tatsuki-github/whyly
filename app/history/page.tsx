@@ -1,9 +1,16 @@
 import { DeviceSyncCard } from '@/features/history/components/DeviceSyncCard';
 import { HistoryPageClient } from '@/features/history/components/HistoryPageClient';
 import { ArrowRight, HeartHandshake } from 'lucide-react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  title: 'マイふりかえり｜ワイリー（Whyly）',
+  description: '解いた問題の学習履歴と土台単元 TOP3、端末間引き継ぎコードの管理画面。',
+  robots: { index: false, follow: false },
+};
 
 export default function HistoryPage() {
   return (
