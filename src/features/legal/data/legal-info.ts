@@ -68,7 +68,7 @@ export const TOKUSHOHO_ITEMS: readonly LegalKeyValueItem[] = [
 export const FINAL_CONFIRMATION_ITEMS: readonly LegalKeyValueItem[] = [
   {
     label: '契約種別・分量',
-    value: `${WHYLY_PLUS_PLAN.name}（1か月ごとの自動更新サブスクリプション・1アカウント）`,
+    value: `${WHYLY_PLUS_PLAN.name}（1か月ごとの自動更新プラン・1アカウント）`,
   },
   {
     label: '販売価格（税込）',
@@ -95,11 +95,11 @@ export const BILLING_FAQ_ITEMS: readonly { readonly q: string; readonly a: strin
   },
   {
     q: '保護者が子どもの代わりに申し込めますか？',
-    a: 'はい。Whyly Plus のお申し込み・お支払いは、保護者（法定代理人）または保護者の同意を得た方に限られます。カード情報・請求先メールは Stripe 側でのみ安全に管理され、ワイリー本体のデータベースには保存しません。',
+    a: 'はい。Whyly Plus のお申し込み・お支払いは、保護者（法定代理人）または保護者の同意を得た方に限られます。カード情報・請求先メールは Stripe 側でのみ安全に管理され、ワイリー側には保存しません。',
   },
   {
     q: 'ブラウザを変えたり端末を買い替えたら記録やプランは消えますか？',
-    a: 'マイふりかえり画面（/history#sync）で「80bit 引き継ぎコード（WHLY-…）」を発行して控えておけば、新しい端末や別のブラウザでも学習記録と Whyly Plus の利用権限をそのまま引き継げます。',
+    a: 'マイふりかえり画面（/history#sync）で「引き継ぎコード（WHLY-…）」を発行して控えておけば、新しい端末や別のブラウザでも学習記録と Whyly Plus の利用権限をそのまま引き継げます。',
   },
   {
     q: '支払い方法と領収書について',

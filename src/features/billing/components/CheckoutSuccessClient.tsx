@@ -53,9 +53,9 @@ export function CheckoutSuccessClient() {
           <CheckCircle2 className="mx-auto h-10 w-10 text-insight-600" aria-hidden="true" />
           <h1 className="font-editorial text-2xl font-bold text-ink">Whyly Plus へようこそ！</h1>
           <p className="text-xs leading-relaxed text-ink-secondary">
-            サブスクリプションが有効になりました。AI
-            解説・OCR・深掘り上限の拡大と、ふりかえりサマリーの期間拡張（30日 /
-            90日）をすぐにお使いいただけます。
+            月額プランが有効になりました。AI
+            解説・ノート写真の文字読み取り・深掘りの回数上限拡大と、ふりかえりサマリーの期間拡張（30日
+            / 90日）をすぐにお使いいただけます。
           </p>
         </div>
       ) : (
@@ -92,7 +92,7 @@ export function CheckoutSuccessClient() {
             <p className="leading-relaxed text-ink-secondary">
               ワイリーは個人情報を保存しない設計のため、端末変更やブラウザ履歴の削除に備えて{' '}
               <Link href="/history#sync" className="font-semibold text-brand-700 underline">
-                80bit 引き継ぎコード（WHLY-…）
+                引き継ぎコード（WHLY-…）
               </Link>{' '}
               を発行し、保護者の方のメモ等に控えておくと安心です。
             </p>

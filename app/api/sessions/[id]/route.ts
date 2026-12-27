@@ -49,7 +49,7 @@ export async function GET(
       throw new AppError({
         code: 'NOT_FOUND',
         status: 404,
-        title: 'セッションが見つかりません',
+        title: '学習カードが見つかりません',
         detail: 'この学習カードは見つからないか、別の端末で作成されたものです。',
       });
     }
@@ -207,8 +207,8 @@ export async function PATCH(
       throw new AppError({
         code: 'NOT_FOUND',
         status: 404,
-        title: 'セッションが見つかりません',
-        detail: '指定されたセッションが見つかりませんでした。',
+        title: '学習カードが見つかりません',
+        detail: '指定された学習カードは見つかりませんでした。',
       });
     }
 

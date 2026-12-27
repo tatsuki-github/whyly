@@ -31,15 +31,15 @@ export default function PrivacyPage() {
       <article className="space-y-7 rounded-xl border border-border-subtle bg-surface p-6 text-sm leading-[1.85] text-ink-secondary">
         <section className="space-y-2">
           <h2 className="font-editorial text-base font-bold text-ink">
-            1. 基本方針（ゼロPII 設計）
+            1. 基本方針（個人情報を極力持たない設計）
           </h2>
           <p>
             {LEGAL_META.serviceName}（運営：{LEGAL_META.operatorName}
             ）は、中学生が安心して学べるよう、
             <strong className="text-ink">
-              氏名・学校名・メールアドレスの登録欄を持たず、ノート元画像を本サービスのデータベースやストレージに保存しない設計
+              氏名・学校名・メールアドレスの登録欄を持たず、ノート元画像をワイリー側に保存しない設計
             </strong>
-            を採用しています。自由入力欄にお名前や学校名などの個人情報を書かないようご注意ください（メールアドレス・電話番号は検出時に自動マスクします）。
+            を採用しています。自由入力欄にお名前や学校名などの個人情報を書かないようご注意ください（メールアドレス・電話番号は検出時に自動で伏せ字にします）。
           </p>
         </section>
 
@@ -47,21 +47,17 @@ export default function PrivacyPage() {
           <h2 className="font-editorial text-base font-bold text-ink">2. 取り扱う情報</h2>
           <ul className="list-disc space-y-1.5 pl-5">
             <li>
-              <strong className="text-ink">匿名セッション識別子：</strong>署名付き Cookie の SHA-256
-              ハッシュおよび任意の引き継ぎコードのハッシュ値（生値は非保存）
+              <strong className="text-ink">端末の識別情報：</strong>偽造防止の署名付き Cookie
+              および任意の引き継ぎコードを元の文字列に戻せない形へ変換した値（元のコードは非保存）
             </li>
             <li>
               <strong className="text-ink">学習記録：</strong>
-              入力された問題文・ミニ先生チェックの短い説明文（メールアドレス・電話番号パターン検出時は自動マスク）、つまずき種別、カード進捗、1タップ深掘り結果、テスト範囲ピン留め情報（
-              <code className="rounded bg-surface-muted px-1 py-0.5 font-mono text-xs text-ink">
-                learner_exam_scopes
-              </code>
-              ）、保護者向け共有リンク設定（トークンはハッシュ保存）、類題の自己チェック結果、解説カードへの匿名フィードバック（評価・理由タグ・任意メモはメール・電話番号を自動マスク）
+              入力された問題文・ミニ先生チェックの短い説明文（メールアドレス・電話番号は検出時に自動で伏せ字化）、つまずき種別、カード進捗、1タップ深掘り結果、テスト範囲ピン留め情報、保護者向け共有リンク設定（リンクの鍵は元の文字列に戻せない形で保存）、類題の自己チェック結果、解説カードへの匿名フィードバック（評価・理由タグ・任意メモはメール・電話番号を自動で伏せ字化）
             </li>
             <li>
-              <strong className="text-ink">ノート写真（OCR 利用時）：</strong>
-              端末内で縮小後、外部の AI API（Google Gemini API
-              等）へ一時送信してメモリ上で文字起こしを行います。本サービスのデータベースやストレージには元画像を一切保存せず即時破棄します
+              <strong className="text-ink">ノート写真（写真からの文字読み取り利用時）：</strong>
+              端末内で縮小後、外部の AI サービス（Google Gemini
+              等）へ一時送信して文字起こしを行います。元画像はワイリー側に一切保存せず、読み取り後にすぐ破棄します
             </li>
             <li>
               <strong className="text-ink">有料プラン決済情報：</strong>本サービス側には Stripe
@@ -70,9 +66,9 @@ export default function PrivacyPage() {
               Stripe 側でのみ管理します
             </li>
             <li>
-              <strong className="text-ink">アクセスログ・運用ログ：</strong>
-              不正利用・レート制限判定のためにハッシュ化された IP アドレス、内部の匿名
-              UUID（学習者・セッション識別用）、リクエスト ID、遅延・エラーログ
+              <strong className="text-ink">アクセス・運用記録：</strong>
+              不正利用防止や回数制限のために元の値に戻せない形へ変換した IP
+              アドレス、匿名の内部識別番号、処理時間・エラー記録
             </li>
           </ul>
         </section>
@@ -83,7 +79,7 @@ export default function PrivacyPage() {
             <li>段階的解説カード・図解・類題・ふりかえりサマリーの提供</li>
             <li>端末間引き継ぎ・保護者向け期限付き共有リンクの提供</li>
             <li>有料プラン（Whyly Plus）の契約管理・利用上限の適用</li>
-            <li>品質改善・不正アクセス防止・レート制限の運用</li>
+            <li>品質改善・不正アクセス防止・利用回数の管理</li>
           </ul>
         </section>
 
@@ -93,16 +89,17 @@ export default function PrivacyPage() {
           </h2>
           <p>
             本サービスは機能提供のため以下の外部サービスを利用しており、米国等の日本国外のサーバーで処理される場合があります。各社のプライバシーポリシーおよびセキュリティ基準に基づき処理され、法令に基づく場合を除き、本人の同意なく第三者へ販売・提供することはありません。外部
-            AI API における入力データの保持・モデル学習への利用有無は各提供事業者の API
-            利用規約・契約プランに従います（氏名・学校名・第三者の個人情報を含む問題や画像の送信はお控えください）。
+            AI
+            サービスにおける入力データの保持・モデル学習への利用有無は各提供事業者の利用規約・契約プランに従います（氏名・学校名・第三者の個人情報を含む問題や画像の送信はお控えください）。
           </p>
           <ul className="list-disc space-y-1 pl-5">
-            <li>Cloudflare, Inc.（ホスティング・D1 データベース・Workers AI／米国等）</li>
-            <li>Google LLC（Gemini API：テキスト解説・OCR 抽出処理／米国等）</li>
+            <li>Cloudflare, Inc.（サイト配信・データ保管・補助 AI 処理／米国等）</li>
+            <li>Google LLC（Gemini：解説文の作成・写真の文字読み取り／米国等）</li>
             <li>
-              OpenAI, L.L.C.（API キー設定時のフォールバック：テキスト解説・OCR 抽出処理／米国等）
+              OpenAI, L.L.C.（予備の AI
+              として利用する場合：解説文の作成・写真の文字読み取り／米国等）
             </li>
-            <li>Stripe, Inc.（有料プラン決済・サブスクリプション管理・領収書発行／米国等）</li>
+            <li>Stripe, Inc.（有料プラン決済・月額プラン管理・領収書発行／米国等）</li>
           </ul>
         </section>
 
@@ -115,7 +112,7 @@ export default function PrivacyPage() {
             <code className="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-xs text-ink">
               HttpOnly; SameSite=Lax
             </code>{' '}
-            Cookie、ならびにテスト範囲ピン留めの表示キャッシュ目的で{' '}
+            Cookie、ならびにテスト範囲ピン留めの表示を保つ目的で{' '}
             <code className="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-xs text-ink">
               localStorage
             </code>{' '}

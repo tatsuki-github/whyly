@@ -63,7 +63,7 @@ export async function POST(
       throw new AppError({
         code: 'NOT_FOUND',
         status: 404,
-        title: 'セッションが見つかりません',
+        title: '学習カードが見つかりません',
         detail: '指定された学習カードは見つかりませんでした。',
       });
     }

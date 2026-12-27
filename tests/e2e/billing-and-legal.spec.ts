@@ -39,7 +39,7 @@ test.describe('Whyly mobile (375px) billing & legal compliance pages', () => {
       {
         label: 'プライバシーポリシー',
         path: '/privacy',
-        mustContain: ['ゼロPII', 'Stripe', 'Cloudflare', 'Google'],
+        mustContain: ['個人情報を極力持たない設計', 'Stripe', 'Cloudflare', 'Google'],
       },
       {
         label: 'お問い合わせ',

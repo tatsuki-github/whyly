@@ -42,7 +42,7 @@ export async function evaluateMiniTeacherAttempt(params: {
     throw new AppError({
       code: 'NOT_FOUND',
       status: 404,
-      title: 'セッションが見つかりません',
+      title: '学習カードが見つかりません',
       detail: 'URLを確認してもう一度開いてみてね。',
     });
   }

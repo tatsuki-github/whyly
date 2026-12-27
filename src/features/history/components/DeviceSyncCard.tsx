@@ -297,8 +297,7 @@ export function DeviceSyncCard() {
       ) : null}
 
       <p className="mt-4 border-t border-border-subtle pt-3 text-[11px] text-ink-muted">
-        ※ サーバーにはコードのハッシュ値のみ保存します（生コードは保存しません）。Google /
-        パスキー連携も今後拡張できる設計です。
+        ※ コードそのものは保存せず、元の文字に戻せない形に変換して安全に管理しています。
       </p>
     </section>
   );

@@ -866,8 +866,7 @@ export function WhyCardDeck({ initial }: { initial: SessionClientData }) {
       />
 
       <p className="text-center text-[11px] text-ink-muted">
-        生成元: {initial.cacheHit ? '事前キャッシュ' : initial.modelName} ・ 応答{' '}
-        {initial.latencyMs}ms
+        {initial.cacheHit ? '収録済みの解説を表示' : 'AIが作成した解説を表示'}
       </p>
 
       <QuickReviewModal unit={activePrereq} onClose={() => setOpenPrereqId(null)} />
