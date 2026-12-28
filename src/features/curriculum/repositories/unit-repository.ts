@@ -74,12 +74,30 @@ export async function listUnitsBySubject(
     .all();
 }
 
-export async function listActiveSampleProblems(
-  db: WhylyDb,
-  subjectId?: string,
-  limit?: number,
-): Promise<readonly SampleProblemRecord[]> {
-  const selectQuery = db
+const ACTIVE_SAMPLES_CACHE_TTL_MS = 10 * 60 * 1000;
+
+let activeSamplesCache: {
+  readonly items: readonly SampleProblemRecord[];
+  readonly expiresAtMs: number;
+} | null = null;
+let activeSamplesInFlight: Promise<readonly SampleProblemRecord[]> | null = null;
+
+export function clearActiveSampleProblemsCache(): void {
+  activeSamplesCache = null;
+  activeSamplesInFlight = null;
+}
+
+async function loadAllActiveSampleProblems(db: WhylyDb): Promise<readonly SampleProblemRecord[]> {
+  const nowMs = Date.now();
+  if (activeSamplesCache && nowMs < activeSamplesCache.expiresAtMs) {
+    return activeSamplesCache.items;
+  }
+
+  if (activeSamplesInFlight) {
+    return activeSamplesInFlight;
+  }
+
+  const pending = db
     .select({
       id: sampleProblems.id,
       subjectId: sampleProblems.subjectId,
@@ -96,21 +114,46 @@ export async function listActiveSampleProblems(
       displayOrder: sampleProblems.displayOrder,
     })
     .from(sampleProblems)
-    .innerJoin(units, eq(sampleProblems.unitId, units.id));
+    .innerJoin(units, eq(sampleProblems.unitId, units.id))
+    .orderBy(asc(sampleProblems.displayOrder))
+    .all()
+    .then((rows) => {
+      const normalized = Object.freeze(
+        rows.map((row) =>
+          Object.freeze({
+            ...row,
+            difficulty: (row.difficulty === 1 || row.difficulty === 3
+              ? row.difficulty
+              : 2) as ProblemDifficulty,
+          }),
+        ),
+      );
+      activeSamplesCache = {
+        items: normalized,
+        expiresAtMs: Date.now() + ACTIVE_SAMPLES_CACHE_TTL_MS,
+      };
+      return normalized;
+    })
+    .finally(() => {
+      activeSamplesInFlight = null;
+    });
 
-  const filteredQuery = subjectId
-    ? selectQuery.where(eq(sampleProblems.subjectId, subjectId))
-    : selectQuery;
-  const orderedQuery = filteredQuery.orderBy(asc(sampleProblems.displayOrder));
+  activeSamplesInFlight = pending;
+  return pending;
+}
 
-  const rows =
-    limit !== undefined ? await orderedQuery.limit(limit).all() : await orderedQuery.all();
-  return rows.map((row) => ({
-    ...row,
-    difficulty: (row.difficulty === 1 || row.difficulty === 3
-      ? row.difficulty
-      : 2) as ProblemDifficulty,
-  }));
+/**
+ * Returns active sample catalog rows backed by an isolate-local TTL cache (public non-PII data).
+ * Dramatically cuts D1 row reads on high-traffic routes (/, /practice, /p/[id], /api/sessions/[id]).
+ */
+export async function listActiveSampleProblems(
+  db: WhylyDb,
+  subjectId?: string,
+  limit?: number,
+): Promise<readonly SampleProblemRecord[]> {
+  const all = await loadAllActiveSampleProblems(db);
+  const filtered = subjectId ? all.filter((row) => row.subjectId === subjectId) : all;
+  return limit !== undefined ? filtered.slice(0, limit) : filtered;
 }
 
 export async function listActiveSampleProblemsByUnitId(

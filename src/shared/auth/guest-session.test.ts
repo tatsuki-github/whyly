@@ -4,6 +4,7 @@ import {
   generateGuestToken,
   hashGuestToken,
   parseCookieHeader,
+  shouldRefreshLastActive,
   signGuestToken,
   verifySignedGuestToken,
 } from './guest-session';
@@ -47,5 +48,15 @@ describe('guest-session HMAC token handling', () => {
     expect(setCookie).toContain('HttpOnly');
     expect(setCookie).toContain('SameSite=Lax');
     expect(setCookie).toContain('Secure');
+  });
+
+  it('throttles lastActiveAt writes to once per 10 minutes', () => {
+    const nowMs = Date.parse('2026-12-28T11:30:00.000Z');
+    expect(shouldRefreshLastActive('2026-12-28T11:29:30.000Z', nowMs)).toBe(false);
+    expect(shouldRefreshLastActive('2026-12-28T11:20:00.001Z', nowMs)).toBe(false);
+    expect(shouldRefreshLastActive('2026-12-28T11:20:00.000Z', nowMs)).toBe(true);
+    expect(shouldRefreshLastActive('2026-12-28T10:00:00.000Z', nowMs)).toBe(true);
+    expect(shouldRefreshLastActive(null, nowMs)).toBe(true);
+    expect(shouldRefreshLastActive('not-a-date', nowMs)).toBe(true);
   });
 });

@@ -8,6 +8,7 @@ import {
   generateGuestToken,
   hashGuestToken,
   parseCookieHeader,
+  shouldRefreshLastActive,
   signGuestToken,
   verifySignedGuestToken,
 } from './guest-session';
@@ -21,23 +22,43 @@ export interface ResolvedLearner {
 async function lookupLearnerByTokenHash(
   db: WhylyDb,
   tokenHash: string,
-): Promise<{ readonly learnerId: string; readonly matchedDeviceToken: boolean } | null> {
+): Promise<{
+  readonly learnerId: string;
+  readonly matchedDeviceToken: boolean;
+  readonly learnerLastActiveAt: string | null;
+  readonly deviceLastActiveAt: string | null;
+} | null> {
   const primary = await db
-    .select({ id: learners.id })
+    .select({ id: learners.id, lastActiveAt: learners.lastActiveAt })
     .from(learners)
     .where(eq(learners.anonymousTokenHash, tokenHash))
     .get();
   if (primary) {
-    return { learnerId: primary.id, matchedDeviceToken: false };
+    return {
+      learnerId: primary.id,
+      matchedDeviceToken: false,
+      learnerLastActiveAt: primary.lastActiveAt,
+      deviceLastActiveAt: null,
+    };
   }
 
   const device = await db
-    .select({ learnerId: learnerDeviceTokens.learnerId })
+    .select({
+      learnerId: learnerDeviceTokens.learnerId,
+      deviceLastActiveAt: learnerDeviceTokens.lastActiveAt,
+      learnerLastActiveAt: learners.lastActiveAt,
+    })
     .from(learnerDeviceTokens)
+    .innerJoin(learners, eq(learnerDeviceTokens.learnerId, learners.id))
     .where(eq(learnerDeviceTokens.tokenHash, tokenHash))
     .get();
   if (device) {
-    return { learnerId: device.learnerId, matchedDeviceToken: true };
+    return {
+      learnerId: device.learnerId,
+      matchedDeviceToken: true,
+      learnerLastActiveAt: device.learnerLastActiveAt,
+      deviceLastActiveAt: device.deviceLastActiveAt,
+    };
   }
 
   return null;
@@ -70,9 +91,15 @@ export async function resolveGuestLearner(request: Request, db: WhylyDb): Promis
     const match = await lookupLearnerByTokenHash(db, tokenHash);
 
     if (match) {
-      const now = new Date().toISOString();
-      await db.update(learners).set({ lastActiveAt: now }).where(eq(learners.id, match.learnerId));
-      if (match.matchedDeviceToken) {
+      const nowMs = Date.now();
+      const now = new Date(nowMs).toISOString();
+      if (shouldRefreshLastActive(match.learnerLastActiveAt, nowMs)) {
+        await db
+          .update(learners)
+          .set({ lastActiveAt: now })
+          .where(eq(learners.id, match.learnerId));
+      }
+      if (match.matchedDeviceToken && shouldRefreshLastActive(match.deviceLastActiveAt, nowMs)) {
         await db
           .update(learnerDeviceTokens)
           .set({ lastActiveAt: now })

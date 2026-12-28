@@ -97,3 +97,16 @@ export function buildGuestCookieHeader(signedValue: string, isSecure: boolean): 
   if (isSecure) attrs.push('Secure');
   return attrs.join('; ');
 }
+
+export const LAST_ACTIVE_REFRESH_INTERVAL_MS = 10 * 60 * 1000;
+
+export function shouldRefreshLastActive(
+  lastActiveIso: string | null | undefined,
+  nowMs: number,
+  intervalMs = LAST_ACTIVE_REFRESH_INTERVAL_MS,
+): boolean {
+  if (!lastActiveIso) return true;
+  const lastMs = Date.parse(lastActiveIso);
+  if (!Number.isFinite(lastMs)) return true;
+  return nowMs - lastMs >= intervalMs;
+}
