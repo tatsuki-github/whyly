@@ -14,10 +14,11 @@ import {
 import { IMAGE_EXTRACTION_JSON_SCHEMA } from '@/shared/ai/json-schema';
 import { generateStructuredObject } from '@/shared/ai/llm-client';
 import { attachGuestCookie, resolveGuestLearner } from '@/shared/auth/resolve-learner';
+import { getHashedClientIpIdentifier } from '@/shared/auth/sync-and-share';
 import { createDb } from '@/shared/db/client';
 import { AppError, createRequestId, toProblemResponse } from '@/shared/errors/app-error';
 import { logInfo } from '@/shared/logging/logger';
-import { enforceDailyRateLimit } from '@/shared/security/rate-limit';
+import { enforceAiCallGuardrails } from '@/shared/security/ai-guardrails';
 
 export async function POST(request: Request): Promise<Response> {
   const requestId = createRequestId();
@@ -37,12 +38,15 @@ export async function POST(request: Request): Promise<Response> {
     const learner = await resolveGuestLearner(request, db);
 
     const planTier = await getLearnerPlanTier(db, learner.learnerId);
-    await enforceDailyRateLimit({
+    const ipHash = await getHashedClientIpIdentifier(request);
+    await enforceAiCallGuardrails({
       d1: env.DB,
       scope: 'ocr',
-      identifier: learner.learnerId,
-      maxPerDay: getDailyLimitForPlan('ocr', planTier),
+      learnerId: learner.learnerId,
+      ipHash,
       planTier,
+      learnerMaxPerDay: getDailyLimitForPlan('ocr', planTier),
+      requestId,
     });
 
     // Image is processed strictly in-memory and never persisted to DB or storage

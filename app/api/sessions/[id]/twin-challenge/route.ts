@@ -5,6 +5,7 @@ import {
   updateTwinSelfCheck,
 } from '@/features/twin-challenge/services/twin-challenge-service';
 import { attachGuestCookie, resolveGuestLearner } from '@/shared/auth/resolve-learner';
+import { getHashedClientIpIdentifier } from '@/shared/auth/sync-and-share';
 import { createDb } from '@/shared/db/client';
 import { AppError, createRequestId, toProblemResponse } from '@/shared/errors/app-error';
 
@@ -17,11 +18,13 @@ export async function POST(
     const { id } = await context.params;
     const db = createDb(env.DB);
     const learner = await resolveGuestLearner(request, db);
+    const ipHash = await getHashedClientIpIdentifier(request);
 
     const twin = await createOrGetTwinChallenge({
       d1: env.DB,
       db,
       learnerId: learner.learnerId,
+      ipHash,
       sessionId: id,
       requestId,
     });

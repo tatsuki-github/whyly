@@ -26,8 +26,8 @@ import { sanitizeExplanationArtifacts } from '@/shared/ai/providers';
 import type { WhylyDb } from '@/shared/db/client';
 import { explanationCache, learningSessions, stumbleLogs } from '@/shared/db/schema';
 import { logInfo, logWarn } from '@/shared/logging/logger';
+import { enforceAiCallGuardrails } from '@/shared/security/ai-guardrails';
 import { detectAndMaskPii } from '@/shared/security/pii-guard';
-import { enforceDailyRateLimit } from '@/shared/security/rate-limit';
 import { and, eq, gt, sql } from 'drizzle-orm';
 
 export function stripAnswerPath(full: WhylyExplanation): PublicExplanation {
@@ -122,6 +122,7 @@ export async function createExplanationSession(params: {
   readonly d1: D1Database;
   readonly db: WhylyDb;
   readonly learnerId: string;
+  readonly ipHash: string;
   readonly requestId: string;
   readonly input: CreateSessionRequest;
 }): Promise<CreatedSessionResult> {
@@ -178,12 +179,14 @@ export async function createExplanationSession(params: {
   } else {
     // Only count non-cached LLM calls against the learner's daily limit
     const planTier = await getLearnerPlanTier(params.db, params.learnerId);
-    await enforceDailyRateLimit({
+    await enforceAiCallGuardrails({
       d1: params.d1,
       scope: 'explain',
-      identifier: params.learnerId,
-      maxPerDay: getDailyLimitForPlan('explain', planTier),
+      learnerId: params.learnerId,
+      ipHash: params.ipHash,
       planTier,
+      learnerMaxPerDay: getDailyLimitForPlan('explain', planTier),
+      requestId: params.requestId,
     });
 
     const catalogUnits = await listUnitsBySubject(params.db, params.input.subjectId);

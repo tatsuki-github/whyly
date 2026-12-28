@@ -13,10 +13,11 @@ import { AnswerPathSchema, PublicExplanationSchema } from '@/features/explanatio
 import { buildRephrasePrompts } from '@/features/explanation/prompts/rephrase.v1';
 import { generateStructuredObject } from '@/shared/ai/llm-client';
 import { attachGuestCookie, resolveGuestLearner } from '@/shared/auth/resolve-learner';
+import { getHashedClientIpIdentifier } from '@/shared/auth/sync-and-share';
 import { createDb } from '@/shared/db/client';
 import { learningSessions, sessionRephrases } from '@/shared/db/schema';
 import { AppError, createRequestId, toProblemResponse } from '@/shared/errors/app-error';
-import { enforceDailyRateLimit } from '@/shared/security/rate-limit';
+import { enforceAiCallGuardrails } from '@/shared/security/ai-guardrails';
 import { and, eq } from 'drizzle-orm';
 
 const SAFE_FALLBACK_REPHRASE: RephraseOutput = {
@@ -88,12 +89,15 @@ export async function POST(
     }
 
     const planTier = await getLearnerPlanTier(db, learner.learnerId);
-    await enforceDailyRateLimit({
+    const ipHash = await getHashedClientIpIdentifier(request);
+    await enforceAiCallGuardrails({
       d1: env.DB,
       scope: 'rephrase',
-      identifier: learner.learnerId,
-      maxPerDay: getDailyLimitForPlan('rephrase', planTier),
+      learnerId: learner.learnerId,
+      ipHash,
       planTier,
+      learnerMaxPerDay: getDailyLimitForPlan('rephrase', planTier),
+      requestId,
     });
 
     const subject = getSubjectMeta(session.subjectId);

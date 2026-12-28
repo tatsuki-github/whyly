@@ -21,7 +21,7 @@ import type { WhylyDb } from '@/shared/db/client';
 import { learningSessions, stumbleLogs, twinChallenges } from '@/shared/db/schema';
 import { AppError } from '@/shared/errors/app-error';
 import { logInfo } from '@/shared/logging/logger';
-import { enforceDailyRateLimit } from '@/shared/security/rate-limit';
+import { enforceAiCallGuardrails } from '@/shared/security/ai-guardrails';
 import { and, eq } from 'drizzle-orm';
 
 function toPublicTwin(row: typeof twinChallenges.$inferSelect): TwinChallengePublic {
@@ -56,6 +56,7 @@ export async function createOrGetTwinChallenge(params: {
   readonly d1: D1Database;
   readonly db: WhylyDb;
   readonly learnerId: string;
+  readonly ipHash: string;
   readonly sessionId: string;
   readonly requestId: string;
 }): Promise<TwinChallengePublic> {
@@ -110,12 +111,14 @@ export async function createOrGetTwinChallenge(params: {
     modelName = 'curated-twin-v1';
   } else {
     const planTier = await getLearnerPlanTier(params.db, params.learnerId);
-    await enforceDailyRateLimit({
+    await enforceAiCallGuardrails({
       d1: params.d1,
       scope: 'twin_challenge',
-      identifier: params.learnerId,
-      maxPerDay: getDailyLimitForPlan('twin_challenge', planTier),
+      learnerId: params.learnerId,
+      ipHash: params.ipHash,
       planTier,
+      learnerMaxPerDay: getDailyLimitForPlan('twin_challenge', planTier),
+      requestId: params.requestId,
     });
 
     const unit = await getUnitById(params.db, session.identifiedUnitId);

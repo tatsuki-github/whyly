@@ -14,14 +14,15 @@ import type { WhylyDb } from '@/shared/db/client';
 import { learningSessions, miniTeacherAttempts, stumbleLogs } from '@/shared/db/schema';
 import { AppError } from '@/shared/errors/app-error';
 import { logInfo } from '@/shared/logging/logger';
+import { enforceAiCallGuardrails } from '@/shared/security/ai-guardrails';
 import { detectAndMaskPii } from '@/shared/security/pii-guard';
-import { enforceDailyRateLimit } from '@/shared/security/rate-limit';
 import { and, eq } from 'drizzle-orm';
 
 export async function evaluateMiniTeacherAttempt(params: {
   readonly d1: D1Database;
   readonly db: WhylyDb;
   readonly learnerId: string;
+  readonly ipHash: string;
   readonly sessionId: string;
   readonly explanationText: string;
   readonly requestId: string;
@@ -48,12 +49,14 @@ export async function evaluateMiniTeacherAttempt(params: {
   }
 
   const planTier = await getLearnerPlanTier(params.db, params.learnerId);
-  await enforceDailyRateLimit({
+  await enforceAiCallGuardrails({
     d1: params.d1,
     scope: 'mini_teacher',
-    identifier: params.learnerId,
-    maxPerDay: getDailyLimitForPlan('mini_teacher', planTier),
+    learnerId: params.learnerId,
+    ipHash: params.ipHash,
     planTier,
+    learnerMaxPerDay: getDailyLimitForPlan('mini_teacher', planTier),
+    requestId: params.requestId,
   });
 
   const unit = await getUnitById(params.db, session.identifiedUnitId);
