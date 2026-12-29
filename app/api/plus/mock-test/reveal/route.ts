@@ -1,8 +1,5 @@
 import { env } from 'cloudflare:workers';
-import {
-  loadPlusStudyContext,
-  revealMockTestAnswers,
-} from '@/features/plus/repositories/plus-study-repository';
+import { revealMockTestAnswers } from '@/features/plus/repositories/plus-study-repository';
 import { createDb } from '@/shared/db/client';
 import { AppError, createRequestId, toProblemResponse } from '@/shared/errors/app-error';
 import { z } from 'zod';
@@ -29,21 +26,6 @@ export async function POST(request: Request): Promise<Response> {
     }
 
     const db = createDb(env.DB);
-    const context = await loadPlusStudyContext({
-      cookieHeader: request.headers.get('cookie'),
-      d1: env.DB,
-      db,
-    });
-
-    if (context.planTier !== 'plus' && parsed.data.sampleIds.length > 1) {
-      throw new AppError({
-        code: 'FORBIDDEN',
-        status: 403,
-        title: 'Whyly Plus 限定機能です',
-        detail: '5問まとめて本番形式の採点は Whyly Plus（月額 ¥480）でご利用いただけます。',
-      });
-    }
-
     const answers = await revealMockTestAnswers({
       db,
       sampleIds: parsed.data.sampleIds,

@@ -1,8 +1,10 @@
 'use client';
 
-import type { SummaryWindowDays } from '@/features/billing/domain/plans';
 import { WeeklySummaryView } from '@/features/summary/components/WeeklySummaryView';
-import type { WeeklySummaryPayload } from '@/features/summary/domain/weekly-summary';
+import type {
+  SummaryWindowDays,
+  WeeklySummaryPayload,
+} from '@/features/summary/domain/weekly-summary';
 import { useEffect, useState } from 'react';
 
 type SummaryState =
@@ -63,7 +65,7 @@ export function SummaryPageClient() {
     <WeeklySummaryView
       summary={state.data}
       selectedDays={windowDays}
-      onChangeDays={state.data.planTier === 'plus' ? setWindowDays : undefined}
+      onChangeDays={setWindowDays}
     />
   );
 }

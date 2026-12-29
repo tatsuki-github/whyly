@@ -108,14 +108,16 @@ test.describe('Whyly mobile (375px) SEO unit hubs (/u/[unitId]), enriched /p/[id
     expect(pageErrors).toEqual([]);
   });
 
-  test('sitemap.xml が 680 URL（8静的＋168単元＋504問題）を返し、小学校前提単元を含まない', async ({
+  test('sitemap.xml が 678 URL（6静的＋168単元＋504問題）を返し、小学校前提単元を含まない', async ({
     request,
   }) => {
     const res = await request.get('/sitemap.xml');
     expect(res.status()).toBe(200);
     const xml = await res.text();
     const locCount = (xml.match(/<loc>/g) ?? []).length;
-    expect(locCount).toBe(680);
+    expect(locCount).toBe(678);
+    expect(xml).not.toContain('https://whyly.dev/pricing</loc>');
+    expect(xml).not.toContain('https://whyly.dev/tokutei</loc>');
     expect(xml).toContain('https://whyly.dev/u/j2_linear_function');
     expect(xml).toContain('https://whyly.dev/u/sci_j3_daniell_cell');
     expect(xml).toContain('https://whyly.dev/p/sample_j2_box_plot_kb');

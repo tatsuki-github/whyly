@@ -15,7 +15,6 @@ import {
   CheckCircle2,
   Clock,
   HelpCircle,
-  Lock,
   RefreshCw,
   RotateCcw,
 } from 'lucide-react';
@@ -23,8 +22,6 @@ import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 
 interface MockTestApiResponse {
-  readonly planTier: 'free' | 'plus';
-  readonly previewOnly: boolean;
   readonly fullQuestionCount: number;
   readonly pinnedUnitCount: number;
   readonly questions: readonly MockTestQuestionPublic[];
@@ -259,28 +256,6 @@ export function MockTestClient({
             もう一度読み込む
           </button>
         </div>
-      ) : null}
-
-      {activeData?.previewOnly ? (
-        <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-200 bg-brand-50/70 p-4">
-          <div className="flex min-w-0 items-start gap-2.5">
-            <Lock className="mt-0.5 h-4 w-4 shrink-0 text-brand-700" aria-hidden="true" />
-            <div className="min-w-0 space-y-0.5">
-              <p className="text-sm font-bold text-ink">1問お試しモード</p>
-              <p className="text-xs leading-relaxed text-ink-secondary">
-                5問本番形式・弱点単元の自動処方は Whyly Plus（月額
-                ¥480・いつでも解約可）で使えます。
-              </p>
-            </div>
-          </div>
-          <Link
-            href="/pricing"
-            className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-lg bg-ink px-4 text-xs font-semibold text-white transition-colors hover:bg-brand-700"
-          >
-            プランを見る
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </Link>
-        </section>
       ) : null}
 
       {activeData && activeData.questions.length === 0 ? (

@@ -82,7 +82,6 @@ describe('formatMetricsMarkdown', () => {
         feedbackHelpful: 3,
         feedbackUnclear: 1,
         feedbackIssue: 1,
-        activeSubscriptions: 1,
         cacheHitSessions: 7,
       },
       topLearnerSessions: 5,
@@ -102,7 +101,6 @@ describe('formatMetricsMarkdown', () => {
         feedbackHelpful: 1,
         feedbackUnclear: 0,
         feedbackIssue: 0,
-        activeSubscriptions: 1,
         cacheHitSessions: 4,
       },
       bySubject: [

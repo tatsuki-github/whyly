@@ -1,6 +1,4 @@
 import { env } from 'cloudflare:workers';
-import { getDailyLimitForPlan } from '@/features/billing/domain/entitlements';
-import { getLearnerPlanTier } from '@/features/billing/repositories/billing-repository';
 import { getSubjectMeta } from '@/features/curriculum/domain/subjects';
 import {
   REPHRASE_JSON_SCHEMA,
@@ -88,15 +86,12 @@ export async function POST(
       return attachGuestCookie(response, learner.setCookieHeader);
     }
 
-    const planTier = await getLearnerPlanTier(db, learner.learnerId);
     const ipHash = await getHashedClientIpIdentifier(request);
     await enforceAiCallGuardrails({
       d1: env.DB,
       scope: 'rephrase',
       learnerId: learner.learnerId,
       ipHash,
-      planTier,
-      learnerMaxPerDay: getDailyLimitForPlan('rephrase', planTier),
       requestId,
     });
 

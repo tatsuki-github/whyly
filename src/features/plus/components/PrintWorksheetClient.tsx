@@ -5,13 +5,11 @@ import { SUBJECT_LIST, getSubjectMeta } from '@/features/curriculum/domain/subje
 import type { WorksheetItemDto } from '@/features/plus/domain/plus-study';
 import { trackUiEvent } from '@/shared/telemetry/client';
 import { MathBlock, MathInlineText } from '@/shared/ui/MathMarkdown';
-import { ArrowRight, BookOpen, Lock, Printer, RefreshCw } from 'lucide-react';
+import { BookOpen, Printer, RefreshCw } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 
 interface WorksheetApiResponse {
-  readonly planTier: 'free' | 'plus';
-  readonly previewOnly: boolean;
   readonly totalAvailable: number;
   readonly pinnedUnitCount: number;
   readonly items: readonly WorksheetItemDto[];
@@ -124,7 +122,7 @@ export function PrintWorksheetClient({
             })}
           </div>
 
-          {state.status === 'ready' && !state.data.previewOnly ? (
+          {state.status === 'ready' && state.data.items.length > 0 ? (
             <button
               type="button"
               onClick={() => {
@@ -185,28 +183,6 @@ export function PrintWorksheetClient({
 
       {state.status === 'ready' && state.data.items.length > 0 ? (
         <>
-          {state.data.previewOnly ? (
-            <section className="no-print flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-200 bg-brand-50/70 p-4">
-              <div className="flex min-w-0 items-start gap-2.5">
-                <Lock className="mt-0.5 h-4 w-4 shrink-0 text-brand-700" aria-hidden="true" />
-                <div className="min-w-0 space-y-0.5">
-                  <p className="text-sm font-bold text-ink">お試しプレビュー（1問）</p>
-                  <p className="text-xs leading-relaxed text-ink-secondary">
-                    A4 10問シート・別紙解説付きは Whyly Plus（月額
-                    ¥480・いつでも解約可）で印刷できます。
-                  </p>
-                </div>
-              </div>
-              <Link
-                href="/pricing"
-                className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-lg bg-ink px-4 text-xs font-semibold text-white transition-colors hover:bg-brand-700"
-              >
-                プランを見る
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
-            </section>
-          ) : null}
-
           {/* Page 1: Printable Question Sheet */}
           <article className="space-y-5 rounded-xl border border-border-subtle bg-surface p-5 shadow-[var(--shadow-card)] print:rounded-none print:border-0 print:p-0 print:shadow-none">
             <header className="flex flex-wrap items-end justify-between gap-3 border-b-2 border-ink pb-3">
@@ -215,8 +191,7 @@ export function PrintWorksheetClient({
                   ワイリー（Whyly）弱点克服プリント
                 </p>
                 <h2 className="font-editorial text-xl font-bold text-ink">
-                  {subjectLabel} 類題チェックシート
-                  {state.data.previewOnly ? '（1問お試し）' : `（全${state.data.items.length}問）`}
+                  {subjectLabel} 類題チェックシート（全{state.data.items.length}問）
                 </h2>
               </div>
               <div className="flex flex-wrap items-center gap-4 text-xs text-ink-secondary">
@@ -271,8 +246,7 @@ export function PrintWorksheetClient({
                 別紙（答え・解説・30秒おさらい）
               </p>
               <h2 className="font-editorial text-xl font-bold text-ink">
-                解答シート：{subjectLabel}
-                {state.data.previewOnly ? '（1問お試し）' : `（全${state.data.items.length}問）`}
+                解答シート：{subjectLabel}（全{state.data.items.length}問）
               </h2>
             </header>
 

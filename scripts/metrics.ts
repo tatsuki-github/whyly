@@ -70,7 +70,6 @@ function main(): void {
       (SELECT COUNT(*) FROM explanation_feedback WHERE updated_at >= ${since} AND rating = 'helpful') AS feedbackHelpful,
       (SELECT COUNT(*) FROM explanation_feedback WHERE updated_at >= ${since} AND rating = 'unclear') AS feedbackUnclear,
       (SELECT COUNT(*) FROM explanation_feedback WHERE updated_at >= ${since} AND rating = 'issue') AS feedbackIssue,
-      (SELECT COUNT(*) FROM stripe_subscriptions WHERE status IN ('active', 'trialing')) AS activeSubscriptions,
       (SELECT COUNT(*) FROM learning_sessions WHERE created_at >= ${since} AND cache_hit = 1) AS cacheHitSessions;`,
     isRemote,
     persistTo,
@@ -92,7 +91,6 @@ function main(): void {
     feedbackHelpful: 0,
     feedbackUnclear: 0,
     feedbackIssue: 0,
-    activeSubscriptions: 0,
     cacheHitSessions: 0,
   };
 
@@ -140,7 +138,6 @@ function main(): void {
            (SELECT COUNT(*) FROM explanation_feedback ef INNER JOIN learning_sessions ls ON ls.id = ef.session_id WHERE ef.updated_at >= ${since} AND ef.rating = 'helpful' AND ls.learner_id != (SELECT learner_id FROM top_learner)) AS feedbackHelpful,
            (SELECT COUNT(*) FROM explanation_feedback ef INNER JOIN learning_sessions ls ON ls.id = ef.session_id WHERE ef.updated_at >= ${since} AND ef.rating = 'unclear' AND ls.learner_id != (SELECT learner_id FROM top_learner)) AS feedbackUnclear,
            (SELECT COUNT(*) FROM explanation_feedback ef INNER JOIN learning_sessions ls ON ls.id = ef.session_id WHERE ef.updated_at >= ${since} AND ef.rating = 'issue' AND ls.learner_id != (SELECT learner_id FROM top_learner)) AS feedbackIssue,
-           (SELECT COUNT(*) FROM stripe_subscriptions WHERE status IN ('active', 'trialing')) AS activeSubscriptions,
            (SELECT COUNT(*) FROM learning_sessions WHERE created_at >= ${since} AND learner_id != (SELECT learner_id FROM top_learner) AND cache_hit = 1) AS cacheHitSessions;`,
         isRemote,
         persistTo,

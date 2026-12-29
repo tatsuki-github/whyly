@@ -14,7 +14,6 @@ export interface FunnelCounts {
   readonly feedbackHelpful: number;
   readonly feedbackUnclear: number;
   readonly feedbackIssue: number;
-  readonly activeSubscriptions: number;
   readonly cacheHitSessions: number;
 }
 
@@ -147,7 +146,6 @@ export function formatMetricsMarkdown(input: MetricsReportInput): string {
     `| ミニ先生回答（うち mastered） | ${funnel.miniTeacherSessions}（${funnel.miniTeacherMastered}） | ${formatPercent(funnel.miniTeacherSessions, funnel.totalSessions)} |`,
     `| 類題チャレンジ（solved / retry） | ${funnel.twinSolved} / ${funnel.twinRetry} | — |`,
     `| 品質FB（わかった / わかりにくい / 誤り報告） | ${funnel.feedbackHelpful} / ${funnel.feedbackUnclear} / ${funnel.feedbackIssue} | ${formatPercent(feedbackTotal, funnel.totalSessions)} |`,
-    `| 有効な有料契約（active/trialing） | ${funnel.activeSubscriptions} | — |`,
     '',
   ];
 

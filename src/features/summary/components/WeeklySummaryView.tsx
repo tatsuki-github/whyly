@@ -1,12 +1,7 @@
-import {
-  FREE_PLAN,
-  type SummaryWindowDays,
-  WHYLY_PLUS_PLAN,
-  formatJpy,
-} from '@/features/billing/domain/plans';
 import { formatGradeLabel } from '@/features/curriculum/domain/dag';
 import { getSubjectMeta } from '@/features/curriculum/domain/subjects';
 import {
+  type SummaryWindowDays,
   type WeeklySummaryPayload,
   getSummaryPeriodLabel,
 } from '@/features/summary/domain/weekly-summary';
@@ -16,10 +11,8 @@ import {
   ArrowRight,
   Award,
   BookOpen,
-  CheckCircle2,
   Compass,
   HeartHandshake,
-  Lock,
   MessageSquareHeart,
   ShieldCheck,
   Target,
@@ -217,8 +210,8 @@ export function WeeklySummaryView({
         </section>
       ) : null}
 
-      {/* Lookahead prerequisite alerts (Plus-only data; calm teaser for Free) */}
-      {summary.planTier === 'plus' && (summary.lookaheadAlerts?.length ?? 0) > 0 ? (
+      {/* Lookahead prerequisite alerts */}
+      {(summary.lookaheadAlerts?.length ?? 0) > 0 ? (
         <section className="space-y-3 border-b border-border-subtle pb-6">
           <div className="flex items-center gap-2 text-brand-700">
             <Compass className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -263,30 +256,6 @@ export function WeeklySummaryView({
             })}
           </div>
         </section>
-      ) : summary.planTier === 'free' && (summary.lookaheadLockedCount ?? 0) > 0 ? (
-        <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border-subtle bg-canvas/80 px-4 py-3.5">
-          <div className="flex min-w-0 items-start gap-2.5">
-            <Lock className="mt-0.5 h-4 w-4 shrink-0 text-brand-700" aria-hidden="true" />
-            <div className="min-w-0">
-              <p className="text-xs font-bold text-ink">
-                つぎに困りやすい関連単元が{' '}
-                <span className="tabular-nums">{summary.lookaheadLockedCount}</span> 件あります
-              </p>
-              <p className="mt-0.5 text-[11px] leading-relaxed text-ink-secondary">
-                先回り弱点アラート（教科横断含む）は Whyly Plus で確認できます。
-              </p>
-            </div>
-          </div>
-          {!isSharedView ? (
-            <Link
-              href="/pricing"
-              className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg border border-border-strong bg-surface px-3.5 text-[11px] font-semibold text-ink hover:bg-surface-muted"
-            >
-              プラン詳細
-              <ArrowRight className="h-3 w-3" aria-hidden="true" />
-            </Link>
-          ) : null}
-        </section>
       ) : null}
 
       {/* Warm home encouragement tips */}
@@ -305,78 +274,6 @@ export function WeeklySummaryView({
             </div>
           ))}
         </div>
-      </section>
-
-      {/* Plus Plan Preview (aligned with /pricing for Stripe compliance) */}
-      <section className="space-y-4 rounded-xl border border-border-subtle bg-surface p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3">
-          <h2 className="font-editorial text-[17px] font-bold text-ink">
-            保護者向けプランのご案内
-          </h2>
-          <span className="rounded bg-surface-muted px-2.5 py-1 text-xs font-semibold text-ink-secondary">
-            現在のプラン：{summary.planTier === 'plus' ? 'Whyly Plus' : '無料プラン'}
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="flex h-full flex-col rounded-lg border border-border-subtle bg-canvas/60 p-4">
-            <p className="text-sm font-bold text-ink">{FREE_PLAN.name}</p>
-            <p className="mt-0.5 text-xs text-ink-muted">{FREE_PLAN.tagline}</p>
-            <ul className="mt-3 space-y-1.5 text-xs text-ink-secondary">
-              {FREE_PLAN.features.slice(0, 4).map((item) => (
-                <li key={item} className="flex items-start gap-1.5">
-                  <CheckCircle2
-                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-insight-600"
-                    aria-hidden="true"
-                  />
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="flex h-full flex-col rounded-lg border-2 border-ink bg-surface p-4">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-sm font-bold text-ink">{WHYLY_PLUS_PLAN.name}</p>
-              <span className="rounded bg-brand-50 px-2 py-0.5 text-[10px] font-semibold text-brand-700 tabular-nums">
-                月額 {formatJpy(WHYLY_PLUS_PLAN.priceJpy)}（税込）
-              </span>
-            </div>
-            <p className="mt-0.5 text-xs text-ink-muted">{WHYLY_PLUS_PLAN.tagline}</p>
-            <ul className="mt-3 flex-1 space-y-1.5 text-xs text-ink-secondary">
-              {WHYLY_PLUS_PLAN.features.slice(0, 5).map((item) => (
-                <li key={item} className="flex items-start gap-1.5">
-                  <CheckCircle2
-                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-600"
-                    aria-hidden="true"
-                  />
-                  {item}
-                </li>
-              ))}
-            </ul>
-            {!isSharedView ? (
-              <Link
-                href="/pricing"
-                className="mt-4 inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-lg bg-ink px-4 text-xs font-semibold text-white transition-colors hover:bg-brand-700"
-              >
-                {summary.planTier === 'plus' ? 'プランを管理する' : '料金プラン・詳細を見る'}
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
-            ) : null}
-          </div>
-        </div>
-
-        <p className="text-[11px] leading-relaxed text-ink-muted">
-          ※ お申し込み・お支払いは保護者（法定代理人）または保護者の同意を得た方に限られます。詳細は{' '}
-          <Link href="/pricing" className="underline underline-offset-2 hover:text-ink">
-            料金プラン
-          </Link>
-          ・
-          <Link href="/tokutei" className="underline underline-offset-2 hover:text-ink">
-            特定商取引法に基づく表記
-          </Link>
-          をご覧ください。
-        </p>
       </section>
     </div>
   );

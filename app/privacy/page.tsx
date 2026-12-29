@@ -5,8 +5,7 @@ import Link from 'next/link';
 
 export const metadata: Metadata = {
   title: 'プライバシーポリシー｜ワイリー（Whyly）',
-  description:
-    'ワイリー（Whyly）のプライバシーポリシー（児童プライバシー配慮・外部送信・Stripe 連携）。',
+  description: 'ワイリー（Whyly）のプライバシーポリシー（児童プライバシー配慮・外部送信）。',
 };
 
 export default function PrivacyPage() {
@@ -60,12 +59,6 @@ export default function PrivacyPage() {
               等）へ一時送信して文字起こし（図・グラフ付き問題では、利用者がオンにした場合のみ解説作成時にも一時参照）を行います。元画像はワイリー側に一切保存せず、処理後にすぐ破棄します
             </li>
             <li>
-              <strong className="text-ink">有料プラン決済情報：</strong>本サービス側には Stripe
-              の顧客 ID・契約 ID・価格
-              ID・ステータス・更新日・規約同意日時のみを保存し、カード番号・保護者メールアドレス・請求先住所は
-              Stripe 側でのみ管理します
-            </li>
-            <li>
               <strong className="text-ink">アクセス・運用記録：</strong>
               不正利用防止や回数制限のために元の値に戻せない形へ変換した IP
               アドレス、匿名の内部識別番号、処理時間・エラー記録、画面の不具合検知・改善用の匿名ログ（問題文・Cookie・個人情報は含めず、ページ種別・ブラウザ種別・主要ボタン押下回数のみ記録）
@@ -78,7 +71,6 @@ export default function PrivacyPage() {
           <ul className="list-disc space-y-1 pl-5">
             <li>段階的解説カード・図解・類題・ふりかえりサマリーの提供</li>
             <li>端末間引き継ぎ・保護者向け期限付き共有リンクの提供</li>
-            <li>有料プラン（Whyly Plus）の契約管理・利用上限の適用</li>
             <li>品質改善・不正アクセス防止・利用回数の管理</li>
           </ul>
         </section>
@@ -102,7 +94,6 @@ export default function PrivacyPage() {
               OpenAI, L.L.C.（予備の AI
               として利用する場合：解説文の作成・写真の文字読み取り／米国等）
             </li>
-            <li>Stripe, Inc.（有料プラン決済・月額プラン管理・領収書発行／米国等）</li>
           </ul>
         </section>
 
@@ -130,13 +121,13 @@ export default function PrivacyPage() {
             6. 保有期間・開示・削除請求・お問い合わせ窓口
           </h2>
           <p>
-            学習記録はサービスの継続提供に必要な期間保有し、保護者向け共有リンクは設定した有効期限（7日または30日）の経過または無効化操作により利用不可となります。運用ログは障害調査・不正防止に必要な期間を超えて保有しません。学習データの削除、特商法に基づく情報開示、その他個人情報の取り扱いに関するご相談は、
+            学習記録はサービスの継続提供に必要な期間保有し、保護者向け共有リンクは設定した有効期限（7日または30日）の経過または無効化操作により利用不可となります。運用ログは障害調査・不正防止に必要な期間を超えて保有しません。学習データの削除、その他個人情報の取り扱いに関するご相談は、
             <Link href="/contact" className="font-semibold text-brand-700 underline">
               お問い合わせ窓口
             </Link>
             （{LEGAL_META.supportEmail}
             ）までご連絡ください。匿名ゲスト設計のため、本人確認には
-            <strong className="text-ink">引き継ぎコード（WHLY-…）または Stripe の契約 ID</strong>
+            <strong className="text-ink">引き継ぎコード（WHLY-…）</strong>
             をご提示いただいた上で、遅滞なく対応します。
           </p>
         </section>

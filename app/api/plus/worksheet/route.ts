@@ -36,15 +36,11 @@ export async function GET(request: Request): Promise<Response> {
       limit: 10,
     });
 
-    const isPlus = context.planTier === 'plus';
     return Response.json(
       {
-        planTier: context.planTier,
-        previewOnly: !isPlus,
         totalAvailable,
         pinnedUnitCount: context.pinnedUnitIds.length,
-        // Strictly withhold full printable worksheet & answer key from non-Plus callers.
-        items: isPlus ? items : items.slice(0, 1),
+        items,
       },
       { headers: { 'x-request-id': requestId, 'cache-control': 'private, no-store' } },
     );

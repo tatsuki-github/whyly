@@ -26,18 +26,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
     },
     {
-      url: `${SITE_URL}/pricing`,
-      lastModified: SITEMAP_LAST_MODIFIED,
-      changeFrequency: 'monthly',
-      priority: 0.7,
-    },
-    {
-      url: `${SITE_URL}/tokutei`,
-      lastModified: SITEMAP_LAST_MODIFIED,
-      changeFrequency: 'yearly',
-      priority: 0.4,
-    },
-    {
       url: `${SITE_URL}/terms`,
       lastModified: SITEMAP_LAST_MODIFIED,
       changeFrequency: 'yearly',

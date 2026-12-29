@@ -102,12 +102,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               aria-label="フッターリンク"
               className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border-subtle pt-4 text-[11px] text-ink-muted"
             >
-              <Link href="/pricing" className="hover:text-ink hover:underline underline-offset-2">
-                料金プラン
-              </Link>
-              <Link href="/tokutei" className="hover:text-ink hover:underline underline-offset-2">
-                特定商取引法に基づく表記
-              </Link>
               <Link href="/terms" className="hover:text-ink hover:underline underline-offset-2">
                 利用規約
               </Link>

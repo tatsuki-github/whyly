@@ -1,6 +1,4 @@
 import { env } from 'cloudflare:workers';
-import { getDailyLimitForPlan } from '@/features/billing/domain/entitlements';
-import { getLearnerPlanTier } from '@/features/billing/repositories/billing-repository';
 import {
   ImageExtractionSchema,
   OcrRequestSchema,
@@ -37,15 +35,12 @@ export async function POST(request: Request): Promise<Response> {
     const db = createDb(env.DB);
     const learner = await resolveGuestLearner(request, db);
 
-    const planTier = await getLearnerPlanTier(db, learner.learnerId);
     const ipHash = await getHashedClientIpIdentifier(request);
     await enforceAiCallGuardrails({
       d1: env.DB,
       scope: 'ocr',
       learnerId: learner.learnerId,
       ipHash,
-      planTier,
-      learnerMaxPerDay: getDailyLimitForPlan('ocr', planTier),
       requestId,
     });
 

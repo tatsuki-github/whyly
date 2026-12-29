@@ -1,4 +1,3 @@
-import { getLearnerPlanTier } from '@/features/billing/repositories/billing-repository';
 import { parsePinnedUnitIds } from '@/features/curriculum/domain/exam-scope';
 import { listActiveSampleProblems } from '@/features/curriculum/repositories/unit-repository';
 import { getLearnerSampleProgressMap } from '@/features/history/repositories/history-repository';
@@ -15,7 +14,6 @@ import { learnerExamScopes, units } from '@/shared/db/schema';
 import { eq, inArray } from 'drizzle-orm';
 
 export interface PlusStudyContext {
-  readonly planTier: 'free' | 'plus';
   readonly pinnedUnitIds: readonly string[];
   readonly needsReviewSampleIds: ReadonlySet<string>;
 }
@@ -27,11 +25,13 @@ export async function loadPlusStudyContext(params: {
 }): Promise<PlusStudyContext> {
   const learnerId = await findGuestLearnerIdReadOnly(params.cookieHeader, params.db);
   if (!learnerId) {
-    return { planTier: 'free', pinnedUnitIds: [], needsReviewSampleIds: new Set() };
+    return {
+      pinnedUnitIds: [],
+      needsReviewSampleIds: new Set(),
+    };
   }
 
-  const [planTier, scopeRow, progressMap] = await Promise.all([
-    getLearnerPlanTier(params.db, learnerId),
+  const [scopeRow, progressMap] = await Promise.all([
     params.db
       .select({ unitIdsJson: learnerExamScopes.unitIdsJson })
       .from(learnerExamScopes)
@@ -47,7 +47,6 @@ export async function loadPlusStudyContext(params: {
   );
 
   return {
-    planTier,
     pinnedUnitIds: parsePinnedUnitIds(scopeRow?.unitIdsJson ?? null),
     needsReviewSampleIds,
   };

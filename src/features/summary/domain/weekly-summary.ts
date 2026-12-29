@@ -1,5 +1,13 @@
-import type { SummaryWindowDays } from '@/features/billing/domain/plans';
 import type { LookaheadAlertItem } from '@/features/summary/domain/lookahead';
+
+export type SummaryWindowDays = 7 | 30 | 90;
+
+export function clampSummaryWindowDays(raw: unknown): SummaryWindowDays {
+  const n = typeof raw === 'number' ? raw : Number(raw);
+  if (n === 30) return 30;
+  if (n === 90) return 90;
+  return 7;
+}
 
 export interface WeeklyStumbleUnit {
   readonly unitId: string;
@@ -28,10 +36,8 @@ export interface WeeklySummaryPayload extends WeeklySummaryMetrics {
   readonly windowStartIso: string;
   readonly windowEndIso: string;
   readonly windowDays?: SummaryWindowDays;
-  readonly planTier: 'free' | 'plus';
   readonly homeTips: readonly HomeEncouragementTip[];
   readonly lookaheadAlerts?: readonly LookaheadAlertItem[];
-  readonly lookaheadLockedCount?: number;
   readonly privacyGuarantee: string;
 }
 

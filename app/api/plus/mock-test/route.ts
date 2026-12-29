@@ -37,16 +37,11 @@ export async function GET(request: Request): Promise<Response> {
       limit: 5,
     });
 
-    const isPlus = context.planTier === 'plus';
-    const questions = (isPlus ? items : items.slice(0, 1)).map(toPublicMockQuestion);
-
     return Response.json(
       {
-        planTier: context.planTier,
-        previewOnly: !isPlus,
         fullQuestionCount: items.length,
         pinnedUnitCount: context.pinnedUnitIds.length,
-        questions,
+        questions: items.map(toPublicMockQuestion),
       },
       { headers: { 'x-request-id': requestId, 'cache-control': 'private, no-store' } },
     );

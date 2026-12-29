@@ -1,4 +1,3 @@
-import { WHYLY_PLUS_PLAN, formatJpy } from '@/features/billing/domain/plans';
 import { LEGAL_META } from '@/features/legal/data/legal-info';
 import { ArrowLeft } from 'lucide-react';
 import type { Metadata } from 'next';
@@ -30,7 +29,8 @@ export default function TermsPage() {
         <section className="space-y-2">
           <h2 className="font-editorial text-base font-bold text-ink">1. 適用</h2>
           <p>
-            本規約は、{LEGAL_META.operatorName} が提供する学習サービス「{LEGAL_META.serviceName}
+            本規約は、{LEGAL_META.operatorName} が提供する無料学習サービス「
+            {LEGAL_META.serviceName}
             」（以下「本サービス」）の利用条件を定めるものです。本サービスをご利用いただくことで、本規約に同意いただいたものとみなします。
           </p>
         </section>
@@ -49,39 +49,13 @@ export default function TermsPage() {
 
         <section className="space-y-2">
           <h2 className="font-editorial text-base font-bold text-ink">
-            3. 有料プラン（Whyly Plus）および保護者の同意
+            3. 無料提供と利用回数の上限
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5">
-            <li>
-              有料プラン「{WHYLY_PLUS_PLAN.name}」（月額 {formatJpy(WHYLY_PLUS_PLAN.priceJpy)}
-              ・税込、1 か月ごとの自動更新）は、
-              <strong className="text-ink">
-                保護者（法定代理人）または保護者の同意を得た利用者のみ
-              </strong>
-              お申し込みいただけます。
-            </li>
-            <li>
-              決済は外部決済サービス Stripe を通じて処理されます。カード情報および請求情報は Stripe
-              側でのみ管理され、ワイリー側には保存しません。
-            </li>
-            <li>
-              解約は料金プランページ（
-              <Link href="/pricing" className="font-semibold text-brand-700 underline">
-                /pricing
-              </Link>
-              ）の「プランを管理・解約する」からいつでも行えます。次回更新日時の前（目安：日本時間の前日）までに手続きすると翌月以降の課金が停止され、支払い済み期間の終了まで利用できます。
-            </li>
-            <li>
-              デジタルサービスの性質上、決済完了後の返金および日割り返金は原則お受けできません（当方のシステム障害などによる場合を除きます）。通信販売のため特定商取引法上のクーリングオフは適用されません。
-            </li>
-            <li>
-              詳細は
-              <Link href="/tokutei" className="font-semibold text-brand-700 underline">
-                特定商取引法に基づく表記
-              </Link>
-              をご確認ください。
-            </li>
-          </ul>
+          <p>
+            本サービスはアカウント登録不要・無料で提供します。安定運用のため、自由入力・写真読み取り等の
+            AI 機能には 1 日あたりの回数上限を設けています。収録 504 問・類題 504
+            問・プリント・ミニテスト・ふりかえりサマリーは回数上限なくご利用いただけます。
+          </p>
         </section>
 
         <section className="space-y-2">
@@ -89,7 +63,7 @@ export default function TermsPage() {
             4. ゲスト利用と引き継ぎコードの管理
           </h2>
           <p>
-            本サービスは個人情報を極力保持しないため、匿名の識別情報（Cookie）と任意の引き継ぎコード（WHLY-…）で学習記録およびプラン利用権限を識別します。引き継ぎコードは第三者へ共有せず、利用者・保護者の責任において保管してください。
+            本サービスは個人情報を極力保持しないため、匿名の識別情報（Cookie）と任意の引き継ぎコード（WHLY-…）で学習記録を識別します。引き継ぎコードは第三者へ共有せず、利用者・保護者の責任において保管してください。
           </p>
         </section>
 
@@ -119,7 +93,7 @@ export default function TermsPage() {
             7. サービスの変更・停止・終了および規約の変更
           </h2>
           <p>
-            運営者は、システム保守・外部サービスの障害・やむを得ない事由により、本サービスの内容を変更または一時停止することがあります。有料プランに重大な影響がある変更またはサービス終了を行う場合は、合理的な期間を設けて本サービス上で告知します。また、民法第
+            運営者は、システム保守・外部サービスの障害・やむを得ない事由により、本サービスの内容を変更または一時停止・終了することがあります。また、民法第
             548 条の 4
             の定めに従い、法令改正や機能追加等に応じて本規約を変更することがあります。重要な変更を行う場合は、効力発生時期と変更内容を本サービス上で事前に周知します。
           </p>
@@ -128,10 +102,7 @@ export default function TermsPage() {
         <section className="space-y-2">
           <h2 className="font-editorial text-base font-bold text-ink">8. 免責事項・準拠法</h2>
           <p>
-            本サービスの利用により生じた損害について、運営者の故意または重過失による場合を除き、有料プラン利用者は過去
-            1 か月間に受領した利用料金、無料プラン利用者は 1 か月分の {WHYLY_PLUS_PLAN.name}
-            料金（税込 {formatJpy(WHYLY_PLUS_PLAN.priceJpy)}
-            ）を上限として責任を負います。本規約は日本法を準拠法とし、紛争が生じた場合は日本の法令（民事訴訟法等）に基づき管轄権を有する裁判所を第一審の管轄裁判所とします。
+            本サービスは無料かつ現状有姿で提供されます。運営者の故意または重過失による場合を除き、本サービスの利用または利用不能により生じた損害について運営者は責任を負いません。本規約は日本法を準拠法とし、紛争が生じた場合は日本の法令（民事訴訟法等）に基づき管轄権を有する裁判所を第一審の管轄裁判所とします。
           </p>
         </section>
 

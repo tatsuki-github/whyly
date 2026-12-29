@@ -6,7 +6,7 @@ import Link from 'next/link';
 
 export const metadata: Metadata = {
   title: 'お問い合わせ｜ワイリー（Whyly）',
-  description: 'ワイリー（Whyly）へのお問い合わせ・ご意見・不具合報告・解約/開示請求窓口。',
+  description: 'ワイリー（Whyly）へのお問い合わせ・ご意見・不具合報告窓口。',
 };
 
 export default function ContactPage() {
@@ -25,8 +25,7 @@ export default function ContactPage() {
             お問い合わせ
           </h1>
           <p className="mt-1 text-[13px] leading-relaxed text-ink-secondary">
-            ご利用方法のご質問、不具合のご報告、Whyly
-            Plus（お支払い・解約・返金）や特定商取引法に基づく情報開示のご請求まで、下記メール窓口よりご連絡ください。
+            ご利用方法のご質問、不具合のご報告、解説内容の誤りやご要望などは下記メール窓口よりご連絡ください。
           </p>
         </div>
       </div>
@@ -36,13 +35,6 @@ export default function ContactPage() {
       <section className="space-y-2.5 rounded-xl border border-border-subtle bg-surface p-5 text-xs leading-relaxed text-ink-secondary">
         <h2 className="font-editorial text-sm font-bold text-ink">お問い合わせ前によくある確認</h2>
         <ul className="list-disc space-y-1.5 pl-5">
-          <li>
-            解約・お支払い方法の変更・領収書の発行は{' '}
-            <Link href="/pricing" className="font-semibold text-brand-700 underline">
-              料金プランページ（/pricing）
-            </Link>{' '}
-            の「プランを管理・解約する」から即時にお手続きいただけます。
-          </li>
           <li>
             端末変更やブラウザ削除に備えた記録の移行は{' '}
             <Link href="/history#sync" className="font-semibold text-brand-700 underline">

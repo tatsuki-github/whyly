@@ -1,5 +1,3 @@
-import { getDailyLimitForPlan } from '@/features/billing/domain/entitlements';
-import { getLearnerPlanTier } from '@/features/billing/repositories/billing-repository';
 import type { PrerequisiteTraceItem } from '@/features/curriculum/domain/dag';
 import { type SubjectId, getDefaultUnitIdForSubject } from '@/features/curriculum/domain/subjects';
 import {
@@ -178,14 +176,11 @@ export async function createExplanationSession(params: {
     }
   } else {
     // Only count non-cached LLM calls against the learner's daily limit
-    const planTier = await getLearnerPlanTier(params.db, params.learnerId);
     await enforceAiCallGuardrails({
       d1: params.d1,
       scope: 'explain',
       learnerId: params.learnerId,
       ipHash: params.ipHash,
-      planTier,
-      learnerMaxPerDay: getDailyLimitForPlan('explain', planTier),
       requestId: params.requestId,
     });
 

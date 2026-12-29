@@ -1,5 +1,3 @@
-import { getDailyLimitForPlan } from '@/features/billing/domain/entitlements';
-import { getLearnerPlanTier } from '@/features/billing/repositories/billing-repository';
 import { getSubjectMeta } from '@/features/curriculum/domain/subjects';
 import { getUnitById } from '@/features/curriculum/repositories/unit-repository';
 import { AnswerPathSchema } from '@/features/explanation/domain/schema';
@@ -110,14 +108,11 @@ export async function createOrGetTwinChallenge(params: {
     source = 'curated';
     modelName = 'curated-twin-v1';
   } else {
-    const planTier = await getLearnerPlanTier(params.db, params.learnerId);
     await enforceAiCallGuardrails({
       d1: params.d1,
       scope: 'twin_challenge',
       learnerId: params.learnerId,
       ipHash: params.ipHash,
-      planTier,
-      learnerMaxPerDay: getDailyLimitForPlan('twin_challenge', planTier),
       requestId: params.requestId,
     });
 

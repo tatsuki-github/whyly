@@ -1,4 +1,3 @@
-import { clampSummaryWindowDays } from '@/features/billing/domain/entitlements';
 import {
   type LookaheadAlertItem,
   selectLookaheadAlerts,
@@ -8,11 +7,12 @@ import {
   type WeeklyStumbleUnit,
   type WeeklySummaryPayload,
   buildHomeEncouragementTips,
+  clampSummaryWindowDays,
   getWeeklyWindow,
 } from '@/features/summary/domain/weekly-summary';
 
 /**
- * Queries ONLY aggregated counts and unit titles for the requested window (7 days for free; 7/30/90 for plus).
+ * Queries ONLY aggregated counts and unit titles for the requested window (7 / 30 / 90 days).
  * Physically never reads raw problem_text, learner_attempt_text, or explanation_text.
  */
 export async function getWeeklySummary(
@@ -21,12 +21,7 @@ export async function getWeeklySummary(
   now = new Date(),
   requestedDays?: unknown,
 ): Promise<WeeklySummaryPayload> {
-  const learnerRow = await d1
-    .prepare('SELECT plan_tier AS planTier FROM learners WHERE id = ?1')
-    .bind(learnerId)
-    .first<{ planTier: 'free' | 'plus' }>();
-  const planTier = learnerRow?.planTier === 'plus' ? 'plus' : 'free';
-  const windowDays = clampSummaryWindowDays(requestedDays, planTier);
+  const windowDays = clampSummaryWindowDays(requestedDays);
   const { windowStartIso, windowEndIso } = getWeeklyWindow(now, windowDays);
 
   const [sessionCountRow, miniTeacherRow, twinSolvedRow, stumbleRows] = await Promise.all([
@@ -119,11 +114,9 @@ export async function getWeeklySummary(
     windowStartIso,
     windowEndIso,
     windowDays,
-    planTier,
     ...metrics,
     homeTips: buildHomeEncouragementTips(metrics, windowDays),
-    lookaheadAlerts: planTier === 'plus' ? pickedLookahead : [],
-    lookaheadLockedCount: planTier === 'plus' ? 0 : pickedLookahead.length,
+    lookaheadAlerts: pickedLookahead,
     privacyGuarantee: WEEKLY_PRIVACY_GUARANTEE,
   };
 }

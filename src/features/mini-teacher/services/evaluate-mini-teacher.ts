@@ -1,5 +1,3 @@
-import { getDailyLimitForPlan } from '@/features/billing/domain/entitlements';
-import { getLearnerPlanTier } from '@/features/billing/repositories/billing-repository';
 import { getUnitById } from '@/features/curriculum/repositories/unit-repository';
 import { PublicExplanationSchema } from '@/features/explanation/domain/schema';
 import type { MiniTeacherFeedback } from '@/features/mini-teacher/domain/schema';
@@ -48,14 +46,11 @@ export async function evaluateMiniTeacherAttempt(params: {
     });
   }
 
-  const planTier = await getLearnerPlanTier(params.db, params.learnerId);
   await enforceAiCallGuardrails({
     d1: params.d1,
     scope: 'mini_teacher',
     learnerId: params.learnerId,
     ipHash: params.ipHash,
-    planTier,
-    learnerMaxPerDay: getDailyLimitForPlan('mini_teacher', planTier),
     requestId: params.requestId,
   });
 

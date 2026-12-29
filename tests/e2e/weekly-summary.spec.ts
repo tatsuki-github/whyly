@@ -9,7 +9,7 @@ async function assertNoHorizontalOverflow(page: Page): Promise<void> {
 }
 
 test.describe('Whyly mobile (375px) parent weekly summary', () => {
-  test('新規ゲスト：Empty State・プライバシー方針・Plusプラン案内が表示される（375px）', async ({
+  test('新規ゲスト：Empty State・プライバシー方針・90日切替が表示され課金案内が非表示（375px）', async ({
     page,
   }) => {
     const pageErrors: string[] = [];
@@ -23,12 +23,10 @@ test.describe('Whyly mobile (375px) parent weekly summary', () => {
     await expect(page.getByRole('main').getByRole('status')).toContainText(
       '今週の記録はまだこれからです',
     );
-    await expect(page.getByText('Whyly Plus', { exact: true })).toBeVisible();
-    await expect(page.getByText(/月額 ¥480（税込）/)).toBeVisible();
-    await expect(page.getByRole('link', { name: '料金プラン・詳細を見る' })).toHaveAttribute(
-      'href',
-      '/pricing',
-    );
+    await expect(page.getByRole('button', { name: '90日' })).toBeVisible();
+    await expect(page.getByText('Whyly Plus', { exact: true })).toHaveCount(0);
+    await expect(page.getByText(/月額 ¥480（税込）/)).toHaveCount(0);
+    await expect(page.getByRole('link', { name: '料金プラン・詳細を見る' })).toHaveCount(0);
     await assertNoHorizontalOverflow(page);
 
     expect(pageErrors).toEqual([]);
